@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dxk51qdjohjoo"
-path="res://.godot/imported/icons_sheet.png-12b9996ac58ffca634757035b4ef102e.ctex"
+uid="uid://5f0xar88vso8"
+path="res://.godot/imported/ui_atlas.png-7a71e38a33e96c0bb6df643425521c72.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/icons_sheet.png"
-dest_files=["res://.godot/imported/icons_sheet.png-12b9996ac58ffca634757035b4ef102e.ctex"]
+source_file="res://assets/ui/atlas/ui_atlas.png"
+dest_files=["res://.godot/imported/ui_atlas.png-7a71e38a33e96c0bb6df643425521c72.ctex"]
 
 [params]
 

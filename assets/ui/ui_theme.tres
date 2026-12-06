@@ -1,0 +1,250 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/button_accent_disabled.png" id="1_63028"]
+[ext_resource type="Texture2D" path="res://assets/ui/button_accent_hover.png" id="2_07ixe"]
+[ext_resource type="Texture2D" path="res://assets/ui/button_accent_normal.png" id="3_t8lcn"]
+[ext_resource type="Texture2D" path="res://assets/ui/button_accent_pressed.png" id="4_rlncq"]
+[ext_resource type="Texture2D" path="res://assets/ui/button_disabled.png" id="5_yp8yh"]
+[ext_resource type="Texture2D" path="res://assets/ui/button_hover.png" id="6_134qc"]
+[ext_resource type="Texture2D" path="res://assets/ui/button_normal.png" id="7_ee7nr"]
+[ext_resource type="Texture2D" path="res://assets/ui/button_pressed.png" id="8_prwf8"]
+[ext_resource type="Texture2D" path="res://assets/ui/scroll_grabber.png" id="9_yt5l7"]
+[ext_resource type="Texture2D" path="res://assets/ui/scroll_track.png" id="10_pswhm"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel_inner.png" id="11_i6rgx"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel_bg.png" id="12_sboba"]
+[ext_resource type="Texture2D" path="res://assets/ui/checkbox_checked.png" id="13_t7epv"]
+[ext_resource type="Texture2D" path="res://assets/ui/checkbox_unchecked.png" id="14_r65en"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_uyo7a"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+texture = ExtResource("1_63028")
+texture_margin_left = 16.0
+texture_margin_top = 16.0
+texture_margin_right = 16.0
+texture_margin_bottom = 16.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_8us86"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+texture = ExtResource("2_07ixe")
+texture_margin_left = 16.0
+texture_margin_top = 16.0
+texture_margin_right = 16.0
+texture_margin_bottom = 16.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ygg8u"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+texture = ExtResource("3_t8lcn")
+texture_margin_left = 16.0
+texture_margin_top = 16.0
+texture_margin_right = 16.0
+texture_margin_bottom = 16.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_61dgm"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+texture = ExtResource("4_rlncq")
+texture_margin_left = 16.0
+texture_margin_top = 16.0
+texture_margin_right = 16.0
+texture_margin_bottom = 16.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_nyh5o"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+texture = ExtResource("5_yp8yh")
+texture_margin_left = 16.0
+texture_margin_top = 16.0
+texture_margin_right = 16.0
+texture_margin_bottom = 16.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bpokc"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+texture = ExtResource("6_134qc")
+texture_margin_left = 16.0
+texture_margin_top = 16.0
+texture_margin_right = 16.0
+texture_margin_bottom = 16.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_okgru"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+texture = ExtResource("7_ee7nr")
+texture_margin_left = 16.0
+texture_margin_top = 16.0
+texture_margin_right = 16.0
+texture_margin_bottom = 16.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_am1xs"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+texture = ExtResource("8_prwf8")
+texture_margin_left = 16.0
+texture_margin_top = 16.0
+texture_margin_right = 16.0
+texture_margin_bottom = 16.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_6a5xd"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("9_yt5l7")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_fghqo"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("10_pswhm")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_swl65"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+texture = ExtResource("11_i6rgx")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_nxqdm"]
+content_margin_left = 24.0
+content_margin_top = 20.0
+content_margin_right = 24.0
+content_margin_bottom = 20.0
+texture = ExtResource("12_sboba")
+texture_margin_left = 24.0
+texture_margin_top = 24.0
+texture_margin_right = 24.0
+texture_margin_bottom = 24.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_rpeyr"]
+content_margin_left = 10.0
+content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+texture = ExtResource("11_i6rgx")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_oxu02"]
+
+[resource]
+default_font_size = 15
+AccentButton/base_type = &"Button"
+AccentButton/colors/font_color = Color(0.91, 0.702, 0.439, 1)
+AccentButton/colors/font_disabled_color = Color(0.357, 0.408, 0.4, 1)
+AccentButton/colors/font_hover_color = Color(0.976, 0.867, 0.667, 1)
+AccentButton/colors/font_pressed_color = Color(0.976, 0.867, 0.667, 1)
+AccentButton/font_sizes/font_size = 15
+AccentButton/styles/disabled = SubResource("StyleBoxTexture_uyo7a")
+AccentButton/styles/hover = SubResource("StyleBoxTexture_8us86")
+AccentButton/styles/normal = SubResource("StyleBoxTexture_ygg8u")
+AccentButton/styles/pressed = SubResource("StyleBoxTexture_61dgm")
+BarLabel/base_type = &"Label"
+BarLabel/colors/font_color = Color(0.961, 0.973, 0.961, 1)
+BarLabel/colors/font_outline_color = Color(0.024, 0.035, 0.035, 1)
+BarLabel/constants/outline_size = 2
+BarLabel/font_sizes/font_size = 13
+BattleAccentButton/base_type = &"AccentButton"
+BattleAccentButton/font_sizes/font_size = 14
+BattleButton/base_type = &"Button"
+BattleButton/font_sizes/font_size = 14
+Button/colors/font_color = Color(0.902, 0.914, 0.902, 1)
+Button/colors/font_disabled_color = Color(0.357, 0.408, 0.4, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(0.549, 0.839, 0.718, 1)
+Button/font_sizes/font_size = 15
+Button/styles/disabled = SubResource("StyleBoxTexture_nyh5o")
+Button/styles/hover = SubResource("StyleBoxTexture_bpokc")
+Button/styles/normal = SubResource("StyleBoxTexture_okgru")
+Button/styles/pressed = SubResource("StyleBoxTexture_am1xs")
+DangerLabel/base_type = &"Label"
+DangerLabel/colors/font_color = Color(0.831, 0.416, 0.416, 1)
+DangerLabel/font_sizes/font_size = 13
+GoodLabel/base_type = &"Label"
+GoodLabel/colors/font_color = Color(0.573, 0.808, 0.569, 1)
+GoodLabel/font_sizes/font_size = 13
+HScrollBar/constants/scroll_width = 10
+HScrollBar/styles/grabber = SubResource("StyleBoxTexture_6a5xd")
+HScrollBar/styles/grabber_highlight = SubResource("StyleBoxTexture_6a5xd")
+HScrollBar/styles/grabber_pressed = SubResource("StyleBoxTexture_6a5xd")
+HScrollBar/styles/scroll = SubResource("StyleBoxTexture_fghqo")
+HeaderLabel/base_type = &"Label"
+HeaderLabel/colors/font_color = Color(0.902, 0.914, 0.902, 1)
+HeaderLabel/font_sizes/font_size = 17
+InnerPanel/base_type = &"PanelContainer"
+InnerPanel/styles/panel = SubResource("StyleBoxTexture_swl65")
+Label/colors/font_color = Color(0.902, 0.914, 0.902, 1)
+Label/font_sizes/font_size = 15
+MutedLabel/base_type = &"Label"
+MutedLabel/colors/font_color = Color(0.541, 0.588, 0.58, 1)
+MutedLabel/font_sizes/font_size = 13
+PanelContainer/styles/panel = SubResource("StyleBoxTexture_nxqdm")
+PromptLabel/base_type = &"Label"
+PromptLabel/colors/font_color = Color(0.902, 0.914, 0.902, 1)
+PromptLabel/font_sizes/font_size = 17
+RustLabel/base_type = &"Label"
+RustLabel/colors/font_color = Color(0.91, 0.702, 0.439, 1)
+RustLabel/font_sizes/font_size = 16
+TealLabel/base_type = &"Label"
+TealLabel/colors/font_color = Color(0.549, 0.839, 0.718, 1)
+TealLabel/font_sizes/font_size = 16
+TinyLabel/base_type = &"MutedLabel"
+TinyLabel/font_sizes/font_size = 11
+TooltipLabel/colors/font_color = Color(0.902, 0.914, 0.902, 1)
+TooltipLabel/font_sizes/font_size = 13
+TooltipPanel/styles/panel = SubResource("StyleBoxTexture_rpeyr")
+UiCheckBox/base_type = &"CheckBox"
+UiCheckBox/colors/font_color = Color(0.902, 0.914, 0.902, 1)
+UiCheckBox/colors/font_hover_color = Color(1, 1, 1, 1)
+UiCheckBox/colors/font_pressed_color = Color(0.549, 0.839, 0.718, 1)
+UiCheckBox/constants/h_separation = 8
+UiCheckBox/font_sizes/font_size = 14
+UiCheckBox/icons/checked = ExtResource("13_t7epv")
+UiCheckBox/icons/checked_disabled = ExtResource("14_r65en")
+UiCheckBox/icons/radio_checked = ExtResource("13_t7epv")
+UiCheckBox/icons/radio_unchecked = ExtResource("14_r65en")
+UiCheckBox/icons/unchecked = ExtResource("14_r65en")
+UiCheckBox/icons/unchecked_disabled = ExtResource("14_r65en")
+UiCheckBox/styles/disabled = SubResource("StyleBoxEmpty_oxu02")
+UiCheckBox/styles/focus = SubResource("StyleBoxEmpty_oxu02")
+UiCheckBox/styles/hover = SubResource("StyleBoxEmpty_oxu02")
+UiCheckBox/styles/normal = SubResource("StyleBoxEmpty_oxu02")
+UiCheckBox/styles/pressed = SubResource("StyleBoxEmpty_oxu02")
+VScrollBar/constants/scroll_width = 10
+VScrollBar/styles/grabber = SubResource("StyleBoxTexture_6a5xd")
+VScrollBar/styles/grabber_highlight = SubResource("StyleBoxTexture_6a5xd")
+VScrollBar/styles/grabber_pressed = SubResource("StyleBoxTexture_6a5xd")
+VScrollBar/styles/scroll = SubResource("StyleBoxTexture_fghqo")

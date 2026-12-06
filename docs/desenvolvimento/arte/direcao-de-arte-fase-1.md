@@ -26,13 +26,14 @@
 
 ## UI
 
-- Painéis **9-slice**, slots quadrados, barras finas, ícones legíveis a 32–48 px.
+- Painéis **9-slice**, slots quadrados, barras finas, ícones de **64×64** (32 px no inventário).
 - Nada de `StyleBoxFlat` ou cor hardcoded no Godot (D005).
 - Estados obrigatórios por elemento: normal, hover, selecionado, desabilitado.
+- Spec fechada, paleta, margens e medidas: `docs/desenvolvimento/arte/ui-spec.md`.
 
 ## Referências
 
-- Ícones/UI: `C:\Users\User\Desktop\Projeto Game AI\AnimalsHerblife\game_icons` (em criação)
+- Ícones/UI: `C:\Users\User\Desktop\Projeto Game AI\AnimalsHerblife\game_icons\ui` (kit entregue em 2026-12-06)
 - Personagem: `C:\Users\User\Desktop\Projeto Game AI\AnimalsHerblife\human_apose` (em criação)
 - GDD: `C:\Users\User\Desktop\Projeto Game AI\GDD - Fase 1 As 9 Raças (v4).docx`
 - Kits já na máquina: Universal Animation Library, Universal Base Characters, Kenney Skyboxes.

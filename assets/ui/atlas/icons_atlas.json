@@ -1,0 +1,63 @@
+{
+  "meta": {
+    "image": "icons_atlas.png",
+    "size": [
+      1024,
+      68
+    ],
+    "padding": 2,
+    "grid": 4,
+    "filter": "nearest",
+    "notes": "Native 1x pixel art. Do not scale by non-integers."
+  },
+  "sprites": {
+    "icon_crystal": {
+      "x": 2,
+      "y": 2,
+      "w": 64,
+      "h": 64
+    },
+    "icon_dna": {
+      "x": 68,
+      "y": 2,
+      "w": 64,
+      "h": 64
+    },
+    "icon_fertilizer": {
+      "x": 134,
+      "y": 2,
+      "w": 64,
+      "h": 64
+    },
+    "icon_herbbeast": {
+      "x": 200,
+      "y": 2,
+      "w": 64,
+      "h": 64
+    },
+    "icon_sap": {
+      "x": 266,
+      "y": 2,
+      "w": 64,
+      "h": 64
+    },
+    "icon_seed": {
+      "x": 332,
+      "y": 2,
+      "w": 64,
+      "h": 64
+    },
+    "icon_stealth": {
+      "x": 398,
+      "y": 2,
+      "w": 64,
+      "h": 64
+    },
+    "icon_sword": {
+      "x": 464,
+      "y": 2,
+      "w": 64,
+      "h": 64
+    }
+  }
+}

@@ -128,24 +128,29 @@ func _build_battle_ui() -> void:
 	var canvas := CanvasLayer.new()
 	add_child(canvas)
 
+	var root := Control.new()
+	root.name = "BattleUiRoot"
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.theme = load("res://assets/ui/ui_theme.tres") as Theme
+	canvas.add_child(root)
+
 	var top_panel := PanelContainer.new()
 	top_panel.position = Vector2(28, 24)
-	top_panel.size = Vector2(620, 110)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.07, 0.09, 0.88)
-	top_panel.add_theme_stylebox_override("panel", style)
-	canvas.add_child(top_panel)
+	top_panel.size = Vector2(620, 120)
+	root.add_child(top_panel)
 
 	var tvbox := VBoxContainer.new()
+	tvbox.add_theme_constant_override("separation", 4)
 	top_panel.add_child(tvbox)
 	turn_label = Label.new()
-	turn_label.add_theme_color_override("font_color", Color.WHITE)
+	turn_label.theme_type_variation = &"HeaderLabel"
 	tvbox.add_child(turn_label)
 	enemy_status_label = Label.new()
-	enemy_status_label.add_theme_color_override("font_color", Color(0.95, 0.45, 0.45))
+	enemy_status_label.theme_type_variation = &"DangerLabel"
 	tvbox.add_child(enemy_status_label)
 	ally_status_label = Label.new()
-	ally_status_label.add_theme_color_override("font_color", Color(0.45, 0.92, 0.62))
+	ally_status_label.theme_type_variation = &"GoodLabel"
 	tvbox.add_child(ally_status_label)
 
 	var bot_panel := PanelContainer.new()
@@ -153,17 +158,16 @@ func _build_battle_ui() -> void:
 	bot_panel.anchor_bottom = 1.0
 	bot_panel.anchor_left = 0.5
 	bot_panel.anchor_right = 0.5
-	bot_panel.offset_left = -360
-	bot_panel.offset_right = 360
-	bot_panel.offset_top = -135
+	bot_panel.offset_left = -432
+	bot_panel.offset_right = 432
+	bot_panel.offset_top = -150
 	bot_panel.offset_bottom = -24
-	bot_panel.add_theme_stylebox_override("panel", style)
-	canvas.add_child(bot_panel)
+	root.add_child(bot_panel)
 
 	var bvbox := VBoxContainer.new()
+	bvbox.add_theme_constant_override("separation", 8)
 	bot_panel.add_child(bvbox)
 	log_label = Label.new()
-	log_label.add_theme_color_override("font_color", Color.WHITE)
 	if GameState.battle_context.get("surprise_turn", false):
 		var pct := int(GameState.battle_context.get("surprise_damage_ratio", 0.0) * 100.0)
 		log_label.text = "ATAQUE SURPRESA EM STEALTH! Inimigo sofreu %d%% de dano!" % pct
@@ -172,32 +176,27 @@ func _build_battle_ui() -> void:
 	bvbox.add_child(log_label)
 
 	actions_box = HBoxContainer.new()
-	actions_box.add_theme_constant_override("separation", 10)
+	actions_box.add_theme_constant_override("separation", 8)
 	bvbox.add_child(actions_box)
 
-	var btn_atk := _make_flat_btn("Atacar", func(): _player_attack(28.0, "Ataque Direto"))
-	skill1_btn = _make_flat_btn("Skill 1", func(): _use_skill(0))
-	skill2_btn = _make_flat_btn("Skill 2", func(): _use_skill(1))
-	var btn_heal := _make_flat_btn("Seiva (+HP)", _use_sap_heal)
-	var btn_cap := _make_flat_btn("Extrair DNA", _try_extract_dna)
-	var btn_flee := _make_flat_btn("Fugir", _flee_battle)
+	var btn_atk := _make_btn("Atacar", func(): _player_attack(28.0, "Ataque Direto"), true, 110.0)
+	skill1_btn = _make_btn("Skill 1", func(): _use_skill(0), false, 170.0)
+	skill2_btn = _make_btn("Skill 2", func(): _use_skill(1), false, 170.0)
+	var btn_heal := _make_btn("Seiva (+HP)", _use_sap_heal, false, 110.0)
+	var btn_cap := _make_btn("Extrair DNA", _try_extract_dna, true, 120.0)
+	var btn_flee := _make_btn("Fugir", _flee_battle, false, 90.0)
 
 	for b in [btn_atk, skill1_btn, skill2_btn, btn_heal, btn_cap, btn_flee]:
 		actions_box.add_child(b)
 
 	_refresh_status_labels()
 
-func _make_flat_btn(txt: String, cb: Callable) -> Button:
+func _make_btn(txt: String, cb: Callable, accent: bool = false, width: float = 104.0) -> Button:
 	var b := Button.new()
 	b.text = txt
-	b.custom_minimum_size = Vector2(105, 44)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.14, 0.16, 0.20, 0.95)
-	b.add_theme_stylebox_override("normal", sb)
-	var sbh := StyleBoxFlat.new()
-	sbh.bg_color = Color(0.24, 0.28, 0.34, 0.98)
-	b.add_theme_stylebox_override("hover", sbh)
-	b.add_theme_color_override("font_color", Color.WHITE)
+	b.custom_minimum_size = Vector2(width, 44)
+	b.clip_text = true
+	b.theme_type_variation = &"BattleAccentButton" if accent else &"BattleButton"
 	b.pressed.connect(cb)
 	return b
 

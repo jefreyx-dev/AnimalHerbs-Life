@@ -20,13 +20,13 @@
 
 1. **Godot** — console limpo, render mais leve, protótipo jogável (`agentes/prototipo`)
 2. **Personagem** — humano do forge2D importado, rigado e animado (`agentes/personagem`)
-3. **UI** — interface minimalista finalizada no forge2D e portada para o Godot (`agentes/ui`)
+3. **UI** — kit minimalista do forge2D portado para o HUD e a batalha; falta a fonte bitmap (`agentes/ui`)
 
 Os assets são gerados **fora do repo**, no asset forge2D, e chegam aqui como arquivo pronto. O repo guarda o resultado, não a fonte.
 
 | Pacote | Caminho externo | Estado em 06/12/2026 |
 |---|---|---|
-| Ícones e UI | `C:\Users\User\Desktop\Projeto Game AI\AnimalsHerblife\game_icons` | pasta criada, ainda vazia |
+| Ícones e UI | `C:\Users\User\Desktop\Projeto Game AI\AnimalsHerblife\game_icons\ui` | kit entregue; atlas + JSON prontos |
 | Base do personagem (A-pose) | `C:\Users\User\Desktop\Projeto Game AI\AnimalsHerblife\human_apose` | pasta criada, ainda vazia |
 
 ## Direção de arte (fase 1)
@@ -45,7 +45,7 @@ Detalhe em `docs/desenvolvimento/arte/direcao-de-arte-fase-1.md`.
 | Estado global, inventário, cultivo, HerbBeasts, contexto de batalha | `scripts/GameState.gd` | autoload; emite sinais (`inventory_changed`, etc.) |
 | Mundo, zonas, iluminação, spawn | `scripts/MainWorld.gd` | constrói o blockout em runtime |
 | Player (movimento, sprint, stealth, ataque, interação) | `scripts/Player.gd` | visual é blockout montado em código (cápsula/esfera/caixa) — será trocado pelo modelo do forge2D |
-| HUD, hotbar, inventário | `scripts/HUD.gd`, `scenes/HUD.tscn` | 100% procedural em código (`StyleBoxFlat`), migrando para assets |
+| HUD, hotbar, inventário | `scripts/HUD.gd`, `assets/ui/ui_theme.tres` | 100% assets do forge2D; sem `StyleBoxFlat`; fonte padrão do Godot |
 | Combate por turnos | `scripts/TurnBattle.gd`, `scenes/TurnBattle.tscn` | cena 3D construída em código; ranks E→S |
 | Mobs pequenos / grandes | `scripts/SmallMob.gd`, `scripts/GiantMob.gd` | |
 | Zonas de encontro | `scripts/EncounterZone.gd` | |
