@@ -15,6 +15,22 @@ Formato:
 
 ---
 
+## D006 — Pixel art de alta densidade, sem dithering; UI minimalista
+
+- **Data:** 2026-12-06
+- **Status:** aceita
+- **Contexto:** os assets da fase 1 estão sendo gerados proceduralmente no forge2D e precisavam de uma direção visual única, para não virar mistura de estilos.
+- **Decisão:** pixel art com alta densidade de pixels, pouco ruído, **sem dithering**; UI minimalista. Personagem humano com roupa de naufrágio. Filtro nearest em UI e personagem.
+- **Consequências:** texturas não podem depender de antialiasing; **MSAA deixa de ter função** e vira custo puro (ver plano de render). Print/screenshot em resolução inteira. Detalhe em `docs/desenvolvimento/arte/direcao-de-arte-fase-1.md`.
+
+## D005 — UI final vem de assets; Godot não desenha interface
+
+- **Data:** 2026-12-06
+- **Status:** aceita
+- **Contexto:** `HUD.tscn` tem 1 nó e a interface inteira nasce em `HUD.gd` com `StyleBoxFlat`, cores hardcoded e divisores gerados por código. Isso impede arte consistente e amarra o visual ao script.
+- **Decisão:** toda arte de UI é produzida no forge2D (`game_icons`) e chega ao Godot como textura/atlas com 9-slice. O Godot só posiciona, anima e reage. `StyleBoxFlat`, `ColorRect` decorativo e cor hardcoded saem do HUD.
+- **Consequências:** spec visual e atlas são pré-requisito para reescrever o HUD; assets versionados no repo, fonte no forge2D.
+
 ## D004 — Remote no GitHub, push direto em `main`
 
 - **Data:** 2026-12-06

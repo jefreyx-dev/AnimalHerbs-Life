@@ -1,0 +1,38 @@
+# Direção de arte — Fase 1
+
+- **Status:** em definição (não é contrato ainda)
+- **Fonte:** alinhado com o humano em 2026-12-06
+- **Usado por:** `agentes/personagem`, `agentes/ui`, `agentes/prototipo`
+
+## Princípios
+
+- **Pixel art de alta densidade** — muitos pixels por elemento, silhueta legível. Nada de sprite 16×16 esticado.
+- **Pouco ruído** — áreas chapadas, transições limpas, sem textura granulada aleatória.
+- **Sem dithering** — proibido xadrez de transição. Alpha limpo ou gradiente em bandas definidas.
+- **UI minimalista** — hierarquia por espaço e tipografia, não por ornamento. Pouca moldura, pouca cor.
+
+## Consequências técnicas no Godot
+
+- Filtro **nearest** em toda textura de UI e de personagem.
+- Escala inteira (1×, 2×, 4×) para não borrar pixel.
+- **MSAA não serve para pixel art** — é o primeiro candidato a sair no plano de render.
+- Se a textura for pixel art em modelo 3D: sem mipmap agressivo e cuidado com anisotropia.
+
+## Personagem
+
+- Humano sobrevivente de **naufrágio**: tecido rasgado e molhado, corda, algas, botas gastas, pele marcada. Sem armadura limpa.
+- Base em **A-pose** (`human_apose` no forge2D), pensada para servir às 9 raças do GDD trocando malha/textura.
+- Paleta sugerida (a confirmar): terra, ferrugem, verde-mar, baixa saturação.
+
+## UI
+
+- Painéis **9-slice**, slots quadrados, barras finas, ícones legíveis a 32–48 px.
+- Nada de `StyleBoxFlat` ou cor hardcoded no Godot (D005).
+- Estados obrigatórios por elemento: normal, hover, selecionado, desabilitado.
+
+## Referências
+
+- Ícones/UI: `C:\Users\User\Desktop\Projeto Game AI\AnimalsHerblife\game_icons` (em criação)
+- Personagem: `C:\Users\User\Desktop\Projeto Game AI\AnimalsHerblife\human_apose` (em criação)
+- GDD: `C:\Users\User\Desktop\Projeto Game AI\GDD - Fase 1 As 9 Raças (v4).docx`
+- Kits já na máquina: Universal Animation Library, Universal Base Characters, Kenney Skyboxes.
