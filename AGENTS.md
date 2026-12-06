@@ -6,7 +6,8 @@ Leia este arquivo inteiro antes de agir. Ele é curto de propósito.
 ## Projeto
 
 Jogo de **sobrevivência** em Godot 4.7.2 (GDScript, 3D top-down).
-Repositório: `C:\Users\User\Desktop\AnimalHerbs Life` — git **local**, sem remote por enquanto.
+Repositório local: `C:\Users\User\Desktop\AnimalHerbs Life`
+Remote: `origin` → https://github.com/jefreyx-dev/AnimalHerbs-Life.git (branch `main`)
 
 Estado atual: protótipo jogável. Já existem exploração, HUD, inventário/hotbar, cultivo, HerbBeasts (fusão de DNA estilo Jade Cocoon), combate por turnos, mobs e coleta.
 O resto do escopo (lore, loop de sobrevivência, progressão) ainda está em aberto — ver `docs/contexto.md` → "Em aberto".
@@ -78,7 +79,7 @@ Regras da hierarquia:
 
 ## Git
 
-Repositório local, histórico único, sem remote. Commit é a memória do *código*; o handoff é a memória do *raciocínio*.
+Um único histórico em `main`, sincronizado com `origin`. Commit é a memória do *código*; o handoff é a memória do *raciocínio*.
 
 **Formato**
 
@@ -99,6 +100,9 @@ Escopos comuns: `world`, `player`, `hud`, `inventory`, `battle`, `herbbeasts`, `
 - Commits em português, imperativo (`adiciona`, `corrige`, `move`), não `adicionei`/`added`.
 - O corpo explica o **porquê**, não repete o diff. Referencie o plano quando existir (`Plano: docs/planos/...`).
 - Não reescreva histórico (`amend`/`rebase`/`reset --hard`) sem autorização explícita do humano.
+- Commits vão direto para `main`; sem branches de longa duração por enquanto (D004).
+- `git push` ao final de cada sessão de trabalho, depois do handoff. Sessão só termina sincronizada.
+- **Nunca** `push --force`. Se o push for rejeitado por divergência, pare, leia o que existe em `origin` e resolva com `pull --rebase` — sem sobrescrever trabalho remoto.
 - Antes de encerrar a sessão: `git status` limpo, ou o motivo documentado no handoff.
 - Se mexeu em cena principal ou autoload, valide abrindo o projeto no Godot antes de commitar.
 
@@ -135,7 +139,7 @@ Plano: docs/planos/concluidos/2026-12-06-...
 - Colocar token, senha ou caminho pessoal sensível no repo.
 - Apagar plano concluído ou pasta de agente — arquive/marque como `arquivado`.
 - Sobrescrever arquivo com mudanças não commitadas de outra pessoa sem entender o que havia ali.
-- Trabalhar em `main` com `--force` em qualquer coisa, ou reescrever commits já existentes.
+- `--force` em qualquer coisa, ou reescrever commits já enviados ao `origin`.
 
 ## Estrutura
 

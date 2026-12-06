@@ -3,7 +3,7 @@
 ## Padrões do projeto que uso
 
 - Documentação em pt-BR, código em inglês (D002).
-- Repo local, sem remote; trabalho direto em `main` (D003).
+- Repo sincronizado com `origin` (GitHub); push ao fim da sessão (D004).
 - Toda sessão fecha com handoff + commit.
 
 ## Armadilhas
@@ -21,4 +21,5 @@
 
 - D001 — memória em arquivos versionados
 - D002 — pt-BR na doc, inglês no código
-- D003 — git local, sem remote
+- D003 — git local, sem remote (substituída)
+- D004 — remote no GitHub, push direto em `main`

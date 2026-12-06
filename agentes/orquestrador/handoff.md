@@ -4,11 +4,11 @@ _Atualizado: 2026-12-06_
 
 ## Estado atual
 
-Sistema de memória recém-criado e versionado. Nenhum plano de jogo aberto ainda.
+Sistema de memória criado, versionado e publicado no GitHub (`origin/main`). Nenhum plano de jogo aberto ainda.
 
 ## Última sessão
 
-Estrutura de `docs/` e `agentes/` criada, git local inicializado com o projeto, `AGENTS.md` escrito.
+Estrutura de `docs/` e `agentes/` criada, git local inicializado e `main` publicado em `origin`.
 
 ## Próximo passo
 

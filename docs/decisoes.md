@@ -15,13 +15,21 @@ Formato:
 
 ---
 
-## D003 — Repositório git local, sem remote
+## D004 — Remote no GitHub, push direto em `main`
 
 - **Data:** 2026-12-06
 - **Status:** aceita
+- **Contexto:** o histórico local já estava estável e a máquina é a única que trabalha no projeto, mas backup e acesso de outros harnesses/dispositivos exigiam um remoto. A D003 previa revisar isso quando houvesse remote.
+- **Decisão:** `origin` = `https://github.com/jefreyx-dev/AnimalHerbs-Life.git`. Trabalho continua direto em `main`, sem PR e sem branch de longa duração. Push no fim de cada sessão, sempre depois do handoff.
+- **Consequências:** `main` remoto é a fonte de verdade. Nunca `push --force`. Push rejeitado = parar, ler `origin` e resolver com `pull --rebase`, nunca sobrescrever. Repositório é público: nada de credencial, chave ou caminho sensível em arquivo versionado — `.gitignore` cobre `export_presets.cfg`, que pode conter caminhos locais.
+
+## D003 — Repositório git local, sem remote
+
+- **Data:** 2026-12-06
+- **Status:** substituída por D004
 - **Contexto:** múltiplos harnesses trabalham no mesmo projeto e o histórico precisa ser confiável antes de existir remoto.
 - **Decisão:** um único repo git na raiz do projeto, local. Nada de `push`, nada de branch de longa duração por enquanto. Trabalho direto em `main`.
-- **Consequências:** commits são a única rede de segurança. Commit pequeno e frequente deixa de ser estilo e passa a ser requisito. Quando houver remote (GitHub/backup), esta decisão é revisada.
+- **Consequências:** serviu para consolidar o histórico inicial. Revisada no mesmo dia ao criar o remoto.
 
 ## D002 — Documentação em pt-BR, código em inglês
 
