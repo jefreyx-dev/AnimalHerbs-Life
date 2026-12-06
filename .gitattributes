@@ -1,0 +1,24 @@
+# Normaliza texto para LF no repositório (Windows pode ter CRLF no disco).
+* text=auto eol=lf
+
+# Godot
+*.gd text
+*.tscn text
+*.tres text
+*.godot text
+*.import text
+*.cfg text
+
+# Binários
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.glb binary
+*.gltf binary
+*.blend binary
+*.ttf binary
+*.otf binary
+*.wav binary
+*.ogg binary
+*.mp3 binary

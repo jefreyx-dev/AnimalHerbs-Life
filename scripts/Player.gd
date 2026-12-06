@@ -1,0 +1,340 @@
+extends CharacterBody3D
+class_name PlayerController
+
+## Top-down 3D player with primitive deformable transform rig, stealth sound ring,
+## Hack'n Slash combat with game feel, and visible debug hitboxes.
+
+signal stats_changed(hp: float, max_hp: float, stamina: float, max_stamina: float, noise_radius: float, is_stealth: bool)
+signal interact_prompt_changed(text: String)
+
+const MeshBuilder = preload("res://scripts/CreatureMeshBuilder.gd")
+
+@export var walk_speed: float = 6.2
+@export var sprint_speed: float = 9.6
+@export var stealth_speed: float = 3.1
+
+var noise_radius: float = 1.2
+var is_stealth: bool = false
+var is_attacking: bool = false
+var attack_cooldown: float = 0.0
+var hitstop_timer: float = 0.0
+var camera_shake: float = 0.0
+
+var visual_rig: Node3D
+var hand_pivot: Node3D
+var sound_ring: MeshInstance3D
+var body_hitbox_debug: MeshInstance3D
+var attack_hitbox_debug: MeshInstance3D
+var attack_area: Area3D
+var interact_area: Area3D
+var companion_rig: Node3D
+var companion_pos: Vector3 = Vector3(-1.5, 0, 1.5)
+
+var _target_rig_scale: Vector3 = Vector3.ONE
+var _walk_bob_time: float = 0.0
+var _nearby_interactables: Array[Node] = []
+
+func _ready() -> void:
+	add_to_group("player")
+	_build_body_collider()
+	_build_primitive_rig()
+	_build_debug_hitboxes()
+	_build_sound_ring()
+	_build_areas()
+	_rebuild_companion()
+	GameState.herbbeasts_changed.connect(_rebuild_companion)
+	GameState.debug_hitbox_toggled.connect(_on_debug_toggled)
+	_on_debug_toggled(GameState.debug_hitboxes_visible)
+
+func _build_body_collider() -> void:
+	var col := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.36
+	cap.height = 1.45
+	col.shape = cap
+	col.position = Vector3(0, 0.725, 0)
+	add_child(col)
+
+func _build_primitive_rig() -> void:
+	visual_rig = Node3D.new()
+	visual_rig.name = "VisualRig"
+	add_child(visual_rig)
+
+	var mat_body := StandardMaterial3D.new()
+	mat_body.albedo_color = Color(0.22, 0.56, 0.85)
+	mat_body.roughness = 0.45
+
+	var mat_head := StandardMaterial3D.new()
+	mat_head.albedo_color = Color(0.92, 0.78, 0.64)
+	mat_head.roughness = 0.5
+
+	var mat_blade := StandardMaterial3D.new()
+	mat_blade.albedo_color = Color(0.86, 0.90, 0.95)
+	mat_blade.metallic = 0.8
+	mat_blade.roughness = 0.25
+
+	var torso := MeshInstance3D.new()
+	var cap := CapsuleMesh.new()
+	cap.radius = 0.32
+	cap.height = 1.1
+	torso.mesh = cap
+	torso.material_override = mat_body
+	torso.position = Vector3(0, 0.65, 0)
+	visual_rig.add_child(torso)
+
+	var head := MeshInstance3D.new()
+	var sph := SphereMesh.new()
+	sph.radius = 0.24
+	head.mesh = sph
+	head.material_override = mat_head
+	head.position = Vector3(0, 1.38, 0)
+	visual_rig.add_child(head)
+
+	hand_pivot = Node3D.new()
+	hand_pivot.position = Vector3(0.38, 0.82, 0.15)
+	visual_rig.add_child(hand_pivot)
+
+	var blade := MeshInstance3D.new()
+	var bmesh := BoxMesh.new()
+	bmesh.size = Vector3(0.10, 0.14, 0.95)
+	blade.mesh = bmesh
+	blade.material_override = mat_blade
+	blade.position = Vector3(0, 0, 0.48)
+	hand_pivot.add_child(blade)
+
+func _build_debug_hitboxes() -> void:
+	var mat_green := StandardMaterial3D.new()
+	mat_green.albedo_color = Color(0.15, 0.95, 0.35, 0.28)
+	mat_green.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat_green.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+
+	body_hitbox_debug = MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.42
+	cyl.bottom_radius = 0.42
+	cyl.height = 1.55
+	body_hitbox_debug.mesh = cyl
+	body_hitbox_debug.material_override = mat_green
+	body_hitbox_debug.position = Vector3(0, 0.78, 0)
+	add_child(body_hitbox_debug)
+
+	var mat_red := StandardMaterial3D.new()
+	mat_red.albedo_color = Color(0.95, 0.20, 0.20, 0.32)
+	mat_red.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat_red.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+
+	attack_hitbox_debug = MeshInstance3D.new()
+	var abox := BoxMesh.new()
+	abox.size = Vector3(1.8, 1.1, 1.6)
+	attack_hitbox_debug.mesh = abox
+	attack_hitbox_debug.material_override = mat_red
+	attack_hitbox_debug.position = Vector3(0, 0.8, 1.15)
+	attack_hitbox_debug.visible = false
+	visual_rig.add_child(attack_hitbox_debug)
+
+func _build_sound_ring() -> void:
+	sound_ring = MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.94
+	torus.outer_radius = 1.0
+	torus.rings = 36
+	torus.ring_segments = 8
+	sound_ring.mesh = torus
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.45, 0.85, 1.0, 0.35)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sound_ring.material_override = mat
+	sound_ring.position = Vector3(0, 0.06, 0)
+	sound_ring.scale = Vector3(noise_radius, 0.2, noise_radius)
+	add_child(sound_ring)
+
+func _build_areas() -> void:
+	attack_area = Area3D.new()
+	var a_shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.8, 1.1, 1.6)
+	a_shape.shape = box
+	attack_area.add_child(a_shape)
+	attack_area.position = Vector3(0, 0.8, 1.15)
+	visual_rig.add_child(attack_area)
+
+	interact_area = Area3D.new()
+	var i_shape := CollisionShape3D.new()
+	var sph := SphereShape3D.new()
+	sph.radius = 2.4
+	i_shape.shape = sph
+	interact_area.add_child(i_shape)
+	add_child(interact_area)
+	interact_area.body_entered.connect(_on_interact_entered)
+	interact_area.body_exited.connect(_on_interact_exited)
+	interact_area.area_entered.connect(_on_interact_entered)
+	interact_area.area_exited.connect(_on_interact_exited)
+
+func _rebuild_companion() -> void:
+	if companion_rig and is_instance_valid(companion_rig) and companion_rig.is_inside_tree():
+		companion_rig.queue_free()
+		companion_rig = null
+	if GameState.active_herbbeasts.size() > 0:
+		companion_rig = MeshBuilder.build_herbbeast_rig(GameState.active_herbbeasts[0])
+		get_parent().call_deferred("add_child", companion_rig)
+		companion_pos = global_position + Vector3(-1.6, 0, 1.4)
+
+func _on_debug_toggled(vis: bool) -> void:
+	if body_hitbox_debug:
+		body_hitbox_debug.visible = vis
+	if not vis and attack_hitbox_debug:
+		attack_hitbox_debug.visible = false
+
+func _physics_process(delta: float) -> void:
+	if hitstop_timer > 0.0:
+		hitstop_timer -= delta
+		return
+
+	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	camera_shake = maxf(0.0, camera_shake - delta * 3.5)
+
+	var input_dir := Vector2(
+		Input.get_action_strength("move_right") - Input.get_action_strength("move_left"),
+		Input.get_action_strength("move_down") - Input.get_action_strength("move_up")
+	)
+	if input_dir.length() > 1.0:
+		input_dir = input_dir.normalized()
+
+	is_stealth = Input.is_action_pressed("stealth")
+	var wants_sprint := Input.is_action_pressed("sprint") and not is_stealth and input_dir.length() > 0.1 and GameState.player_stamina > 5.0
+
+	var move_speed := walk_speed
+	var target_noise := 1.2
+	if is_stealth:
+		move_speed = stealth_speed
+		target_noise = 0.85 if input_dir.length() > 0.1 else 0.65
+		_target_rig_scale = Vector3(1.12, 0.72, 1.12)
+	elif wants_sprint:
+		move_speed = sprint_speed
+		target_noise = 9.5
+		GameState.player_stamina = maxf(0.0, GameState.player_stamina - 22.0 * delta)
+		_target_rig_scale = Vector3(0.92, 1.08, 0.92)
+	elif input_dir.length() > 0.1:
+		target_noise = 4.6
+		_target_rig_scale = Vector3.ONE
+	else:
+		_target_rig_scale = Vector3.ONE
+
+	if not wants_sprint:
+		GameState.player_stamina = minf(GameState.player_max_stamina, GameState.player_stamina + 16.0 * delta)
+
+	if is_attacking:
+		target_noise = maxf(target_noise, 10.5)
+
+	noise_radius = lerpf(noise_radius, target_noise, delta * 9.0)
+	sound_ring.scale = Vector3(noise_radius, 0.15, noise_radius)
+
+	var dir3 := Vector3(input_dir.x, 0, input_dir.y)
+	velocity.x = dir3.x * move_speed
+	velocity.z = dir3.z * move_speed
+	if not is_on_floor():
+		velocity.y -= 20.0 * delta
+	else:
+		velocity.y = 0.0
+	move_and_slide()
+
+	if dir3.length() > 0.1:
+		var target_yaw := atan2(dir3.x, dir3.z)
+		visual_rig.rotation.y = lerp_angle(visual_rig.rotation.y, target_yaw, delta * 14.0)
+		_walk_bob_time += delta * (14.0 if wants_sprint else 9.0)
+		visual_rig.position.y = absf(sin(_walk_bob_time)) * (0.12 if not is_stealth else 0.04)
+	else:
+		visual_rig.position.y = lerpf(visual_rig.position.y, 0.0, delta * 10.0)
+
+	visual_rig.scale = visual_rig.scale.lerp(_target_rig_scale, delta * 14.0)
+
+	if Input.is_action_just_pressed("attack") and attack_cooldown <= 0.0:
+		_perform_attack()
+
+	if Input.is_action_just_pressed("interact"):
+		_trigger_interact()
+
+	if Input.is_action_just_pressed("toggle_debug_hitbox"):
+		GameState.toggle_debug_hitboxes()
+
+	# Smooth companion follow
+	if companion_rig and is_instance_valid(companion_rig) and companion_rig.is_inside_tree():
+		var follow_target := global_position - visual_rig.global_transform.basis.z * 1.6 + visual_rig.global_transform.basis.x * 1.2
+		companion_pos = companion_pos.lerp(follow_target, delta * 4.5)
+		companion_rig.global_position = companion_pos
+		var look_dir := follow_target - companion_pos
+		if look_dir.length() > 0.05:
+			companion_rig.rotation.y = lerp_angle(companion_rig.rotation.y, atan2(look_dir.x, look_dir.z), delta * 8.0)
+
+	GameState.player_return_pos = global_position
+	stats_changed.emit(GameState.player_hp, GameState.player_max_hp, GameState.player_stamina, GameState.player_max_stamina, noise_radius, is_stealth)
+
+func _perform_attack() -> void:
+	if GameState.player_stamina < 10.0:
+		return
+	GameState.player_stamina -= 10.0
+	is_attacking = true
+	attack_cooldown = 0.38
+	visual_rig.scale = Vector3(1.25, 0.82, 1.32) # Squash & stretch lunge
+	if GameState.debug_hitboxes_visible:
+		attack_hitbox_debug.visible = true
+
+	var tw := create_tween()
+	hand_pivot.rotation_degrees.y = -75.0
+	tw.tween_property(hand_pivot, "rotation_degrees:y", 85.0, 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.tween_property(hand_pivot, "rotation_degrees:y", 0.0, 0.18)
+
+	var hit_anything := false
+	for body in attack_area.get_overlapping_bodies():
+		if body.has_method("take_hit"):
+			body.take_hit(28.0, global_position, is_stealth)
+			hit_anything = true
+	for area in attack_area.get_overlapping_areas():
+		if area.has_method("take_hit"):
+			area.take_hit(28.0, global_position, is_stealth)
+			hit_anything = true
+
+	if hit_anything:
+		hitstop_timer = 0.045
+		camera_shake = 0.25
+
+	await get_tree().create_timer(0.18).timeout
+	is_attacking = false
+	if attack_hitbox_debug:
+		attack_hitbox_debug.visible = false
+
+func take_damage(amount: float) -> void:
+	GameState.player_hp = maxf(0.0, GameState.player_hp - amount)
+	visual_rig.scale = Vector3(1.35, 0.65, 1.35)
+	camera_shake = 0.35
+	if GameState.player_hp <= 0.0:
+		GameState.player_hp = GameState.player_max_hp
+		global_position = Vector3(0, 0.5, 4)
+
+func _on_interact_entered(node: Node) -> void:
+	if node.has_method("interact") and not _nearby_interactables.has(node):
+		_nearby_interactables.append(node)
+		_refresh_prompt()
+
+func _on_interact_exited(node: Node) -> void:
+	_nearby_interactables.erase(node)
+	_refresh_prompt()
+
+func _refresh_prompt() -> void:
+	if _nearby_interactables.is_empty():
+		interact_prompt_changed.emit("")
+	else:
+		var target := _nearby_interactables[0]
+		if target.has_method("get_prompt"):
+			interact_prompt_changed.emit(target.get_prompt())
+		else:
+			interact_prompt_changed.emit("[E] Interagir")
+
+func _trigger_interact() -> void:
+	if _nearby_interactables.is_empty():
+		return
+	var target := _nearby_interactables[0]
+	if is_instance_valid(target) and target.has_method("interact"):
+		target.interact(self)
+		_refresh_prompt()

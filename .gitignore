@@ -1,0 +1,21 @@
+# Godot
+.godot/
+*.translation
+
+# Export: contém caminhos locais e às vezes credenciais
+# Remova esta linha se quiser versionar os presets de export.
+export_presets.cfg
+
+# Temporários do projeto
+autoshot.flag
+*.tmp
+*.bak
+
+# Sistema operacional
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editores
+.vscode/
+.idea/
