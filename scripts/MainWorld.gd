@@ -14,6 +14,10 @@ var player: CharacterBody3D
 var cam: Camera3D
 var hud: CanvasLayer
 
+## Blockout materials are shared per (albedo, roughness) so the world uses a
+## handful of materials instead of one per mesh.
+var _blockout_materials: Dictionary = {}
+
 func _ready() -> void:
 	print("MAINWORLD READY")
 	_setup_ultra_realistic_lighting()
@@ -65,7 +69,7 @@ func _setup_ultra_realistic_lighting() -> void:
 
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.08
-	env.ssao_enabled = true
+	env.ssao_enabled = false
 	env.ssao_radius = 1.8
 	env.ssao_intensity = 1.6
 	env.ssil_enabled = true
@@ -83,9 +87,18 @@ func _setup_ultra_realistic_lighting() -> void:
 	sun.light_color = Color(1.0, 0.86, 0.68)
 	sun.light_energy = 2.1
 	sun.shadow_enabled = true
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.rotation_degrees = Vector3(-48.0, 38.0, 0.0)
 	add_child(sun)
+
+func _get_blockout_material(albedo: Color, roughness: float) -> StandardMaterial3D:
+	var key := "%s/%.2f" % [albedo.to_html(), roughness]
+	if not _blockout_materials.has(key):
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = albedo
+		mat.roughness = roughness
+		_blockout_materials[key] = mat
+	return _blockout_materials[key]
 
 func _build_ground_and_zones() -> void:
 	# Main ground plane
@@ -102,10 +115,7 @@ func _build_ground_and_zones() -> void:
 	pmesh.size = Vector3(90.0, 1.0, 90.0)
 	fmesh.mesh = pmesh
 	fmesh.position = Vector3(0, -0.5, 0)
-	var gmat := StandardMaterial3D.new()
-	gmat.albedo_color = Color(0.16, 0.21, 0.14)
-	gmat.roughness = 0.88
-	fmesh.material_override = gmat
+	fmesh.material_override = _get_blockout_material(Color(0.16, 0.21, 0.14), 0.88)
 	floor_body.add_child(fmesh)
 	add_child(floor_body)
 
@@ -115,10 +125,7 @@ func _build_ground_and_zones() -> void:
 	cmesh.size = Vector3(14.0, 0.12, 12.0)
 	cave_pad.mesh = cmesh
 	cave_pad.position = Vector3(-12.0, 0.06, -10.0)
-	var cmat := StandardMaterial3D.new()
-	cmat.albedo_color = Color(0.14, 0.16, 0.22)
-	cmat.roughness = 0.5
-	cave_pad.material_override = cmat
+	cave_pad.material_override = _get_blockout_material(Color(0.14, 0.16, 0.22), 0.5)
 	add_child(cave_pad)
 
 	# Blender 5.3 Crystal Clusters & Sacred Root in Cave + Exploration
@@ -161,10 +168,7 @@ func _build_ground_and_zones() -> void:
 		var b := BoxMesh.new()
 		b.size = Vector3(4.2, rpos.y * 2.0, 4.2)
 		rmesh.mesh = b
-		var rmat := StandardMaterial3D.new()
-		rmat.albedo_color = Color(0.32, 0.30, 0.28)
-		rmat.roughness = 0.9
-		rmesh.material_override = rmat
+		rmesh.material_override = _get_blockout_material(Color(0.32, 0.30, 0.28), 0.9)
 		ruin.add_child(rmesh)
 		add_child(ruin)
 
