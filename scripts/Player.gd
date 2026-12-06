@@ -322,6 +322,11 @@ func _on_interact_exited(node: Node) -> void:
 	_refresh_prompt()
 
 func _refresh_prompt() -> void:
+	# Coletáveis chamam queue_free() em interact(); descarta entradas já liberadas
+	# antes de ler o prompt para não acessar instância morta.
+	for i in range(_nearby_interactables.size() - 1, -1, -1):
+		if not is_instance_valid(_nearby_interactables[i]):
+			_nearby_interactables.remove_at(i)
 	if _nearby_interactables.is_empty():
 		interact_prompt_changed.emit("")
 	else:

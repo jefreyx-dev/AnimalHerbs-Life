@@ -7,7 +7,7 @@ class_name EncounterZone
 @export var zone_color: Color = Color(0.18, 0.45, 0.22, 0.72)
 @export var zone_size: Vector3 = Vector3(7.0, 0.4, 7.0)
 
-var _player_inside: Node3D = null
+var _player_inside: PlayerController = null
 var _encounter_timer: float = 0.0
 
 func _ready() -> void:
@@ -35,7 +35,7 @@ func _ready() -> void:
 
 func _on_body_entered(body: Node) -> void:
 	if body.is_in_group("player"):
-		_player_inside = body as Node3D
+		_player_inside = body as PlayerController
 		_encounter_timer = 1.8
 
 func _on_body_exited(body: Node) -> void:

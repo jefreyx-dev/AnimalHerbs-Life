@@ -85,7 +85,7 @@ func _build_rig() -> void:
 func _physics_process(delta: float) -> void:
 	if _battle_triggered:
 		return
-	var player := get_tree().get_first_node_in_group("player") as Node3D
+	var player := get_tree().get_first_node_in_group("player") as PlayerController
 	if not player:
 		return
 

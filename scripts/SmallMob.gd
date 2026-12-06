@@ -90,7 +90,7 @@ func _physics_process(delta: float) -> void:
 	attack_cd = maxf(0.0, attack_cd - delta)
 	visual_rig.scale = visual_rig.scale.lerp(Vector3.ONE, delta * 10.0)
 
-	var player := get_tree().get_first_node_in_group("player") as Node3D
+	var player := get_tree().get_first_node_in_group("player") as PlayerController
 	if not player:
 		return
 
