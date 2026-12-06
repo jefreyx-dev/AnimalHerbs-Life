@@ -4,20 +4,25 @@ _Atualizado: 2026-12-06_
 
 ## Estado atual
 
-Protótipo abre e roda em headless sem erro. Ainda não há log do console em execução normal — é o primeiro passo.
+Render simplificado e scripts de gameplay com uma passada de higiene estática. Nada foi executado no Godot nesta sessão (pedido do humano: ler código e simplificar, sem medir/testar).
 
 ## Última sessão
 
-Nenhuma ainda. Planos de console e render abertos.
+- `perf(render)` `722d6b2`: MSAA off, sombra Soft Very Low, 2 splits, SSAO off, materiais do blockout compartilhados por albedo/roughness.
+- `fix(scripts)` `53c38e9`: descarta interagíveis liberados no prompt; tipa player como `PlayerController` em mobs/zonas.
+- Planos de console e render atualizados com o que foi feito e o que ficou adiado.
 
 ## Próximo passo
 
-Passo 1 do plano `docs/planos/em-execucao/2026-12-06-console-limpo.md`: rodar o jogo, jogar até uma batalha e salvar o Output em `docs/desenvolvimento/pesquisa/2026-12-06-log-console.md`.
+1. Rodar o jogo (F5) e capturar o Output real em `docs/desenvolvimento/pesquisa/2026-12-06-log-console.md` — passos 1, 3 e 6 do plano de console.
+2. Decidir com o humano sobre desligar `sdfgi_enabled`/`ssil_enabled` em `MainWorld.gd` (maior custo restante, muda o look da caverna).
+3. Definir a máquina de referência dos 60 fps antes de fechar o plano de render.
 
 ## Bloqueios e dúvidas
 
-Qual máquina é referência para o alvo de 60 fps? Confirmar com o humano antes de fechar o plano de render.
+- `assets/ui/ui_theme.tres` está untracked e é carregado por `HUD.gd`/`TurnBattle.gd`; a frente de UI precisa commitá-lo junto, senão vira erro de recurso.
+- `HUD.gd` e `TurnBattle.gd` têm mudanças não commitadas de outro agente — não tocar/commitar por cima.
 
 ## Onde parei
 
-Nada implementado. Dois planos abertos: console e render.
+Commits `722d6b2`, `53c38e9`, `f8bbef1` e `e31d8a4` em `main`. Planos de console e render ainda abertos (faltam execução real e medição).

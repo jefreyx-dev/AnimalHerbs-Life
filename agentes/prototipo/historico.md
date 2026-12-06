@@ -6,3 +6,8 @@
 - Resultado: nada alterado no projeto ainda.
 - Commit(s): `docs(agentes): cria agentes de personagem, ui e prototipo`.
 - Aprendizado: —
+
+- Fez: leitura estática dos scripts e simplificação do render, sem rodar Godot.
+- Resultado: MSAA/SSAO off, sombras mais leves, 2 splits, materiais compartilhados; corrigida instância liberada no prompt e tipagem do player em mobs/zonas.
+- Commit(s): `722d6b2`, `53c38e9`, `f8bbef1`, `e31d8a4`.
+- Aprendizado: `directional_shadow_mode` não é Project Setting no Godot 4 — é propriedade do `DirectionalLight3D`. `ui_theme.tres` untracked quebra `HUD`/`TurnBattle` se não for commitado junto com a UI.
