@@ -2,7 +2,7 @@
 
 ## 2026-12-06
 
-- Fez: recebeu a pasta de agente e o plano de UI no forge2D.
-- Resultado: nada alterado no projeto ainda.
-- Commit(s): `docs(agentes): cria agentes de personagem, ui e prototipo`.
-- Aprendizado: —
+- Fez: inventariou a UI, fechou a spec visual, gerou o kit pixel art no forge2D e reescreveu HUD/batalha para consumir assets.
+- Resultado: 24 peças de UI + 8 ícones 64×64, tema `ui_theme.tres`, atlas/JSON, HUD sem `StyleBoxFlat`/`ColorRect`/`Polygon2D`; validado em 1600×900 e 1280×720.
+- Commit(s): `a806c1f`.
+- Aprendizado: 9-slice + `StyleBoxTexture` no tema resolve o visual; `TextureRect` dentro de `HBoxContainer` precisa de `size_flags_vertical = SHRINK_CENTER` para não esticar o divisor.
