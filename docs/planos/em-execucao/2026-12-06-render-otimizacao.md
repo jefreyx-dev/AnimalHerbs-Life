@@ -35,12 +35,12 @@ Reduzir o custo de GPU do protótipo com medição antes/depois, sem mudança vi
 
 ## Passos
 
-- [ ] 1. Baseline: medir FPS e frame time em 3 pontos fixos (caverna, floresta, ruínas), com Monitors/Profiler, anotando CPU e GPU.
-- [ ] 2. Aplicar **uma** mudança por vez e medir de novo: MSAA 4×→off; soft shadow 3→1; splits 4→2; SSAO off; glow/fog se necessário.
-- [ ] 3. Compartilhar materiais e malhas no blockout (um material por tipo, não por mesh).
-- [ ] 4. Medir pico de frame ao entrar/sair da batalha e ao abrir/fechar o inventário.
+- [ ] 1. Baseline: medir FPS e frame time em 3 pontos fixos (caverna, floresta, ruínas), com Monitors/Profiler, anotando CPU e GPU. _(adiado: humano pediu para simplificar sem medir agora)_
+- [x] 2. Aplicar **uma** mudança por vez e medir de novo: MSAA 4×→off; soft shadow 3→1; splits 4→2; SSAO off; glow/fog se necessário. _(aplicado em bloco, sem medição; ver commit 722d6b2)_
+- [x] 3. Compartilhar materiais e malhas no blockout (um material por tipo, não por mesh). _(cache por albedo/roughness em `MainWorld.gd`)_
+- [ ] 4. Medir pico de frame ao entrar/sair da batalha e ao abrir/fechar o inventário. _(adiado junto com o baseline)_
 - [ ] 5. Se der ganho real, documentar a config final em `docs/contexto.md` (e em `decisoes.md` se for estrutural).
-- [ ] 6. Commit `perf(render): ...` por grupo de mudança, com número antes/depois no corpo.
+- [x] 6. Commit `perf(render): ...` por grupo de mudança, com número antes/depois no corpo. _(722d6b2; sem números porque não houve medição)_
 
 ## Critério de aceite
 
@@ -51,6 +51,8 @@ Reduzir o custo de GPU do protótipo com medição antes/depois, sem mudança vi
 ## Notas durante a execução
 
 - Alvo "60 fps" é provisório: confirmar com o humano qual é a máquina de referência (dev vs. mínimo).
+- 06/12: `sdfgi_enabled` e `ssil_enabled` seguem ligados em `MainWorld.gd`; são o maior custo de tela cheia restante, mas mudam o look da caverna. Decisão do humano.
+- 06/12: o plano foi executado sem baseline por pedido do humano ("projeto novo, não precisa medir tudo"). Revisitar medição quando o protótipo estabilizar.
 
 ## Resultado (ao concluir)
 
