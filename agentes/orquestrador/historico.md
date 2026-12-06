@@ -9,6 +9,13 @@
 
 ## 2026-12-06
 
+- Fez: organizou a fase 1 do protótipo. Mapeou o código (HUD e TurnBattle construídos em código, config Forward+/D3D12/MSAA 4×/sombras no máximo), registrou os pacotes do forge2D e a direção de arte (pixel art densa, sem dithering, UI minimalista, personagem de naufrágio), e abriu 4 planos: console limpo, render, personagem e UI.
+- Resultado: três frentes paralelas com agente, plano e handoff próprios; orquestrador só revisa e mantém a memória coerente.
+- Commit(s): `docs(contexto): registra pipeline do forge2D...`, `docs(planos): abre os quatro planos da fase 1`, `docs(agentes): cria agentes de personagem, ui e prototipo`.
+- Aprendizado: pasta de agente é o que permite abrir um chat novo sem reexplicar o projeto; o plano carrega o "o quê", o handoff carrega o "onde parei".
+
+## 2026-12-06
+
 - Fez: adicionou `origin` (`jefreyx-dev/AnimalHerbs-Life`) e publicou `main`; trocou a D003 pela D004 e ajustou o `AGENTS.md` com regras de push.
 - Resultado: sessão passa a terminar sincronizada; proibido `--force` e reescrita de commit publicado.
 - Commit(s): `docs(git): publica no GitHub e atualiza decisão de remote`.

@@ -23,3 +23,5 @@
 - D002 — pt-BR na doc, inglês no código
 - D003 — git local, sem remote (substituída)
 - D004 — remote no GitHub, push direto em `main`
+- D005 — UI final vem de assets do forge2D, não de código
+- D006 — pixel art densa, sem dithering, UI minimalista

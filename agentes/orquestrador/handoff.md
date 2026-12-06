@@ -4,20 +4,28 @@ _Atualizado: 2026-12-06_
 
 ## Estado atual
 
-Sistema de memória criado, versionado e publicado no GitHub (`origin/main`). Nenhum plano de jogo aberto ainda.
+Fase 1 organizada: 4 planos abertos e 3 agentes de frente criados para as sessões paralelas.
+
+| Frente | Agente | Plano |
+|---|---|---|
+| Protótipo Godot | `prototipo` | console limpo + render |
+| Personagem | `personagem` | import/rig do humano |
+| UI | `ui` | UI final no forge2D |
 
 ## Última sessão
 
-Estrutura de `docs/` e `agentes/` criada, git local inicializado e `main` publicado em `origin`.
+Mapeou o protótipo (HUD/Cena de batalha construídos em código, config de render, headless limpo), registrou o pipeline do forge2D e a direção de arte, criou planos e agentes.
 
 ## Próximo passo
 
-Definir com o humano o primeiro plano real (ex.: fechar o loop de sobrevivência, ou consolidar o combate por turnos) e abrir o arquivo em `docs/planos/em-execucao/`.
+Aguardar os handoffs das três frentes. Revisar cada entrega contra o `AGENTS.md` e mover o plano para `concluidos/` quando o critério de aceite fechar.
 
 ## Bloqueios e dúvidas
 
-Lore, loop de sobrevivência e progressão ainda não foram definidos pelo humano. Não inventar.
+- Pastas do forge2D (`game_icons`, `human_apose`) estão vazias — as frentes de personagem e UI dependem do humano gerar os pacotes.
+- Falta o log real do console do Godot para o plano de console.
+- Máquina de referência para a meta de 60 fps ainda não definida.
 
 ## Onde parei
 
-Nenhum plano ativo. Ver `docs/contexto.md` → "Em aberto".
+Planos em `docs/planos/em-execucao/`; agentes em `agentes/prototipo`, `agentes/personagem`, `agentes/ui`.
