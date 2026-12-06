@@ -2,7 +2,7 @@
 
 ## Pastas
 
-- **`em-execucao/`** — planos aprovados e sendo trabalhados agora. Mantenha no máximo 2–3. Se está parado há semanas, mude o `Status` para `pausado` ou mande de volta para `desenvolvimento/`.
+- **`em-execucao/`** — planos aprovados e sendo trabalhados agora. O limite de 2–3 vale **por frente de trabalho**, não por repositório: com sessões paralelas (protótipo, personagem, UI), cada uma pode ter o seu plano ativo. Plano parado há semanas: mude o `Status` para `pausado` ou mande de volta para `desenvolvimento/`.
 - **`concluidos/`** — planos finalizados. Não apague: é o histórico do trabalho, e o `Resultado` explica o que foi entregue.
 
 ## Nome do arquivo

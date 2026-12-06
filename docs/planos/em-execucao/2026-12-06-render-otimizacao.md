@@ -1,0 +1,57 @@
+# Render mais leve sem perder o look
+
+- **Status:** em execucao
+- **Dono:** `agentes/prototipo`
+- **Criado:** 2026-12-06
+- **Atualizado:** 2026-12-06
+- **Área:** world | ui
+
+## Objetivo
+
+Reduzir o custo de GPU do protótipo com medição antes/depois, sem mudança visual que quebre a direção de arte pixel art.
+
+## Config atual (levantada no `project.godot` e no `MainWorld.gd`)
+
+| Item | Hoje |
+|---|---|
+| Renderer | Forward+ |
+| Driver | D3D12 |
+| MSAA 3D | 4× (`anti_aliasing/quality/msaa_3d=2`) |
+| Sombra direcional | 4 splits (`SHADOW_PARALLEL_4_SPLITS`) + soft shadow quality 3 (máximo) |
+| Sombra posicional | soft shadow quality 3 (máximo) |
+| SSAO | ligado (radius 1.8, intensity 1.6) |
+| Glow | ligado (0.55, bloom 0.18) |
+| Fog | ligado (densidade 0.0015) |
+| Tonemap | ACES |
+
+## Hipóteses (a confirmar com medição, não assumir)
+
+1. **MSAA 4× é o maior custo e não serve para pixel art** — candidato nº 1 a desligar.
+2. Soft shadow no máximo + 4 splits é caro para uma câmera top-down que vê pouca área.
+3. SSAO + glow + fog somam custo fixo de tela cheia.
+4. Blockout cria um `StandardMaterial3D` novo por caixa — material único por mesh impede batching.
+5. `MainWorld._process` roda sempre (câmera); `HUD._process` faz polling de input e `_refresh_side_panel()` recria nós ao abrir o inventário.
+6. `TurnBattle.gd` constrói a cena 3D inteira em código a cada batalha — possível pico ao entrar/sair.
+
+## Passos
+
+- [ ] 1. Baseline: medir FPS e frame time em 3 pontos fixos (caverna, floresta, ruínas), com Monitors/Profiler, anotando CPU e GPU.
+- [ ] 2. Aplicar **uma** mudança por vez e medir de novo: MSAA 4×→off; soft shadow 3→1; splits 4→2; SSAO off; glow/fog se necessário.
+- [ ] 3. Compartilhar materiais e malhas no blockout (um material por tipo, não por mesh).
+- [ ] 4. Medir pico de frame ao entrar/sair da batalha e ao abrir/fechar o inventário.
+- [ ] 5. Se der ganho real, documentar a config final em `docs/contexto.md` (e em `decisoes.md` se for estrutural).
+- [ ] 6. Commit `perf(render): ...` por grupo de mudança, com número antes/depois no corpo.
+
+## Critério de aceite
+
+- [ ] 60 fps estáveis em 1600×900 na máquina de referência, nos 3 pontos.
+- [ ] Sem regressão visual perceptível (prints antes/depois).
+- [ ] Config final documentada para não regredir.
+
+## Notas durante a execução
+
+- Alvo "60 fps" é provisório: confirmar com o humano qual é a máquina de referência (dev vs. mínimo).
+
+## Resultado (ao concluir)
+
+_(preencher ao mover para `concluidos/`)_
