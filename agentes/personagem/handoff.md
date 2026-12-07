@@ -31,3 +31,10 @@ física e registrou a decisão D007.
 
 `docs/planos/em-execucao/2026-12-06-personagem-forge2d.md`, passos 1–7 concluídos;
 passos 8–10 pendentes.
+
+## Pendências de repositório
+
+- `project.godot` tem alteração externa (remoção de MSAA) ainda não commitada.
+- A biblioteca externa em `assets/animals`, `assets/enemies`, `assets/items`,
+  `assets/characters/racas` e `UAL1_Standard_RM.glb` está untracked; não faz
+  parte desta frente.
