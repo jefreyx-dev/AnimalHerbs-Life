@@ -16,7 +16,7 @@ O plano `2026-12-06-ui-forge2d.md` foi concluído e movido para `docs/planos/con
 - `project.godot`: `window/stretch/mode="disabled"` para manter a UI 1:1 em 1600×900 e 1280×720 (D008).
 - `HUD.gd`/`TurnBattle.gd`: status com `StatusLabel`, painel de batalha alargado para 960 px e botões de skill com 210 px.
 - Validado com `autoshot` em 1600×900 e 1280×720; capturas em `C:\Users\User\Desktop\AnimalHerbs\prints\`.
-- Commit: `0a08a7b art(ui): adiciona tipografia pixel e render nativo`.
+- Commits: `0a08a7b art(ui): adiciona tipografia pixel e render nativo` e `29de1e5 docs(ui): conclui plano da UI forge2D`.
 
 ## Próximo passo
 
@@ -31,4 +31,4 @@ O plano `2026-12-06-ui-forge2d.md` foi concluído e movido para `docs/planos/con
 
 ## Onde parei
 
-Plano concluído, docs atualizados, commit de arte feito. Falta o commit de documentação/handoff e o push.
+Plano concluído, docs atualizados, commits `0a08a7b` e `29de1e5` enviados para `origin/main`. Só restam os assets não rastreados de outras frentes no working tree.
