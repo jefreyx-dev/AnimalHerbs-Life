@@ -51,8 +51,10 @@ Reduzir o custo de GPU do protótipo com medição antes/depois, sem mudança vi
 ## Notas durante a execução
 
 - Alvo "60 fps" é provisório: confirmar com o humano qual é a máquina de referência (dev vs. mínimo).
-- 06/12: `sdfgi_enabled` e `ssil_enabled` seguem ligados em `MainWorld.gd`; são o maior custo de tela cheia restante, mas mudam o look da caverna. Decisão do humano.
+- 06/12: `sdfgi_enabled`/`ssil_enabled` desligados em `f4c1ee1` para o humano comparar look e custo.
 - 06/12: o plano foi executado sem baseline por pedido do humano ("projeto novo, não precisa medir tudo"). Revisitar medição quando o protótipo estabilizar.
+- 06/12: máquina de referência confirmada — AMD Ryzen 5 3400G (Vega iGPU), 8 GB (5,92 GB usáveis). 1600×900 a 60 fps é meta otimista para essa GPU; validar e, se preciso, testar resolução interna menor.
+- 06/12: feedback visual após desligar MSAA: "ficou um pouco duro". Se for serrilhado, testar FXAA (`screen_space_aa`) antes de voltar o MSAA.
 
 ## Resultado (ao concluir)
 

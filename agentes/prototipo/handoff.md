@@ -11,13 +11,15 @@ Render simplificado e scripts de gameplay com uma passada de higiene estática. 
 - `perf(render)` `722d6b2`: MSAA off, sombra Soft Very Low, 2 splits, SSAO off, materiais do blockout compartilhados por albedo/roughness.
 - `fix(scripts)` `53c38e9`: descarta interagíveis liberados no prompt; tipa player como `PlayerController` em mobs/zonas.
 - `fix(scripts)` `7b68422`: timer de cultivo com `<= 0.0`, rank da fusão clampado, autoshot em `user://prints` com guarda para imagem nula.
-- Planos de console e render atualizados com o que foi feito e o que ficou adiado.
+- `fix(mobs)` `83a4dc6`: mob que abre batalha não chama mais `move_and_slide()` com a cena fora da árvore (erro real capturado no console).
+- `perf(render)` `f4c1ee1`: SDFGI e SSIL desligados para o humano comparar look e custo.
+- Planos de console e render atualizados; máquina de referência registrada no `docs/contexto.md`.
 
 ## Próximo passo
 
-1. Rodar o jogo (F5) e capturar o Output real em `docs/desenvolvimento/pesquisa/2026-12-06-log-console.md` — passos 1, 3 e 6 do plano de console.
-2. Decidir com o humano sobre desligar `sdfgi_enabled`/`ssil_enabled` em `MainWorld.gd` (maior custo restante, muda o look da caverna).
-3. Definir a máquina de referência dos 60 fps antes de fechar o plano de render.
+1. Rodar o jogo (F5) e capturar o Output completo em `docs/desenvolvimento/pesquisa/2026-12-06-log-console.md` — passos 1, 3 e 6 do plano de console. Já há uma captura parcial com o erro do `GiantMob`.
+2. O humano está comparando o look sem SDFGI/SSIL; aguardar feedback ("um pouco duro" após MSAA off — se for serrilhado, testar FXAA).
+3. Máquina de referência definida (Ryzen 5 3400G / Vega iGPU / 8 GB); validar se 60 fps em 1600×900 é viável ou se precisa baixar a resolução interna.
 
 ## Bloqueios e dúvidas
 

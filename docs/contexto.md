@@ -11,6 +11,7 @@
 - **Engine:** Godot 4.7.2 (Forward+, D3D12 no Windows)
 - **Linguagem:** GDScript tipado
 - **Viewport:** 1600×900 de referência, stretch `disabled` (UI em resolução nativa; 1280×720 validado)
+- **Máquina de referência:** AMD Ryzen 5 3400G (Vega iGPU), 8 GB RAM (5,92 GB usáveis) — meta de 60 fps a validar
 - **Cena principal:** `res://scenes/Main.tscn`
 - **Autoload:** `GameState` (`scripts/GameState.gd`)
 

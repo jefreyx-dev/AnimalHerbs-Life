@@ -16,3 +16,8 @@
 - Resultado: `<= 0.0` no timer, `clampi` no rank da fusão, autoshot em `user://prints` com guarda de imagem nula.
 - Commit(s): `7b68422`.
 - Aprendizado: agentes paralelos estão mexendo em `Player.gd`/`project.godot`/`HUD.gd`/`TurnBattle.gd`; checar `git status` antes de editar para não sobrescrever.
+
+- Fez: leu o primeiro log real, corrigiu o erro do `GiantMob` e desligou SDFGI/SSIL a pedido do humano.
+- Resultado: fim do erro `!is_inside_tree()` no `move_and_slide`; cena sem GI dinâmico para comparar look; máquina de referência registrada.
+- Commit(s): `83a4dc6`, `f4c1ee1`.
+- Aprendizado: `change_scene_to_file` pode remover a cena antes do fim do `_physics_process`; sempre retornar logo após trocar de cena.
