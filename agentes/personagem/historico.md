@@ -26,6 +26,6 @@
   (lâmina, guarda e cabo) e atualizou previews e testes.
 - Resultado: personagem com pele curtida e shorts de tecido; teste headless
   verde com as duas texturas (M/F); `Main.tscn` headless sem erros.
-- Commit(s): a preencher.
+- Commit(s): `b111146`.
 - Aprendizado: o tecido do Quaternius é cinza neutro (53,53,53), não azulado —
   a máscara precisa ser "escuro + dessaturado", não "azul > vermelho".
