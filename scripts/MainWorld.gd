@@ -80,8 +80,9 @@ func _setup_ultra_realistic_lighting() -> void:
 	env.ssao_enabled = false
 	env.ssao_radius = 1.8
 	env.ssao_intensity = 1.6
-	env.ssil_enabled = true
-	env.sdfgi_enabled = true
+	# Desligados para testar custo/look (GI dinâmico é o maior custo de tela cheia).
+	env.ssil_enabled = false
+	env.sdfgi_enabled = false
 	env.glow_enabled = true
 	env.glow_intensity = 0.55
 	env.glow_bloom = 0.18
