@@ -10,6 +10,7 @@ Render simplificado e scripts de gameplay com uma passada de higiene estática. 
 
 - `perf(render)` `722d6b2`: MSAA off, sombra Soft Very Low, 2 splits, SSAO off, materiais do blockout compartilhados por albedo/roughness.
 - `fix(scripts)` `53c38e9`: descarta interagíveis liberados no prompt; tipa player como `PlayerController` em mobs/zonas.
+- `fix(scripts)` `7b68422`: timer de cultivo com `<= 0.0`, rank da fusão clampado, autoshot em `user://prints` com guarda para imagem nula.
 - Planos de console e render atualizados com o que foi feito e o que ficou adiado.
 
 ## Próximo passo
@@ -25,4 +26,4 @@ Render simplificado e scripts de gameplay com uma passada de higiene estática. 
 
 ## Onde parei
 
-Commits `722d6b2`, `53c38e9`, `f8bbef1` e `e31d8a4` em `main`. Planos de console e render ainda abertos (faltam execução real e medição).
+Commits `722d6b2`, `53c38e9`, `f8bbef1`, `e31d8a4` e `7b68422` em `main`. Planos de console e render ainda abertos (faltam execução real e medição). `Player.gd`, `project.godot`, `HUD.gd` e `TurnBattle.gd` estão com outros agentes — não editar por cima.

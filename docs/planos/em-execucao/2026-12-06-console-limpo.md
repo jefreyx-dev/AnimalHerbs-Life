@@ -37,12 +37,10 @@ O projeto abre, roda e joga (explorar → interagir → batalha → voltar) sem 
 
 - 06/12: execução sem log real, por leitura estática (pedido do humano). Nenhum `print()` de debug nos 10 scripts de gameplay.
 - 06/12: corrigido em `53c38e9` — `_nearby_interactables` podia guardar instância já liberada; casts de `Node3D` → `PlayerController` em `SmallMob`, `GiantMob` e `EncounterZone`.
-- Suspeitas anotadas, fora do escopo desta passada:
-  - `TurnBattle.gd` / `MainWorld.gd`: screenshot salva em caminho absoluto pessoal (`c:/Users/.../prints`) — falha se a pasta não existir e fere a regra de não versionar caminho pessoal.
-  - `TurnBattle.gd:37`: `get_image()` pode vir `null` (headless) antes do `save_png`.
-  - `Player.gd:180`: `herbbeasts_changed` duas vezes no mesmo frame pode duplicar o rig do companheiro.
-  - `GameState.gd:68`: comparar `timer` float com `== 0.0`; usar `<= 0.0`.
-  - `GameState.gd:314`: `RANKS.find()` inválido devolve `-1` e cai silenciosamente em `"S"`.
+- 06/12: corrigido em `7b68422` — timer de cultivo com `<= 0.0`; rank da fusão clampado (find inválido não cai mais em "S"); autoshot do `MainWorld.gd` grava em `user://prints` e ignora imagem nula.
+- Pendências fora do escopo desta passada:
+  - `TurnBattle.gd:37`: mesmo padrão de screenshot em caminho absoluto e `get_image()` possivelmente nulo — arquivo está com outro agente, não tocar.
+  - `Player.gd:197`: duas chamadas de `_rebuild_companion` no mesmo frame podem duplicar o rig — arquivo está com outro agente, não tocar.
   - `SmallMob.mob_name` e `TurnBattle.beast_rigs` são campos mortos; `battle_context["active"]` é escrito e nunca lido/resetado.
   - `assets/ui/ui_theme.tres` (untracked) é carregado por `HUD.gd`/`TurnBattle.gd`; precisa ser commitado junto com a frente de UI ou vira erro de recurso.
 
