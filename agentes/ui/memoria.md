@@ -4,8 +4,9 @@
 
 - `HUD.tscn` tem só um `CanvasLayer`; a UI nasce em `HUD.gd` (`_build_hud`) e agora vive sob um `Control` `UiRoot` com `theme = ui_theme.tres`.
 - `TurnBattle.gd` monta a UI em um `Control` raiz com o mesmo tema.
-- Resolução base 1600×900, stretch `canvas_items`; validar também em 1280×720.
+- Resolução de referência 1600×900, stretch `disabled` (D008); a UI renderiza na resolução nativa e precisa caber em 1280×720.
 - Kit nativo 1×, grade 4 px, sem dithering. Ícones 64×64; 32×32 no inventário (2:1).
+- Tipografia: Silkscreen (títulos/status) + Pixelify Sans (corpo/botões/números), OFL, em `assets/ui/fonts/`; tamanhos 20/15/10 (D009).
 
 ## Armadilhas
 
@@ -15,11 +16,15 @@
 - `divider_*.png` dentro de `HBoxContainer` estica na vertical se não tiver `size_flags_vertical = SIZE_SHRINK_CENTER`.
 - `TextureProgressBar` corta o preenchimento da esquerda para a direita; o preenchimento tem margem transparente de 4 px.
 - Import de UI: `compress/mode=0`, `mipmaps/generate=false`, `fix_alpha_border=false`, `detect_3d/compress_to=0`; filtro global nearest.
+- Fonte em escala fracionária perde traços finos (Silkscreen sofre em 0,8×). Com `stretch=disabled` não há esse problema; não voltar para `canvas_items` sem revalidar 1280×720.
+- O painel lateral tem 360 px; títulos de seção em 20 px estouram. Use 20 px só em títulos curtos (`INVENTÁRIO`, `SEU TURNO`) e 15 px nas seções longas.
+- Com `stretch=disabled`, todo layout novo precisa de âncoras e teste em 1280×720; conteúdo alto do painel fica no `ScrollContainer`.
 
 ## Caminhos e comandos úteis
 
 - Fonte do kit: `Projeto Game AI\AnimalsHerblife\game_icons\ui` + `tools/generate_ui.py`.
 - Tema: `assets/ui/ui_theme.tres`.
+- Fontes: `assets/ui/fonts/` (TTF + OFL + README).
 - Spec: `docs/desenvolvimento/arte/ui-spec.md`.
 - Inventário: `docs/desenvolvimento/arte/ui-inventario.md`.
 - Atlas: `assets/ui/atlas/ui_atlas.json` e `icons_atlas.json`.
@@ -29,3 +34,5 @@
 
 - D005 — UI final vem de assets, não de código.
 - D006 — pixel art alta densidade, sem dithering, UI minimalista.
+- D008 — UI em resolução nativa, sem stretch fracionário.
+- D009 — tipografia pixel via fontes OFL versionadas.

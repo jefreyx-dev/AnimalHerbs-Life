@@ -31,7 +31,7 @@ Define a linguagem visual da UI (minimalista, pixel art de alta densidade, sem d
 ## Sessão começa assim
 
 1. `handoff.md` e `memoria.md`
-2. plano `docs/planos/em-execucao/2026-12-06-ui-forge2d.md`
+2. plano concluído `docs/planos/concluidos/2026-12-06-ui-forge2d.md` (histórico) e próximos planos em `docs/planos/em-execucao/`
 3. `docs/desenvolvimento/arte/direcao-de-arte-fase-1.md`
 
 ## Sessão termina assim

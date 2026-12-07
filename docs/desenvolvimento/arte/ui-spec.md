@@ -3,8 +3,8 @@
 - **Status:** fechada para a fase 1 em 2026-12-06
 - **Dono:** `agentes/ui`
 - **Fonte dos assets:** `C:\Users\User\Desktop\Projeto Game AI\AnimalsHerblife\game_icons\ui`
-- **Resultado no repo:** `assets/ui/` + `assets/ui/atlas/`
-- **Plano:** `docs/planos/em-execucao/2026-12-06-ui-forge2d.md` (passo 2)
+- **Resultado no repo:** `assets/ui/` + `assets/ui/atlas/` + `assets/ui/fonts/`
+- **Plano:** `docs/planos/concluidos/2026-12-06-ui-forge2d.md`
 
 ## Princípios
 
@@ -20,6 +20,9 @@
 - Assets nativos em **1×**. Exibir em 1:1 ou em múltiplos inteiros.
 - Exceção planejada: ícone de inventário 64×64 exibido em **32×32** (2:1 exato).
 - Não usar escala fracionária; se precisar de outro tamanho, gerar um novo asset.
+- A UI renderiza na resolução nativa da janela (`display/window/stretch/mode="disabled"`,
+  D008). 1600×900 é a referência; 1280×720 é o mínimo validado. Assim o texto e os
+  ícones ficam 1:1 nas duas resoluções, sem downscale fracionário.
 
 ## Paleta
 
@@ -79,7 +82,7 @@
 - Prompt centrado, 384×48, acima da hotbar.
 - Painel lateral à direita: 360 px de largura, margem 18 px, topo/base 22 px.
 - Conteúdo do painel: 312 px (24 px de margem 9-slice em cada lado).
-- Batalha: painel superior 620×120 em `(28, 24)`; painel inferior 864×126 centrado embaixo.
+- Batalha: painel superior 620×120 em `(28, 24)`; painel inferior 960×126 centrado embaixo.
 
 ## Estados
 
@@ -91,10 +94,22 @@
 
 ## Tipografia
 
-- Fonte atual: **fonte padrão do Godot** (tema `ui_theme.tres`).
-- Tamanhos: 15 (corpo), 16–17 (títulos), 13 (secundário), 11 (número do slot).
-- Texto sobre barra: `BarLabel` 13 px, branco com contorno escuro de 2 px.
-- **Pendência:** fonte bitmap própria (com acentos pt-BR) para substituir a padrão sem mudar o layout. Fica registrada como follow-up do plano; não bloqueia o kit.
+- **Silkscreen** (`assets/ui/fonts/Silkscreen-Regular.ttf`): títulos, status e
+  rótulos de seção em caixa alta.
+- **Pixelify Sans** (`assets/ui/fonts/PixelifySans.ttf`): corpo, botões,
+  inventário, números e prompt.
+- Ambas são pixel fonts **OFL 1.1**, versionadas com as licenças na mesma pasta
+  (D009).
+- Tamanhos: 20 (títulos/prompt), 15 (corpo, botões, seções, status), 10 (números
+  de slot e textos auxiliares).
+- Texto sobre barra: `BarLabel` 15 px, branco com contorno escuro de 2 px.
+- Import: `antialiasing=0`, `hinting=0`, `subpixel_positioning=0`,
+  `generate_mipmaps=false`, `allow_system_fallback=false`.
+- Como a UI é renderizada em resolução nativa (D008), o texto não sofre downscale
+  fracionário em 1280×720.
+- **Ressalva:** as fontes não foram desenhadas no forge2D. Se o projeto exigir
+  100% de autoria própria, gerar uma bitmap font no forge2D e trocar apenas as
+  referências do tema.
 
 ## Tema Godot
 
@@ -122,8 +137,9 @@
 - [x] Fundos, bordas, barras, slots, botões, checkbox e ícones vêm de texturas.
 - [x] Inventário, hotbar, barras e batalha funcionando em 1600×900.
 - [x] Legível em 1280×720.
-- [x] Spec + atlas versionados; fonte fica no forge2D.
-- [ ] Fonte bitmap própria (follow-up).
+- [x] Spec + atlas versionados.
+- [x] Tipografia pixel com acentos pt-BR, sem a fonte padrão do Godot.
+- [ ] Fonte desenhada no forge2D (opcional; hoje usa OFL, D009).
 
 ## Revisão visual
 

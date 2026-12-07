@@ -15,6 +15,22 @@ Formato:
 
 ---
 
+## D009 — Tipografia pixel via fontes OFL versionadas
+
+- **Data:** 2026-12-06
+- **Status:** aceita
+- **Contexto:** a UI já era 100% asset-driven, mas ainda usava a fonte padrão do Godot. O plano `2026-12-06-ui-forge2d.md` pedia uma fonte pixel com acentos pt-BR para fechar o visual.
+- **Decisão:** usar **Silkscreen** (títulos/status) e **Pixelify Sans** (corpo/botões/números), ambas do Google Fonts sob **SIL Open Font License 1.1**. Os `.ttf`, as licenças e um README ficam em `assets/ui/fonts/`; o tema aponta as variações para cada fonte. Import sem antialiasing, hinting, subpixel ou mipmaps.
+- **Consequências:** a tipografia é a única peça visual fora do forge2D; é asset versionado, não UI procedural. Se o projeto exigir autoria 100% própria, gerar uma bitmap font no forge2D e trocar só as referências do tema. O gerador do kit continua fora do repo.
+
+## D008 — UI em resolução nativa (sem stretch fracionário)
+
+- **Data:** 2026-12-06
+- **Status:** aceita
+- **Contexto:** com `stretch/mode="canvas_items"` e viewport 1600×900, a janela de 1280×720 aplicava escala 0.8 e quebrava os traços finos das fontes pixel (12,8 px). A spec da UI proíbe escala fracionária.
+- **Decisão:** `display/window/stretch/mode="disabled"`. A UI é ancorada e renderizada na resolução nativa da janela; 1600×900 é a referência de layout e 1280×720 o mínimo validado. O mundo 3D também passa a renderizar na resolução da janela.
+- **Consequências:** não há downscale de UI nem de fonte entre 1600×900 e 1280×720. Todo layout novo precisa caber em 1280×720 e usar âncoras, não posições absolutas. Em telas muito grandes/high-DPI, avaliar um fator de escala de UI próprio no futuro.
+
 ## D007 — Personagem único com base Quaternius de 65 ossos (Plano B)
 
 - **Data:** 2026-12-06

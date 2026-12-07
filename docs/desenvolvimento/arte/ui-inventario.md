@@ -2,12 +2,12 @@
 
 - **Status:** levantamento fechado em 2026-12-06
 - **Dono:** `agentes/ui`
-- **Plano:** `docs/planos/em-execucao/2026-12-06-ui-forge2d.md` (passo 1)
+- **Plano:** `docs/planos/concluidos/2026-12-06-ui-forge2d.md` (passo 1)
 - **Fonte do código:** `scripts/HUD.gd`, `scripts/TurnBattle.gd`, `scenes/HUD.tscn`
 
 ## Resolução e estrutura
 
-- Base 1600×900, `canvas_items`; a UI precisa continuar legível a 1280×720.
+- Base 1600×900; a UI precisa continuar legível a 1280×720. (Hoje o projeto usa `stretch=disabled`, D008.)
 - `HUD.tscn` tem só um `CanvasLayer`. O HUD é montado em `HUD.gd`.
 - `TurnBattle.gd` monta a própria UI em um `CanvasLayer` separado.
 

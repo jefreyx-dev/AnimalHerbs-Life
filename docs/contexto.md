@@ -10,7 +10,7 @@
 
 - **Engine:** Godot 4.7.2 (Forward+, D3D12 no Windows)
 - **Linguagem:** GDScript tipado
-- **Viewport:** 1600×900, stretch `canvas_items`
+- **Viewport:** 1600×900 de referência, stretch `disabled` (UI em resolução nativa; 1280×720 validado)
 - **Cena principal:** `res://scenes/Main.tscn`
 - **Autoload:** `GameState` (`scripts/GameState.gd`)
 
@@ -20,9 +20,9 @@
 
 1. **Godot** — console limpo, render mais leve, protótipo jogável (`agentes/prototipo`)
 2. **Personagem** — humano do forge2D importado, rigado e animado (`agentes/personagem`)
-3. **UI** — kit minimalista do forge2D portado para o HUD e a batalha; falta a fonte bitmap (`agentes/ui`)
+3. **UI** — kit minimalista do forge2D + tipografia pixel portados para o HUD e a batalha (`agentes/ui`)
 
-Os assets são gerados **fora do repo**, no asset forge2D, e chegam aqui como arquivo pronto. O repo guarda o resultado, não a fonte.
+Os assets do kit são gerados **fora do repo**, no asset forge2D, e chegam aqui como arquivo pronto. O repo guarda o resultado, não o gerador. Exceção: as fontes pixel são OFL, ficam versionadas em `assets/ui/fonts/` com as licenças (D009).
 
 | Pacote | Caminho externo | Estado em 06/12/2026 |
 |---|---|---|
@@ -45,7 +45,7 @@ Detalhe em `docs/desenvolvimento/arte/direcao-de-arte-fase-1.md`.
 | Estado global, inventário, cultivo, HerbBeasts, contexto de batalha | `scripts/GameState.gd` | autoload; emite sinais (`inventory_changed`, etc.) |
 | Mundo, zonas, iluminação, spawn | `scripts/MainWorld.gd` | constrói o blockout em runtime |
 | Player (movimento, sprint, stealth, ataque, interação) | `scripts/Player.gd` | lógica no `CharacterBody3D`; visual em `scripts/PlayerVisual.gd` (Quaternius 65 ossos + UAL), com fallback procedural |
-| HUD, hotbar, inventário | `scripts/HUD.gd`, `assets/ui/ui_theme.tres` | 100% assets do forge2D; sem `StyleBoxFlat`; fonte padrão do Godot |
+| HUD, hotbar, inventário | `scripts/HUD.gd`, `assets/ui/ui_theme.tres` | 100% assets do forge2D + fontes pixel OFL; sem `StyleBoxFlat`; UI em resolução nativa |
 | Combate por turnos | `scripts/TurnBattle.gd`, `scenes/TurnBattle.tscn` | cena 3D construída em código; ranks E→S |
 | Mobs pequenos / grandes | `scripts/SmallMob.gd`, `scripts/GiantMob.gd` | |
 | Zonas de encontro | `scripts/EncounterZone.gd` | |
