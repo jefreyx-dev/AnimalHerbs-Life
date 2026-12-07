@@ -14,6 +14,8 @@
 [ext_resource type="Texture2D" path="res://assets/ui/panel_bg.png" id="12_sboba"]
 [ext_resource type="Texture2D" path="res://assets/ui/checkbox_checked.png" id="13_t7epv"]
 [ext_resource type="Texture2D" path="res://assets/ui/checkbox_unchecked.png" id="14_r65en"]
+[ext_resource type="FontFile" path="res://assets/ui/fonts/PixelifySans.ttf" id="15_body"]
+[ext_resource type="FontFile" path="res://assets/ui/fonts/Silkscreen-Regular.ttf" id="16_display"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_uyo7a"]
 content_margin_left = 14.0
@@ -161,6 +163,7 @@ texture_margin_bottom = 12.0
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_oxu02"]
 
 [resource]
+default_font = ExtResource("15_body")
 default_font_size = 15
 AccentButton/base_type = &"Button"
 AccentButton/colors/font_color = Color(0.91, 0.702, 0.439, 1)
@@ -176,26 +179,30 @@ BarLabel/base_type = &"Label"
 BarLabel/colors/font_color = Color(0.961, 0.973, 0.961, 1)
 BarLabel/colors/font_outline_color = Color(0.024, 0.035, 0.035, 1)
 BarLabel/constants/outline_size = 2
-BarLabel/font_sizes/font_size = 13
+BarLabel/font_sizes/font_size = 15
+BarLabel/fonts/font = ExtResource("15_body")
 BattleAccentButton/base_type = &"AccentButton"
-BattleAccentButton/font_sizes/font_size = 14
+BattleAccentButton/font_sizes/font_size = 15
 BattleButton/base_type = &"Button"
-BattleButton/font_sizes/font_size = 14
+BattleButton/font_sizes/font_size = 15
 Button/colors/font_color = Color(0.902, 0.914, 0.902, 1)
 Button/colors/font_disabled_color = Color(0.357, 0.408, 0.4, 1)
 Button/colors/font_hover_color = Color(1, 1, 1, 1)
 Button/colors/font_pressed_color = Color(0.549, 0.839, 0.718, 1)
 Button/font_sizes/font_size = 15
+Button/fonts/font = ExtResource("15_body")
 Button/styles/disabled = SubResource("StyleBoxTexture_nyh5o")
 Button/styles/hover = SubResource("StyleBoxTexture_bpokc")
 Button/styles/normal = SubResource("StyleBoxTexture_okgru")
 Button/styles/pressed = SubResource("StyleBoxTexture_am1xs")
 DangerLabel/base_type = &"Label"
 DangerLabel/colors/font_color = Color(0.831, 0.416, 0.416, 1)
-DangerLabel/font_sizes/font_size = 13
+DangerLabel/font_sizes/font_size = 15
+DangerLabel/fonts/font = ExtResource("15_body")
 GoodLabel/base_type = &"Label"
 GoodLabel/colors/font_color = Color(0.573, 0.808, 0.569, 1)
-GoodLabel/font_sizes/font_size = 13
+GoodLabel/font_sizes/font_size = 15
+GoodLabel/fonts/font = ExtResource("15_body")
 HScrollBar/constants/scroll_width = 10
 HScrollBar/styles/grabber = SubResource("StyleBoxTexture_6a5xd")
 HScrollBar/styles/grabber_highlight = SubResource("StyleBoxTexture_6a5xd")
@@ -203,35 +210,48 @@ HScrollBar/styles/grabber_pressed = SubResource("StyleBoxTexture_6a5xd")
 HScrollBar/styles/scroll = SubResource("StyleBoxTexture_fghqo")
 HeaderLabel/base_type = &"Label"
 HeaderLabel/colors/font_color = Color(0.902, 0.914, 0.902, 1)
-HeaderLabel/font_sizes/font_size = 17
+HeaderLabel/font_sizes/font_size = 20
+HeaderLabel/fonts/font = ExtResource("16_display")
 InnerPanel/base_type = &"PanelContainer"
 InnerPanel/styles/panel = SubResource("StyleBoxTexture_swl65")
 Label/colors/font_color = Color(0.902, 0.914, 0.902, 1)
 Label/font_sizes/font_size = 15
+Label/fonts/font = ExtResource("15_body")
 MutedLabel/base_type = &"Label"
 MutedLabel/colors/font_color = Color(0.541, 0.588, 0.58, 1)
-MutedLabel/font_sizes/font_size = 13
+MutedLabel/font_sizes/font_size = 15
+MutedLabel/fonts/font = ExtResource("15_body")
 PanelContainer/styles/panel = SubResource("StyleBoxTexture_nxqdm")
 PromptLabel/base_type = &"Label"
 PromptLabel/colors/font_color = Color(0.902, 0.914, 0.902, 1)
-PromptLabel/font_sizes/font_size = 17
+PromptLabel/font_sizes/font_size = 20
+PromptLabel/fonts/font = ExtResource("15_body")
 RustLabel/base_type = &"Label"
 RustLabel/colors/font_color = Color(0.91, 0.702, 0.439, 1)
-RustLabel/font_sizes/font_size = 16
+RustLabel/font_sizes/font_size = 15
+RustLabel/fonts/font = ExtResource("16_display")
+StatusLabel/base_type = &"Label"
+StatusLabel/colors/font_color = Color(0.902, 0.914, 0.902, 1)
+StatusLabel/font_sizes/font_size = 15
+StatusLabel/fonts/font = ExtResource("16_display")
 TealLabel/base_type = &"Label"
 TealLabel/colors/font_color = Color(0.549, 0.839, 0.718, 1)
-TealLabel/font_sizes/font_size = 16
+TealLabel/font_sizes/font_size = 15
+TealLabel/fonts/font = ExtResource("16_display")
 TinyLabel/base_type = &"MutedLabel"
-TinyLabel/font_sizes/font_size = 11
+TinyLabel/font_sizes/font_size = 10
+TinyLabel/fonts/font = ExtResource("15_body")
 TooltipLabel/colors/font_color = Color(0.902, 0.914, 0.902, 1)
-TooltipLabel/font_sizes/font_size = 13
+TooltipLabel/font_sizes/font_size = 15
+TooltipLabel/fonts/font = ExtResource("15_body")
 TooltipPanel/styles/panel = SubResource("StyleBoxTexture_rpeyr")
 UiCheckBox/base_type = &"CheckBox"
 UiCheckBox/colors/font_color = Color(0.902, 0.914, 0.902, 1)
 UiCheckBox/colors/font_hover_color = Color(1, 1, 1, 1)
 UiCheckBox/colors/font_pressed_color = Color(0.549, 0.839, 0.718, 1)
 UiCheckBox/constants/h_separation = 8
-UiCheckBox/font_sizes/font_size = 14
+UiCheckBox/font_sizes/font_size = 15
+UiCheckBox/fonts/font = ExtResource("15_body")
 UiCheckBox/icons/checked = ExtResource("13_t7epv")
 UiCheckBox/icons/checked_disabled = ExtResource("14_r65en")
 UiCheckBox/icons/radio_checked = ExtResource("13_t7epv")

@@ -105,6 +105,7 @@ func _build_status() -> void:
 	tl_box.add_child(_make_divider("divider_wide.png", 312.0, 8.0))
 
 	stealth_label = Label.new()
+	stealth_label.theme_type_variation = &"StatusLabel"
 	stealth_label.text = "EXPLORANDO  |  SOM: 1.2m  |  [I] INVENTÁRIO  [F3] HITBOX"
 	tl_box.add_child(stealth_label)
 

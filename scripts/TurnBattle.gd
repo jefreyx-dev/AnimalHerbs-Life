@@ -158,8 +158,8 @@ func _build_battle_ui() -> void:
 	bot_panel.anchor_bottom = 1.0
 	bot_panel.anchor_left = 0.5
 	bot_panel.anchor_right = 0.5
-	bot_panel.offset_left = -432
-	bot_panel.offset_right = 432
+	bot_panel.offset_left = -480
+	bot_panel.offset_right = 480
 	bot_panel.offset_top = -150
 	bot_panel.offset_bottom = -24
 	root.add_child(bot_panel)
@@ -180,10 +180,10 @@ func _build_battle_ui() -> void:
 	bvbox.add_child(actions_box)
 
 	var btn_atk := _make_btn("Atacar", func(): _player_attack(28.0, "Ataque Direto"), true, 110.0)
-	skill1_btn = _make_btn("Skill 1", func(): _use_skill(0), false, 170.0)
-	skill2_btn = _make_btn("Skill 2", func(): _use_skill(1), false, 170.0)
-	var btn_heal := _make_btn("Seiva (+HP)", _use_sap_heal, false, 110.0)
-	var btn_cap := _make_btn("Extrair DNA", _try_extract_dna, true, 120.0)
+	skill1_btn = _make_btn("Skill 1", func(): _use_skill(0), false, 210.0)
+	skill2_btn = _make_btn("Skill 2", func(): _use_skill(1), false, 210.0)
+	var btn_heal := _make_btn("Seiva (+HP)", _use_sap_heal, false, 120.0)
+	var btn_cap := _make_btn("Extrair DNA", _try_extract_dna, true, 130.0)
 	var btn_flee := _make_btn("Fugir", _flee_battle, false, 90.0)
 
 	for b in [btn_atk, skill1_btn, skill2_btn, btn_heal, btn_cap, btn_flee]:
