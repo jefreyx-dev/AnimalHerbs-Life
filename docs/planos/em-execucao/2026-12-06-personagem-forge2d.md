@@ -29,7 +29,11 @@ tem **um único personagem principal**, não 9 raças.
 
 - `scripts/PlayerVisual.gd`: carrega o corpo M/F, monta o `Skeleton3D`, copia os
   clipes da UAL para um `AnimationPlayer`, remove trilhas de posição/escala
-  (sem root motion), aplica filtro nearest e prende a espada no osso `hand_r`.
+  (sem root motion), aplica filtro nearest, troca o albedo pela textura
+  provisória de naufrágio e prende a espada no osso `hand_r`.
+- `tools/generate_player_texture.py`: gera as texturas provisórias de
+  sobrevivente (pele curtida, shorts de tecido, corda e algas) a partir do
+  albedo Quaternius, sem dithering.
 - `scripts/Player.gd`: mantém colisão, câmera, ataque, hitbox e game feel
   (squash, lunge, hitstop, shake). O visual procedural virou fallback.
 - `tests/test_player_visual.gd`: teste headless do contrato (65 ossos, clipes,
@@ -53,6 +57,9 @@ tem **um único personagem principal**, não 9 raças.
 - [x] 7. Validar altura vs cápsula, alcance do ataque, console e screenshots.
 - [ ] 8. Ajuste fino do grip da espada e da velocidade das animações (pés sem
       deslizar) — depende de revisão visual no jogo.
+- [x] 8a. Textura provisória de naufrágio no corpo Quaternius
+      (`tools/generate_player_texture.py`), aplicada em runtime pelo
+      `PlayerVisual`.
 - [ ] 9. Substituir a malha/textura pelo pacote do forge2D quando ele chegar,
       mantendo o esqueleto e a UAL.
 - [ ] 10. Ligar `apply_appearance` à tela de criação de personagem (agente UI).
@@ -68,7 +75,8 @@ tem **um único personagem principal**, não 9 raças.
 
 ## Em aberto
 
-- Textura pixel art de naufrágio (tecido, corda, algas, botas) e paleta final.
+- Textura pixel art de naufrágio definitiva (tecido, corda, algas, botas) e
+  paleta final — a atual é provisória e gerada por script.
 - Quais características físicas entram na criação: altura, porte, cabelo, cor
   de pele? O hook existe, mas a UI e os limites ainda não.
 - O pacote `human_apose` do forge2D continua sendo a fonte final da malha.
@@ -82,10 +90,17 @@ tem **um único personagem principal**, não 9 raças.
   global velho; o `Player.gd` faz `preload` do script para não depender do cache.
 - A UAL é copiada com apenas trilhas de rotação. Posição/escala causariam root
   motion e esticariam o personagem.
-- Screenshots: `docs/personagens/player_preview.png` e
-  `docs/personagens/player_in_game.png`.
+- Screenshots: `docs/personagens/player_preview.png`,
+  `docs/personagens/player_in_game.png` e o comparativo de textura
+  `docs/personagens/textura_sobrevivente.png`.
+- A textura provisória é gerada por script (Pillow), não pintada à mão: o
+  albedo Quaternius é recolorido em bandas chapadas, sem dithering. Ela
+  substitui só o albedo; normal e roughness originais continuam valendo.
+- A paleta final pixel art de naufrágio (tecido, corda, algas, botas) ainda
+  será arte manual; a versão atual serve para o protótipo sair do realista.
 
 ## Resultado (ao concluir)
 
-Em andamento: o corpo Quaternius está integrado, animado e validado por teste
-headless. Falta o ajuste fino visual e a troca pela malha/textura final.
+Em andamento: o corpo Quaternius está integrado, animado, com textura provisória
+de sobrevivente e validado por teste headless. Falta o ajuste fino de pés/grip e
+a troca pela malha/textura final do forge2D.

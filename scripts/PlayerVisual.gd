@@ -14,6 +14,11 @@ const MODEL_MALE := "res://assets/characters/Superhero_Male_FullBody.gltf"
 const MODEL_FEMALE := "res://assets/characters/Superhero_Female_FullBody.gltf"
 const UAL_PATH := "res://assets/animations/UAL1_Standard.glb"
 
+# Textura provisória de naufrágio, gerada por tools/generate_player_texture.py.
+# Substitui o albedo realista do Quaternius mantendo normal e roughness.
+const TEXTURE_MALE := "res://assets/characters/T_Superhero_Male_Survivor.png"
+const TEXTURE_FEMALE := "res://assets/characters/T_Superhero_Female_Survivor.png"
+
 const ANIM_IDLE := "Idle"
 const ANIM_WALK := "Walk"
 const ANIM_SPRINT := "Sprint"
@@ -67,6 +72,7 @@ func setup(gender: String = "male", height: float = 1.0, build: float = 1.0,
 	add_child(_model)
 
 	_apply_nearest_filter(_model)
+	_apply_survivor_texture(female)
 	if hair_color != Color.WHITE:
 		_tint_material(_model, "Hair", hair_color)
 
@@ -229,18 +235,40 @@ func _setup_hand_socket() -> void:
 func _build_sword() -> void:
 	if _weapon_pivot == null:
 		return
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.86, 0.90, 0.95)
-	material.metallic = 0.8
-	material.roughness = 0.25
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color(0.72, 0.75, 0.78)
+	steel.metallic = 0.5
+	steel.roughness = 0.45
+
+	var grip_material := StandardMaterial3D.new()
+	grip_material.albedo_color = Color(0.24, 0.16, 0.10)
+	grip_material.roughness = 0.9
 
 	var blade := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(0.10, 0.95, 0.14)
-	blade.mesh = box
-	blade.material_override = material
-	blade.position = Vector3(0.0, 0.45, 0.0)
+	var blade_mesh := BoxMesh.new()
+	blade_mesh.size = Vector3(0.075, 0.78, 0.035)
+	blade.mesh = blade_mesh
+	blade.material_override = steel
+	blade.position = Vector3(0.0, 0.42, 0.0)
 	_weapon_pivot.add_child(blade)
+
+	var guard := MeshInstance3D.new()
+	var guard_mesh := BoxMesh.new()
+	guard_mesh.size = Vector3(0.26, 0.035, 0.06)
+	guard.mesh = guard_mesh
+	guard.material_override = steel
+	guard.position = Vector3(0.0, 0.02, 0.0)
+	_weapon_pivot.add_child(guard)
+
+	var grip := MeshInstance3D.new()
+	var grip_mesh := CylinderMesh.new()
+	grip_mesh.top_radius = 0.028
+	grip_mesh.bottom_radius = 0.028
+	grip_mesh.height = 0.16
+	grip.mesh = grip_mesh
+	grip.material_override = grip_material
+	grip.position = Vector3(0.0, -0.07, 0.0)
+	_weapon_pivot.add_child(grip)
 
 
 # --- Material e medida ------------------------------------------------
@@ -258,6 +286,34 @@ func _apply_nearest_filter(node: Node) -> void:
 					mesh.set_surface_override_material(surface, copy)
 	for child in node.get_children():
 		_apply_nearest_filter(child)
+
+
+# Troca só o albedo do corpo (a textura cujo caminho contém "superhero"),
+# preservando normal/roughness e o filtro nearest já aplicado.
+func _apply_survivor_texture(female: bool) -> void:
+	var path := TEXTURE_FEMALE if female else TEXTURE_MALE
+	var texture := load(path) as Texture2D
+	if texture == null:
+		push_warning("PlayerVisual: textura de sobrevivente ausente: %s" % path)
+		return
+	_set_albedo(_model, "superhero", texture)
+
+
+func _set_albedo(node: Node, path_part: String, texture: Texture2D) -> void:
+	if node is MeshInstance3D:
+		var mesh := node as MeshInstance3D
+		if mesh.mesh != null:
+			for surface in mesh.mesh.get_surface_count():
+				var material := mesh.get_active_material(surface)
+				if material is BaseMaterial3D:
+					var base := material as BaseMaterial3D
+					var current := base.albedo_texture
+					if current != null and current.resource_path.to_lower().contains(path_part):
+						var copy := base.duplicate() as BaseMaterial3D
+						copy.albedo_texture = texture
+						mesh.set_surface_override_material(surface, copy)
+	for child in node.get_children():
+		_set_albedo(child, path_part, texture)
 
 
 # Tingir preserva a textura: albedo_color multiplica a cor original.

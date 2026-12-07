@@ -38,6 +38,9 @@ func _run() -> void:
 	_check(visual.height() > 1.6 and visual.height() < 2.0,
 		"altura em metros (%.2f)" % visual.height())
 	_check(visual.weapon_pivot() != null, "tem ponto de encaixe da arma")
+	var albedo := _body_albedo(visual)
+	_check(albedo != null and albedo.resource_path.to_lower().contains("survivor"),
+		"aplica a textura de sobrevivente (%s)" % (albedo.resource_path if albedo else "nenhuma"))
 
 	if anim != null and anim.has_animation("Walk"):
 		var walk := anim.get_animation("Walk")
@@ -59,6 +62,9 @@ func _run() -> void:
 		"modelo feminino mantém os 65 ossos")
 	_check(female.height() > 1.4 and female.height() < 1.9,
 		"altura do feminino escala (%.2f)" % female.height())
+	var female_albedo := _body_albedo(female)
+	_check(female_albedo != null and female_albedo.resource_path.to_lower().contains("female_survivor"),
+		"feminino usa a textura própria")
 
 	print("RESULTADO: %d falha(s)" % failures)
 	quit(0 if failures == 0 else 1)
@@ -70,3 +76,20 @@ func _check(condition: bool, label: String) -> void:
 	else:
 		failures += 1
 		printerr("FALHA: " + label)
+
+
+func _body_albedo(node: Node) -> Texture2D:
+	if node is MeshInstance3D:
+		var mesh := node as MeshInstance3D
+		if mesh.mesh != null:
+			for surface in mesh.mesh.get_surface_count():
+				var material := mesh.get_active_material(surface)
+				if material is BaseMaterial3D:
+					var texture := (material as BaseMaterial3D).albedo_texture
+					if texture != null and texture.resource_path.to_lower().contains("superhero"):
+						return texture
+	for child in node.get_children():
+		var found := _body_albedo(child)
+		if found != null:
+			return found
+	return null

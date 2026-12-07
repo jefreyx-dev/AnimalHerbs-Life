@@ -18,3 +18,14 @@
 - Commit(s): `b07f7ff` (assets) e `276790e` (feat).
 - Aprendizado: o projeto usa +Z como frente; não girar o glTF em PI. `class_name`
   global pode falhar em headless com cache velho; usar `preload` no `Player.gd`.
+
+## 2026-12-06 (sessão 3)
+
+- Fez: gerou a textura provisória de naufrágio (`tools/generate_player_texture.py`),
+  aplicou em runtime no `PlayerVisual` (só o albedo), refez a espada provisória
+  (lâmina, guarda e cabo) e atualizou previews e testes.
+- Resultado: personagem com pele curtida e shorts de tecido; teste headless
+  verde com as duas texturas (M/F); `Main.tscn` headless sem erros.
+- Commit(s): a preencher.
+- Aprendizado: o tecido do Quaternius é cinza neutro (53,53,53), não azulado —
+  a máscara precisa ser "escuro + dessaturado", não "azul > vermelho".

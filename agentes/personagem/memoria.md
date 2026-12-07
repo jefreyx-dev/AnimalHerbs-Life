@@ -39,6 +39,11 @@
 - Customização: `PlayerVisual.setup(gender, height, build, hair_color)` e
   `Player.apply_appearance(...)`.
 - Espada: `BoneAttachment3D` no osso `hand_r`; ajuste fino no `WeaponPivot`.
+- Textura provisória: `tools/generate_player_texture.py` (Pillow) gera
+  `T_Superhero_{Male,Female}_Survivor.png` a partir do albedo Quaternius. O
+  `PlayerVisual` troca só o albedo do material cujo caminho contém
+  "superhero"; normal/roughness ficam. Tecido é cinza neutro (53,53,53), então
+  a máscara é "escuro + dessaturado", não "azul > vermelho".
 - Teste: `godot --headless --path . --script res://tests/test_player_visual.gd`.
 - Previews: `godot --path . --script res://tests/preview_player_visual.gd` e
   `preview_game.gd` (geram PNGs em `docs/personagens/`).

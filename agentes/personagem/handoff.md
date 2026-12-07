@@ -6,13 +6,15 @@ _Atualizado: 2026-12-06_
 
 Plano B executado: base Superhero Quaternius (M/F), 65 ossos, UAL tocando sem
 retarget. O `Player.gd` usa `PlayerVisual`; a espada fica no osso `hand_r`.
-Colisão, câmera, ataque e game feel foram mantidos. Testes headless verdes e
-screenshots em `docs/personagens/`.
+A textura realista foi trocada por uma **provisória de naufrágio**, gerada por
+`tools/generate_player_texture.py` e aplicada em runtime (só o albedo; normal e
+roughness originais continuam). Colisão, câmera, ataque e game feel mantidos.
+Testes headless verdes e screenshots em `docs/personagens/`.
 
 ## Última sessão
 
 Integrou o modelo, as animações da UAL, filtro nearest, o hook de customização
-física e registrou a decisão D007.
+física e a textura provisória de sobrevivente; registrou a decisão D007.
 
 ## Próximo passo
 
@@ -21,16 +23,18 @@ física e registrou a decisão D007.
 2. Quando o `human_apose` do forge2D chegar, trocar a malha/textura mantendo o
    esqueleto de 65 ossos e a UAL.
 3. Passar `Player.apply_appearance(...)` para a tela de criação (agente UI).
+4. Substituir a textura provisória por arte manual de naufrágio (tecido, corda,
+   algas, botas) quando a frente de arte definir a paleta final.
 
 ## Bloqueios e dúvidas
 
 - `human_apose` continua vazio; o Quaternius é placeholder.
-- Textura final pixel art de naufrágio e limites da customização ainda em aberto.
+- Limites da customização (altura, porte, cabelo, pele) ainda em aberto.
 
 ## Onde parei
 
-`docs/planos/em-execucao/2026-12-06-personagem-forge2d.md`, passos 1–7 concluídos;
-passos 8–10 pendentes.
+`docs/planos/em-execucao/2026-12-06-personagem-forge2d.md`, passos 1–7 e 8a
+concluídos; passos 8 (ajuste fino), 9 (malha final) e 10 (UI) pendentes.
 
 ## Pendências de repositório
 
