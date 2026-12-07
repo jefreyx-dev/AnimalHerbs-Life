@@ -8,6 +8,7 @@ signal stats_changed(hp: float, max_hp: float, stamina: float, max_stamina: floa
 signal interact_prompt_changed(text: String)
 
 const MeshBuilder = preload("res://scripts/CreatureMeshBuilder.gd")
+const PlayerVisualScript = preload("res://scripts/PlayerVisual.gd")
 
 @export var walk_speed: float = 6.2
 @export var sprint_speed: float = 9.6
@@ -21,6 +22,7 @@ var hitstop_timer: float = 0.0
 var camera_shake: float = 0.0
 
 var visual_rig: Node3D
+var player_visual
 var hand_pivot: Node3D
 var sound_ring: MeshInstance3D
 var body_hitbox_debug: MeshInstance3D
@@ -37,7 +39,7 @@ var _nearby_interactables: Array[Node] = []
 func _ready() -> void:
 	add_to_group("player")
 	_build_body_collider()
-	_build_primitive_rig()
+	_build_visual_rig()
 	_build_debug_hitboxes()
 	_build_sound_ring()
 	_build_areas()
@@ -55,11 +57,23 @@ func _build_body_collider() -> void:
 	col.position = Vector3(0, 0.725, 0)
 	add_child(col)
 
-func _build_primitive_rig() -> void:
+func _build_visual_rig() -> void:
 	visual_rig = Node3D.new()
 	visual_rig.name = "VisualRig"
 	add_child(visual_rig)
 
+	player_visual = PlayerVisualScript.new()
+	player_visual.name = "PlayerVisual"
+	visual_rig.add_child(player_visual)
+	if not player_visual.setup("male", 1.0, 1.0):
+		_build_fallback_rig()
+		return
+
+	hand_pivot = player_visual.weapon_pivot()
+
+
+# Mantém o protótipo jogável se o modelo importado falhar.
+func _build_fallback_rig() -> void:
 	var mat_body := StandardMaterial3D.new()
 	mat_body.albedo_color = Color(0.22, 0.56, 0.85)
 	mat_body.roughness = 0.45
@@ -67,11 +81,6 @@ func _build_primitive_rig() -> void:
 	var mat_head := StandardMaterial3D.new()
 	mat_head.albedo_color = Color(0.92, 0.78, 0.64)
 	mat_head.roughness = 0.5
-
-	var mat_blade := StandardMaterial3D.new()
-	mat_blade.albedo_color = Color(0.86, 0.90, 0.95)
-	mat_blade.metallic = 0.8
-	mat_blade.roughness = 0.25
 
 	var torso := MeshInstance3D.new()
 	var cap := CapsuleMesh.new()
@@ -93,6 +102,14 @@ func _build_primitive_rig() -> void:
 	hand_pivot = Node3D.new()
 	hand_pivot.position = Vector3(0.38, 0.82, 0.15)
 	visual_rig.add_child(hand_pivot)
+	_build_sword(hand_pivot)
+
+
+func _build_sword(parent: Node3D) -> void:
+	var mat_blade := StandardMaterial3D.new()
+	mat_blade.albedo_color = Color(0.86, 0.90, 0.95)
+	mat_blade.metallic = 0.8
+	mat_blade.roughness = 0.25
 
 	var blade := MeshInstance3D.new()
 	var bmesh := BoxMesh.new()
@@ -100,7 +117,7 @@ func _build_primitive_rig() -> void:
 	blade.mesh = bmesh
 	blade.material_override = mat_blade
 	blade.position = Vector3(0, 0, 0.48)
-	hand_pivot.add_child(blade)
+	parent.add_child(blade)
 
 func _build_debug_hitboxes() -> void:
 	var mat_green := StandardMaterial3D.new()
@@ -248,6 +265,7 @@ func _physics_process(delta: float) -> void:
 		visual_rig.position.y = lerpf(visual_rig.position.y, 0.0, delta * 10.0)
 
 	visual_rig.scale = visual_rig.scale.lerp(_target_rig_scale, delta * 14.0)
+	_update_locomotion(input_dir.length() > 0.1, wants_sprint)
 
 	if Input.is_action_just_pressed("attack") and attack_cooldown <= 0.0:
 		_perform_attack()
@@ -270,6 +288,22 @@ func _physics_process(delta: float) -> void:
 	GameState.player_return_pos = global_position
 	stats_changed.emit(GameState.player_hp, GameState.player_max_hp, GameState.player_stamina, GameState.player_max_stamina, noise_radius, is_stealth)
 
+func _update_locomotion(moving: bool, sprinting: bool) -> void:
+	if player_visual == null or is_attacking:
+		return
+	player_visual.play_move(sprinting, is_stealth, moving)
+
+
+## Reaplica a aparência escolhida na criação de personagem. O ponto da arma
+## é recriado junto com o modelo, então atualizamos a referência.
+func apply_appearance(gender: String, height: float = 1.0, build: float = 1.0,
+		hair_color: Color = Color.WHITE) -> void:
+	if player_visual == null:
+		return
+	if player_visual.setup(gender, height, build, hair_color):
+		hand_pivot = player_visual.weapon_pivot()
+
+
 func _perform_attack() -> void:
 	if GameState.player_stamina < 10.0:
 		return
@@ -277,13 +311,16 @@ func _perform_attack() -> void:
 	is_attacking = true
 	attack_cooldown = 0.38
 	visual_rig.scale = Vector3(1.25, 0.82, 1.32) # Squash & stretch lunge
+	if player_visual:
+		player_visual.play_attack()
 	if GameState.debug_hitboxes_visible:
 		attack_hitbox_debug.visible = true
 
-	var tw := create_tween()
-	hand_pivot.rotation_degrees.y = -75.0
-	tw.tween_property(hand_pivot, "rotation_degrees:y", 85.0, 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	tw.tween_property(hand_pivot, "rotation_degrees:y", 0.0, 0.18)
+	if hand_pivot:
+		var tw := create_tween()
+		hand_pivot.rotation_degrees.y = -75.0
+		tw.tween_property(hand_pivot, "rotation_degrees:y", 85.0, 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw.tween_property(hand_pivot, "rotation_degrees:y", 0.0, 0.18)
 
 	var hit_anything := false
 	for body in attack_area.get_overlapping_bodies():
@@ -306,6 +343,8 @@ func _perform_attack() -> void:
 
 func take_damage(amount: float) -> void:
 	GameState.player_hp = maxf(0.0, GameState.player_hp - amount)
+	if player_visual:
+		player_visual.play_hit()
 	visual_rig.scale = Vector3(1.35, 0.65, 1.35)
 	camera_shake = 0.35
 	if GameState.player_hp <= 0.0:

@@ -1,0 +1,72 @@
+extends SceneTree
+
+## Teste headless do visual do jogador: modelo Quaternius + UAL.
+##
+## Roda com:
+##   godot --headless --path . --script res://tests/test_player_visual.gd
+
+const PlayerVisualScript = preload("res://scripts/PlayerVisual.gd")
+
+var failures := 0
+
+
+func _init() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var visual := PlayerVisualScript.new()
+	root.add_child(visual)
+	var ok := visual.setup("male")
+	_check(ok, "carrega o modelo masculino")
+	await process_frame
+
+	var skeleton := visual.skeleton()
+	_check(skeleton != null, "tem Skeleton3D")
+	if skeleton != null:
+		_check(skeleton.get_bone_count() == 65,
+			"tem 65 ossos (achei %d)" % skeleton.get_bone_count())
+		_check(skeleton.find_bone("hand_r") >= 0, "tem o osso hand_r")
+
+	var anim := visual.animation_player()
+	_check(anim != null, "tem AnimationPlayer")
+	if anim != null:
+		for name in ["Idle", "Walk", "Sprint", "Crouch_Idle", "Crouch_Fwd",
+				"Sword_Attack", "Hit_Chest", "Interact", "Death01"]:
+			_check(anim.has_animation(name), "tem o clipe %s" % name)
+
+	_check(visual.height() > 1.6 and visual.height() < 2.0,
+		"altura em metros (%.2f)" % visual.height())
+	_check(visual.weapon_pivot() != null, "tem ponto de encaixe da arma")
+
+	if anim != null and anim.has_animation("Walk"):
+		var walk := anim.get_animation("Walk")
+		var has_motion_track := false
+		for i in walk.get_track_count():
+			var type := walk.track_get_type(i)
+			if type == Animation.TYPE_POSITION_3D or type == Animation.TYPE_SCALE_3D:
+				has_motion_track = true
+		_check(not has_motion_track, "Walk sem trilhas de posição/escala (sem root motion)")
+		visual.play_move(false, false, true)
+		_check(anim.current_animation == "Walk", "toca Walk ao andar")
+		_check(anim.is_playing(), "AnimationPlayer está tocando")
+
+	var female := PlayerVisualScript.new()
+	root.add_child(female)
+	_check(female.setup("female", 0.9, 1.05), "carrega o modelo feminino com altura/escala")
+	var female_skeleton := female.skeleton()
+	_check(female_skeleton != null and female_skeleton.get_bone_count() == 65,
+		"modelo feminino mantém os 65 ossos")
+	_check(female.height() > 1.4 and female.height() < 1.9,
+		"altura do feminino escala (%.2f)" % female.height())
+
+	print("RESULTADO: %d falha(s)" % failures)
+	quit(0 if failures == 0 else 1)
+
+
+func _check(condition: bool, label: String) -> void:
+	if condition:
+		print("OK: " + label)
+	else:
+		failures += 1
+		printerr("FALHA: " + label)

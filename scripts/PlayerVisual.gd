@@ -1,0 +1,303 @@
+class_name PlayerVisual
+extends Node3D
+
+## Visual do jogador: base Quaternius (65 ossos) + Universal Animation Library.
+##
+## A malha e o esqueleto vêm do Universal Base Characters; os clipes vêm da
+## UAL1_Standard, que usa exatamente os mesmos nomes de ossos. Não há retarget:
+## as animações são copiadas para um AnimationPlayer local e tocam direto.
+##
+## A colisão continua no CharacterBody3D do Player.gd. Este nó cuida só do
+## visual, da troca de gênero/altura e do ponto de encaixe da arma.
+
+const MODEL_MALE := "res://assets/characters/Superhero_Male_FullBody.gltf"
+const MODEL_FEMALE := "res://assets/characters/Superhero_Female_FullBody.gltf"
+const UAL_PATH := "res://assets/animations/UAL1_Standard.glb"
+
+const ANIM_IDLE := "Idle"
+const ANIM_WALK := "Walk"
+const ANIM_SPRINT := "Sprint"
+const ANIM_CROUCH_IDLE := "Crouch_Idle"
+const ANIM_CROUCH_WALK := "Crouch_Fwd"
+const ANIM_ATTACK := "Sword_Attack"
+const ANIM_HIT := "Hit_Chest"
+const ANIM_DEATH := "Death01"
+const ANIM_INTERACT := "Interact"
+
+# Clipes que devem repetir. O importador já marca os "_Loop"; a lista garante
+# o loop mesmo se o nome chegar sem o sufixo.
+const LOOPING := [
+	"Idle", "Walk", "Sprint", "Jog_Fwd", "Crouch_Idle", "Crouch_Fwd",
+	"Swim_Idle", "Swim_Fwd", "Sword_Idle", "Spell_Simple_Idle",
+	"Idle_Talking", "Idle_Torch", "Dance", "Push", "Driving", "Sitting_Idle",
+]
+
+static var _model_cache: Dictionary = {}
+static var _clip_cache: Dictionary = {}
+
+var _model: Node3D
+var _anim: AnimationPlayer
+var _skeleton: Skeleton3D
+var _hand_socket: BoneAttachment3D
+var _weapon_pivot: Node3D
+var _current := ""
+var _height := 1.8
+
+
+## Monta o modelo e o AnimationPlayer. "gender": "male" ou "female".
+## "height" e "build" são multiplicadores (1.0 = base Quaternius).
+func setup(gender: String = "male", height: float = 1.0, build: float = 1.0,
+		hair_color: Color = Color.WHITE) -> bool:
+	_clear()
+	var female := gender.to_lower().begins_with("f")
+	var path := MODEL_FEMALE if female else MODEL_MALE
+	var scene := _load_model(path)
+	if scene == null:
+		push_warning("PlayerVisual: modelo não encontrado: %s" % path)
+		return false
+
+	_model = scene.instantiate() as Node3D
+	if _model == null:
+		push_warning("PlayerVisual: falha ao instanciar %s" % path)
+		return false
+
+	# O glTF do Quaternius olha para +Z e o Player.gd também trata +Z como
+	# frente (a hitbox de ataque fica em z = +1.15). Não giramos o modelo.
+	_model.scale = Vector3(maxf(0.1, build), maxf(0.1, height), maxf(0.1, build))
+	add_child(_model)
+
+	_apply_nearest_filter(_model)
+	if hair_color != Color.WHITE:
+		_tint_material(_model, "Hair", hair_color)
+
+	_skeleton = _model.find_child("Skeleton3D", true, false) as Skeleton3D
+	_height = _measure_height(_model) * maxf(0.1, height)
+	_setup_animations()
+	_setup_hand_socket()
+	_build_sword()
+	play_idle()
+	return true
+
+
+func _clear() -> void:
+	_model = null
+	_anim = null
+	_skeleton = null
+	_hand_socket = null
+	_weapon_pivot = null
+	_current = ""
+	for child in get_children():
+		remove_child(child)
+		child.free()
+
+
+func _load_model(path: String) -> PackedScene:
+	if _model_cache.has(path):
+		return _model_cache[path] as PackedScene
+	var scene := load(path) as PackedScene
+	_model_cache[path] = scene
+	return scene
+
+
+# --- Animação ---------------------------------------------------------
+
+func _setup_animations() -> void:
+	_anim = AnimationPlayer.new()
+	_anim.name = "AnimationPlayer"
+	_anim.playback_default_blend_time = 0.12
+	add_child(_anim)
+	_anim.root_node = _anim.get_path_to(_model)
+
+	var clips := _load_clips()
+	var library := AnimationLibrary.new()
+	for name in clips.keys():
+		library.add_animation(str(name), clips[name] as Animation)
+	_anim.add_animation_library("", library)
+
+
+func _load_clips() -> Dictionary:
+	if not _clip_cache.is_empty():
+		return _clip_cache
+	var scene := load(UAL_PATH) as PackedScene
+	if scene == null:
+		push_warning("PlayerVisual: UAL não encontrada: %s" % UAL_PATH)
+		return _clip_cache
+	var root := scene.instantiate()
+	var source := root.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if source != null:
+		for raw_name in source.get_animation_list():
+			var name := str(raw_name)
+			if name.ends_with("_Loop"):
+				name = name.substr(0, name.length() - 5)
+			var anim := source.get_animation(raw_name).duplicate() as Animation
+			if anim != null:
+				_clip_cache[name] = _rotations_only(anim, name)
+	root.free()
+	return _clip_cache
+
+
+# A UAL traz posição e escala de todos os ossos. Removemos essas trilhas para
+# o personagem não deslizar (root motion) e para a escala escolhida no
+# personagem valer em todos os clipes.
+func _rotations_only(anim: Animation, name: String) -> Animation:
+	for i in range(anim.get_track_count() - 1, -1, -1):
+		var type := anim.track_get_type(i)
+		if type == Animation.TYPE_POSITION_3D or type == Animation.TYPE_SCALE_3D:
+			anim.remove_track(i)
+	if name in LOOPING:
+		anim.loop_mode = Animation.LOOP_LINEAR
+	return anim
+
+
+func play(name: String, speed: float = 1.0, restart: bool = false) -> void:
+	if _anim == null or not _anim.has_animation(name):
+		return
+	if _current == name and not restart:
+		return
+	_current = name
+	_anim.play(name, 0.12, maxf(0.01, speed))
+
+
+func play_idle() -> void:
+	play(ANIM_IDLE)
+
+
+func play_move(sprinting: bool, stealth: bool, moving: bool = true) -> void:
+	if stealth:
+		play(ANIM_CROUCH_WALK if moving else ANIM_CROUCH_IDLE)
+	elif moving:
+		play(ANIM_SPRINT if sprinting else ANIM_WALK)
+	else:
+		play_idle()
+
+
+func play_attack(speed: float = 1.5) -> void:
+	play(ANIM_ATTACK, speed, true)
+
+
+func play_hit() -> void:
+	play(ANIM_HIT, 1.0, true)
+
+
+func play_death() -> void:
+	play(ANIM_DEATH, 1.0, true)
+
+
+func play_interact() -> void:
+	play(ANIM_INTERACT, 1.5, true)
+
+
+func current_animation() -> String:
+	return _current
+
+
+func animation_player() -> AnimationPlayer:
+	return _anim
+
+
+func skeleton() -> Skeleton3D:
+	return _skeleton
+
+
+## Ponto onde a arma é presa. Fica no osso hand_r para acompanhar o ataque.
+func weapon_pivot() -> Node3D:
+	return _weapon_pivot
+
+
+# --- Esqueleto e encaixe ---------------------------------------------
+
+func _setup_hand_socket() -> void:
+	if _skeleton == null:
+		return
+	var bone := _skeleton.find_bone("hand_r")
+	if bone < 0:
+		push_warning("PlayerVisual: osso hand_r não encontrado")
+		return
+	_hand_socket = BoneAttachment3D.new()
+	_hand_socket.name = "HandSocket"
+	_skeleton.add_child(_hand_socket)
+	_hand_socket.bone_name = "hand_r"
+	_hand_socket.bone_idx = bone
+
+	_weapon_pivot = Node3D.new()
+	_weapon_pivot.name = "WeaponPivot"
+	_hand_socket.add_child(_weapon_pivot)
+
+
+# Espada provisória do protótipo. O encaixe segue o osso hand_r; o ajuste
+# fino de posição/rotação fica no WeaponPivot para não mexer no esqueleto.
+func _build_sword() -> void:
+	if _weapon_pivot == null:
+		return
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.86, 0.90, 0.95)
+	material.metallic = 0.8
+	material.roughness = 0.25
+
+	var blade := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(0.10, 0.95, 0.14)
+	blade.mesh = box
+	blade.material_override = material
+	blade.position = Vector3(0.0, 0.45, 0.0)
+	_weapon_pivot.add_child(blade)
+
+
+# --- Material e medida ------------------------------------------------
+
+# Pixel art: filtro nearest em todas as superfícies do personagem.
+func _apply_nearest_filter(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mesh := node as MeshInstance3D
+		if mesh.mesh != null:
+			for surface in mesh.mesh.get_surface_count():
+				var material := mesh.get_active_material(surface)
+				if material is BaseMaterial3D:
+					var copy := (material as BaseMaterial3D).duplicate() as BaseMaterial3D
+					copy.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+					mesh.set_surface_override_material(surface, copy)
+	for child in node.get_children():
+		_apply_nearest_filter(child)
+
+
+# Tingir preserva a textura: albedo_color multiplica a cor original.
+func _tint_material(node: Node, name_part: String, color: Color) -> void:
+	if node is MeshInstance3D:
+		var mesh := node as MeshInstance3D
+		if mesh.mesh != null:
+			for surface in mesh.mesh.get_surface_count():
+				var material := mesh.get_active_material(surface)
+				if material is BaseMaterial3D:
+					var base := material as BaseMaterial3D
+					if str(base.resource_name).to_lower().contains(name_part.to_lower()):
+						var copy := base.duplicate() as BaseMaterial3D
+						copy.albedo_color = color
+						mesh.set_surface_override_material(surface, copy)
+	for child in node.get_children():
+		_tint_material(child, name_part, color)
+
+
+func _measure_height(node: Node) -> float:
+	var top := 0.0
+	for child in node.get_children():
+		top = maxf(top, _measure_height(child))
+	if node is MeshInstance3D:
+		var mesh := node as MeshInstance3D
+		if mesh.mesh != null:
+			var box := mesh.get_aabb()
+			var corners := [
+				box.position, box.end,
+				Vector3(box.position.x, box.position.y, box.end.z),
+				Vector3(box.position.x, box.end.y, box.position.z),
+				Vector3(box.end.x, box.position.y, box.position.z),
+				Vector3(box.end.x, box.end.y, box.position.z),
+				Vector3(box.end.x, box.position.y, box.end.z),
+				Vector3(box.position.x, box.end.y, box.end.z),
+			]
+			for corner in corners:
+				top = maxf(top, (mesh.transform * corner).y)
+	return top
+
+
+func height() -> float:
+	return _height

@@ -21,7 +21,11 @@
 ## Personagem
 
 - Humano sobrevivente de **naufrágio**: tecido rasgado e molhado, corda, algas, botas gastas, pele marcada. Sem armadura limpa.
-- Base em **A-pose** (`human_apose` no forge2D), pensada para servir às 9 raças do GDD trocando malha/textura.
+- Base em **A-pose** (`human_apose` no forge2D), pensada para um único personagem
+  com características físicas customizáveis.
+- **Placeholder atual:** corpo Superhero do Universal Base Characters (Quaternius),
+  65 ossos e UAL. A textura realista é provisória; quando o `human_apose` chegar,
+  troca-se a malha/textura mantendo o esqueleto.
 - Paleta sugerida (a confirmar): terra, ferrugem, verde-mar, baixa saturação.
 
 ## UI

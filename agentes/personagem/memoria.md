@@ -22,3 +22,23 @@
 
 - D005 — UI final vem de assets, não de código
 - D006 — pixel art alta densidade, sem dithering
+- D007 — personagem único, base Quaternius 65 ossos, Plano B aprovado
+
+## Pipeline do personagem (2026-12-06)
+
+- Corpo: `assets/characters/Superhero_Male_FullBody.gltf` e
+  `Superhero_Female_FullBody.gltf` (Quaternius, 65 ossos).
+- Animações: `assets/animations/UAL1_Standard.glb`. No Godot os clipes perdem o
+  sufixo `_Loop` (`Idle`, `Walk`, `Sprint`, `Sword_Attack`, `Hit_Chest`...).
+- UAL toca direto, sem retarget/Humanoid/BoneMap. Remover trilhas de posição e
+  escala para não ter root motion.
+- O projeto usa **+Z como frente** (hitbox de ataque em z = +1.15); não girar o
+  glTF em `PI`.
+- `Player.gd` faz `preload("res://scripts/PlayerVisual.gd")`; não confiar no
+  `class_name` global em execução headless.
+- Customização: `PlayerVisual.setup(gender, height, build, hair_color)` e
+  `Player.apply_appearance(...)`.
+- Espada: `BoneAttachment3D` no osso `hand_r`; ajuste fino no `WeaponPivot`.
+- Teste: `godot --headless --path . --script res://tests/test_player_visual.gd`.
+- Previews: `godot --path . --script res://tests/preview_player_visual.gd` e
+  `preview_game.gd` (geram PNGs em `docs/personagens/`).

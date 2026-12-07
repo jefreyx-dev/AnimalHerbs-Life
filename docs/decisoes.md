@@ -15,6 +15,14 @@ Formato:
 
 ---
 
+## D007 — Personagem único com base Quaternius de 65 ossos (Plano B)
+
+- **Data:** 2026-12-06
+- **Status:** aceita
+- **Contexto:** o pacote `human_apose` do forge2D não chegou (pasta vazia) e o projeto precisava do personagem jogável. O GDD externo previa 9 raças, mas este projeto terá **um único personagem principal**, com características físicas escolhidas pelo jogador.
+- **Decisão:** adotar o **Plano B**: usar o corpo Superhero do Universal Base Characters (Quaternius) como placeholder e base de rig, em **3D texturizado**, com o **esqueleto de 65 ossos** da Universal Animation Library. A UAL toca direto, sem retarget nem `SkeletonProfileHumanoid`/`BoneMap`. O visual é montado por `scripts/PlayerVisual.gd`; a customização expõe `setup(gender, height, build, hair_color)` e `Player.apply_appearance(...)`.
+- **Consequências:** não haverá troca de raça no jogo. Quando o pacote do forge2D chegar, ele substitui a malha mantendo o mesmo esqueleto e a UAL. A textura realista do Quaternius é provisória; a textura pixel art de naufrágio e a tela de criação de personagem ficam para as frentes de arte/UI. O filtro nearest é aplicado em runtime no `PlayerVisual`; o Root Type do glTF continua o padrão (o `Skeleton3D` é localizado por nome, o que é mais robusto para a UAL).
+
 ## D006 — Pixel art de alta densidade, sem dithering; UI minimalista
 
 - **Data:** 2026-12-06

@@ -4,20 +4,30 @@ _Atualizado: 2026-12-06_
 
 ## Estado atual
 
-Personagem do jogo ainda é o boneco procedural do `Player.gd` (cápsula + esfera + caixa de espada). Nenhum asset do forge2D chegou.
+Plano B executado: base Superhero Quaternius (M/F), 65 ossos, UAL tocando sem
+retarget. O `Player.gd` usa `PlayerVisual`; a espada fica no osso `hand_r`.
+Colisão, câmera, ataque e game feel foram mantidos. Testes headless verdes e
+screenshots em `docs/personagens/`.
 
 ## Última sessão
 
-Nenhuma ainda. Plano aberto.
+Integrou o modelo, as animações da UAL, filtro nearest, o hook de customização
+física e registrou a decisão D007.
 
 ## Próximo passo
 
-Passo 1 do plano `2026-12-06-personagem-forge2d.md`: confirmar o pacote em `...\AnimalsHerblife\human_apose` (nome, escala, eixo, A-pose, formato) e decidir 3D texturizado vs. sprite antes de qualquer export.
+1. Revisar no jogo andar/correr/atacar/stealth e ajustar o grip da espada e a
+   velocidade das animações (pés sem deslizar).
+2. Quando o `human_apose` do forge2D chegar, trocar a malha/textura mantendo o
+   esqueleto de 65 ossos e a UAL.
+3. Passar `Player.apply_appearance(...)` para a tela de criação (agente UI).
 
 ## Bloqueios e dúvidas
 
-A pasta do forge2D existe mas está vazia em 06/12/2026. Depende do humano gerar o pacote.
+- `human_apose` continua vazio; o Quaternius é placeholder.
+- Textura final pixel art de naufrágio e limites da customização ainda em aberto.
 
 ## Onde parei
 
-Nada implementado.
+`docs/planos/em-execucao/2026-12-06-personagem-forge2d.md`, passos 1–7 concluídos;
+passos 8–10 pendentes.

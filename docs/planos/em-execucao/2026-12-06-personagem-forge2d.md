@@ -1,6 +1,6 @@
-# Personagem: importar e rigar o humano do forge2D
+# Personagem: finalizar o humano jogável (Plano B Quaternius)
 
-- **Status:** em execucao
+- **Status:** em execução
 - **Dono:** `agentes/personagem`
 - **Criado:** 2026-12-06
 - **Atualizado:** 2026-12-06
@@ -8,41 +8,84 @@
 
 ## Objetivo
 
-Substituir o boneco montado em código por um humano rigado, com roupa de naufrágio e textura pixel art, animado e pronto para receber as outras 8 raças trocando malha/textura.
+Substituir o boneco procedural do `Player.gd` por um humano 3D rigado e animado,
+com aparência customizável: gênero, altura, porte e cor de cabelo. Este projeto
+tem **um único personagem principal**, não 9 raças.
+
+## Decisões (06/12/2026)
+
+1. **Plano B:** o pacote `human_apose` do forge2D está vazio. A base usada é o
+   Superhero do Universal Base Characters (Quaternius), como placeholder e como
+   base de rig. Quando o pacote chegar, troca-se a malha mantendo o esqueleto.
+2. **3D texturizado**, com filtro nearest. A textura final pixel art de
+   naufrágio ainda não existe; a textura realista do Quaternius é provisória.
+3. **Esqueleto Quaternius de 65 ossos**, o mesmo da UAL. Sem Humanoid/BoneMap:
+   as animações tocam direto, sem retarget.
+4. **Personagem único**; a customização física é feita por
+   `PlayerVisual.setup(gender, height, build, hair_color)` e
+   `Player.apply_appearance(...)`. A tela de criação fica com o agente de UI.
 
 ## O que existe hoje
 
-- `scripts/Player.gd` monta o visual em código: `CapsuleMesh` (torso), `SphereMesh` (cabeça), `BoxMesh` (espada), além das malhas de debug de hitbox.
-- Movimento, sprint, stealth, ataque, interação e câmera **já funcionam** no `CharacterBody3D`. Trocar o visual, não a lógica.
-- Kits já na máquina: `Projeto Game AI\Universal Animation Library[Standard]` e `Universal Base Characters[Standard]`.
-- Direção de arte: `docs/desenvolvimento/arte/direcao-de-arte-fase-1.md`.
+- `scripts/PlayerVisual.gd`: carrega o corpo M/F, monta o `Skeleton3D`, copia os
+  clipes da UAL para um `AnimationPlayer`, remove trilhas de posição/escala
+  (sem root motion), aplica filtro nearest e prende a espada no osso `hand_r`.
+- `scripts/Player.gd`: mantém colisão, câmera, ataque, hitbox e game feel
+  (squash, lunge, hitstop, shake). O visual procedural virou fallback.
+- `tests/test_player_visual.gd`: teste headless do contrato (65 ossos, clipes,
+  altura, walk sem root motion).
+- `tests/preview_player_visual.gd` e `tests/preview_game.gd`: geram PNGs de
+  revisão em `docs/personagens/`.
 
 ## Passos
 
-- [ ] 1. Confirmar o pacote no forge2D (`...\AnimalsHerblife\human_apose`): hoje a pasta existe vazia. Validar nome, escala em metros, eixo (Y-up, frente -Z), A-pose, textura e formato de export.
-- [ ] 2. Definir esqueleto compatível com **Humanoid / `SkeletonProfileHumanoid`**, para permitir retarget da Universal Animation Library.
-- [ ] 3. Exportar `.glb` (malha + armature + textura) e colocar em `assets/characters/player/`.
-- [ ] 4. Ajustar import no Godot: Root Type = Skeleton3D, escala, filtro **nearest** e mipmap conforme direção de arte.
-- [ ] 5. Trocar as malhas procedurais do `Player.gd` pelo modelo, mantendo `CapsuleShape3D` e a câmera (55°, FOV 48).
-- [ ] 6. Animar: idle, walk, run, attack, hit via `AnimationTree`, ligado às mesmas ações de input.
-- [ ] 7. Validar altura do modelo vs. cápsula, alcance do ataque e shake de câmera.
+- [x] 1. Confirmar o pacote do forge2D: vazio. Plano B aprovado e base
+      Quaternius importada em `assets/characters/`.
+- [x] 2. Fixar o esqueleto de 65 ossos da UAL e o caminho sem retarget.
+- [x] 3. Importar o `.gltf` (malha + armature + texturas) e a UAL em
+      `assets/animations/UAL1_Standard.glb`.
+- [x] 4. Ajustar import: `Skeleton3D` localizado por nome, filtro nearest em
+      runtime, escala 1 unidade = 1 m.
+- [x] 5. Trocar o visual do `Player.gd` pelo `PlayerVisual`, mantendo
+      `CapsuleShape3D`, câmera 55°/FOV 48 e a `Area3D` de ataque.
+- [x] 6. Animar idle, walk, sprint, stealth, ataque, dano e interação com a UAL,
+      blend de 0,12 s.
+- [x] 7. Validar altura vs cápsula, alcance do ataque, console e screenshots.
+- [ ] 8. Ajuste fino do grip da espada e da velocidade das animações (pés sem
+      deslizar) — depende de revisão visual no jogo.
+- [ ] 9. Substituir a malha/textura pelo pacote do forge2D quando ele chegar,
+      mantendo o esqueleto e a UAL.
+- [ ] 10. Ligar `apply_appearance` à tela de criação de personagem (agente UI).
 
 ## Critério de aceite
 
-- [ ] Personagem visível, animando ao andar, correr e atacar.
-- [ ] Colisão e câmera iguais ou melhores que as do protótipo.
-- [ ] Nenhum erro de import no console.
-- [ ] Estrutura pronta para as outras raças sem reescrever o `Player.gd`.
+- [x] Personagem visível no mundo e no combate.
+- [x] Idle, walk, sprint, stealth, ataque, dano e interação tocam.
+- [x] Colisão e câmera iguais ou melhores que as do protótipo.
+- [x] Nenhum erro de import ou de console nos testes headless.
+- [x] Estrutura pronta para trocar a malha sem reescrever o `Player.gd`.
+- [ ] Pés sem deslize e empunhadura perfeita (ajuste fino pendente).
 
 ## Em aberto
 
-- A textura pixel art vai no modelo 3D ou o personagem vira sprite/billboard? O `human_apose` sugere 3D — **confirmar antes de exportar**.
-- Paleta e detalhes da roupa de naufrágio dependem da spec de arte.
+- Textura pixel art de naufrágio (tecido, corda, algas, botas) e paleta final.
+- Quais características físicas entram na criação: altura, porte, cabelo, cor
+  de pele? O hook existe, mas a UI e os limites ainda não.
+- O pacote `human_apose` do forge2D continua sendo a fonte final da malha.
 
 ## Notas durante a execução
 
-_(preencher durante o trabalho)_
+- O `Player.gd` usa +Z como frente (a hitbox de ataque fica em z = +1.15), então
+  o glTF do Quaternius **não** leva o giro de `PI` que era usado no projeto
+  MMORPG. O modelo entra na orientação original.
+- O `class_name PlayerVisual` não é confiável em execução headless com cache
+  global velho; o `Player.gd` faz `preload` do script para não depender do cache.
+- A UAL é copiada com apenas trilhas de rotação. Posição/escala causariam root
+  motion e esticariam o personagem.
+- Screenshots: `docs/personagens/player_preview.png` e
+  `docs/personagens/player_in_game.png`.
 
 ## Resultado (ao concluir)
 
-_(preencher ao mover para `concluidos/`)_
+Em andamento: o corpo Quaternius está integrado, animado e validado por teste
+headless. Falta o ajuste fino visual e a troca pela malha/textura final.

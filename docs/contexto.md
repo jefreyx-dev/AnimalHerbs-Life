@@ -16,7 +16,7 @@
 
 ## Fase atual
 
-**Fase 1 — protótipo.** Três frentes em paralelo:
+**Fase 1 — protótipo.** Três frentes em paralelo. O projeto tem **um único personagem principal** (sem raças), com características físicas escolhidas pelo jogador:
 
 1. **Godot** — console limpo, render mais leve, protótipo jogável (`agentes/prototipo`)
 2. **Personagem** — humano do forge2D importado, rigado e animado (`agentes/personagem`)
@@ -27,7 +27,7 @@ Os assets são gerados **fora do repo**, no asset forge2D, e chegam aqui como ar
 | Pacote | Caminho externo | Estado em 06/12/2026 |
 |---|---|---|
 | Ícones e UI | `C:\Users\User\Desktop\Projeto Game AI\AnimalsHerblife\game_icons\ui` | kit entregue; atlas + JSON prontos |
-| Base do personagem (A-pose) | `C:\Users\User\Desktop\Projeto Game AI\AnimalsHerblife\human_apose` | pasta criada, ainda vazia |
+| Base do personagem (A-pose) | `C:\Users\User\Desktop\Projeto Game AI\AnimalsHerblife\human_apose` | pasta criada, ainda vazia; Plano B usa o Superhero Quaternius como placeholder |
 
 ## Direção de arte (fase 1)
 
@@ -44,7 +44,7 @@ Detalhe em `docs/desenvolvimento/arte/direcao-de-arte-fase-1.md`.
 |---|---|---|
 | Estado global, inventário, cultivo, HerbBeasts, contexto de batalha | `scripts/GameState.gd` | autoload; emite sinais (`inventory_changed`, etc.) |
 | Mundo, zonas, iluminação, spawn | `scripts/MainWorld.gd` | constrói o blockout em runtime |
-| Player (movimento, sprint, stealth, ataque, interação) | `scripts/Player.gd` | visual é blockout montado em código (cápsula/esfera/caixa) — será trocado pelo modelo do forge2D |
+| Player (movimento, sprint, stealth, ataque, interação) | `scripts/Player.gd` | lógica no `CharacterBody3D`; visual em `scripts/PlayerVisual.gd` (Quaternius 65 ossos + UAL), com fallback procedural |
 | HUD, hotbar, inventário | `scripts/HUD.gd`, `assets/ui/ui_theme.tres` | 100% assets do forge2D; sem `StyleBoxFlat`; fonte padrão do Godot |
 | Combate por turnos | `scripts/TurnBattle.gd`, `scenes/TurnBattle.tscn` | cena 3D construída em código; ranks E→S |
 | Mobs pequenos / grandes | `scripts/SmallMob.gd`, `scripts/GiantMob.gd` | |
