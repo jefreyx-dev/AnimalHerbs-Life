@@ -83,7 +83,7 @@ func _build_rig() -> void:
 	add_child(debug_hitbox)
 
 func _physics_process(delta: float) -> void:
-	if _battle_triggered:
+	if _battle_triggered or not is_inside_tree():
 		return
 	var player := get_tree().get_first_node_in_group("player") as PlayerController
 	if not player:
@@ -104,6 +104,7 @@ func _physics_process(delta: float) -> void:
 			visual_rig.rotation.y = lerp_angle(visual_rig.rotation.y, atan2(dir.x, dir.z), delta * 6.0)
 		else:
 			_start_turn_battle(false, 0.0)
+			return
 	else:
 		velocity.x = 0
 		velocity.z = 0
