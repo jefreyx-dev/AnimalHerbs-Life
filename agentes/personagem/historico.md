@@ -15,6 +15,6 @@
   testes headless e screenshots de revisão.
 - Resultado: personagem visível e animando no jogo; `tests/test_player_visual.gd`
   verde (65 ossos, 9 clipes, altura, walk sem root motion).
-- Commit(s): a preencher.
+- Commit(s): `b07f7ff` (assets) e `276790e` (feat).
 - Aprendizado: o projeto usa +Z como frente; não girar o glTF em PI. `class_name`
   global pode falhar em headless com cache velho; usar `preload` no `Player.gd`.
