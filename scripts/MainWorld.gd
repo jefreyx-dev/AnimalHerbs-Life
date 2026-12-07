@@ -10,6 +10,8 @@ const ShakeTreeScript = preload("res://scripts/ShakeTree.gd")
 const SmallMobScript = preload("res://scripts/SmallMob.gd")
 const GiantMobScript = preload("res://scripts/GiantMob.gd")
 
+const AUTOSHOT_DIR := "user://prints"
+
 var player: CharacterBody3D
 var cam: Camera3D
 var hud: CanvasLayer
@@ -28,16 +30,22 @@ func _ready() -> void:
 	if FileAccess.file_exists("res://autoshot.flag"):
 		_run_auto_screenshots()
 
+func _save_screenshot(img: Image, file_name: String) -> void:
+	if img == null:
+		print("AUTOSHOT: sem imagem para ", file_name)
+		return
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(AUTOSHOT_DIR))
+	var path := AUTOSHOT_DIR.path_join(file_name)
+	print("AUTOSHOT: save ", path, " -> ", img.save_png(path))
+
 func _run_auto_screenshots() -> void:
 	print("AUTOSHOT: waiting 2.0s")
 	await get_tree().create_timer(2.0).timeout
-	var img1 := get_viewport().get_texture().get_image()
-	print("AUTOSHOT: save 1 -> ", img1.save_png("c:/Users/User/Desktop/AnimalHerbs/prints/01_exploration_topdown.png"))
+	_save_screenshot(get_viewport().get_texture().get_image(), "01_exploration_topdown.png")
 	if hud and hud.has_method("open_inventory_panel"):
 		hud.open_inventory_panel(true)
 	await get_tree().create_timer(0.5).timeout
-	var img2 := get_viewport().get_texture().get_image()
-	print("AUTOSHOT: save 2 -> ", img2.save_png("c:/Users/User/Desktop/AnimalHerbs/prints/02_exploration_inventory.png"))
+	_save_screenshot(get_viewport().get_texture().get_image(), "02_exploration_inventory.png")
 	GameState.battle_context = {
 		"active": true,
 		"enemies": [{"name": "Colosso Tigre-Raiz Zumbi", "max_hp": 280.0, "hp": 196.0, "atk": 22.0, "dna_drop": "dna_coral", "dna_name": "DNA de Cobra Coral"}],

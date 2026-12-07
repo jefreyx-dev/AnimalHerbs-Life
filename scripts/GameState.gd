@@ -65,7 +65,7 @@ func _process(delta: float) -> void:
 		if bed["occupied"] and bed["stage"] < 3 and not bed["ready_for_next"]:
 			if bed["timer"] > 0.0:
 				bed["timer"] = maxf(0.0, bed["timer"] - delta)
-				if bed["timer"] == 0.0:
+				if bed["timer"] <= 0.0:
 					bed["ready_for_next"] = true
 					changed = true
 	if changed:
@@ -311,7 +311,7 @@ func fuse_two_herbbeasts(idx_a: int, idx_b: int, use_crystal: bool) -> Dictionar
 		"animal_dna": b["animal_dna"],
 		"level": 3,
 		"fusion_count": a["fusion_count"] + b["fusion_count"] + 1,
-		"rank": RANKS[mini(RANKS.size() - 1, maxi(RANKS.find(a["rank"]), RANKS.find(b["rank"])))],
+		"rank": RANKS[clampi(maxi(RANKS.find(a["rank"]), RANKS.find(b["rank"])), 0, RANKS.size() - 1)],
 		"hp": int((a["max_hp"] + b["max_hp"]) * 0.65),
 		"max_hp": int((a["max_hp"] + b["max_hp"]) * 0.65),
 		"skills": combined_skills,
