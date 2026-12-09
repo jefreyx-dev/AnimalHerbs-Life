@@ -63,3 +63,11 @@
 - Commit(s): `a336935`.
 - Aprendizado: `attack_cooldown` sozinho não impedia duas corrotinas de ataque
   ao mesmo tempo; o guard `not is_attacking` fecha isso.
+
+
+## 2026-12-09 — cel shading no player
+
+- Fez: implementou `player_toon.gdshader` (flat shading por derivadas, bandas duras, sombra colorida, rim/fill e contorno por `next_pass`), aplicou no corpo/cabelo/espada, deu forma de anime ao cabelo placeholder e adicionou luz de prévia na criação.
+- Resultado: player alinhado à Bíblia de Arte (D011/D012), validado em 1600×900 e 1280×720; `test_player_visual` e `test_character_creation` com 0 falhas.
+- Commit(s): `76c537f`.
+- Aprendizado: rim/fill somados em branco lavam o cabelo ruivo; multiplicar pelo `ALBEDO` preserva a cor. Sombra projetada do cabelo marcava o rosto — desligar `cast_shadow` do cabelo resolveu. Textura pintada e cabelo procedural ainda não seguem a bíblia.
