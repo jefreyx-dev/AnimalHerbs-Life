@@ -40,6 +40,7 @@ O projeto abre, roda e joga (explorar → interagir → batalha → voltar) sem 
 - 06/12: corrigido em `7b68422` — timer de cultivo com `<= 0.0`; rank da fusão clampado (find inválido não cai mais em "S"); autoshot do `MainWorld.gd` grava em `user://prints` e ignora imagem nula.
 - 06/12: erro real capturado — `GiantMob.gd:115` chamava `move_and_slide()` depois de trocar de cena. Corrigido em `83a4dc6` (return após iniciar batalha + guarda `is_inside_tree()`).
 - 09/12: `godot --headless --path . --quit-after 180` e `--editor --quit` limpos depois da integração do personagem novo. `bff1d3d` corrigiu o rig duplicado do companheiro.
+- 09/12: segundo erro real capturado — `Player.gd:358` acessava `global_position`/`get_tree()` depois de o ataque abrir batalha. Corrigido em `7366ee7` (posição/tree capturadas antes + guards `is_inside_tree()`).
 - 09/12: para o humano — falta só rodar o fluxo interativo e colar o Output completo.
 - Pendências fora do escopo desta passada:
   - `TurnBattle.gd:37`: mesmo padrão de screenshot em caminho absoluto e `get_image()` possivelmente nulo — arquivo está com outro agente, não tocar.

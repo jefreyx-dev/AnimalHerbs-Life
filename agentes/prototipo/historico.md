@@ -26,3 +26,8 @@
 - Resultado: `MAINWORLD READY` sem erros; FXAA ligado; companheiro não duplica mais.
 - Commit(s): `d0fb413`, `bff1d3d`.
 - Aprendizado: `call_deferred` de um método do Player precisa ser chamado no próprio Player, não no `get_parent()`; rodar headless pegou isso na hora.
+
+- Fez: corrigiu o erro `Player.gd:358` do console (ataque durante troca de cena).
+- Resultado: posição/tree capturadas antes dos hits e guards de `is_inside_tree()` no ataque e no `_physics_process`.
+- Commit(s): `7366ee7`.
+- Aprendizado: qualquer fluxo que possa abrir batalha (ataque/interação) precisa parar de mexer no mundo assim que a cena sai da árvore.

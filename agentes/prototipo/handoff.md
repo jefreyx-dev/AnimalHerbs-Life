@@ -10,6 +10,7 @@ Render simplificado e com FXAA; scripts de gameplay sem os erros conhecidos. Smo
 
 - `d0fb413` `perf(render)`: FXAA ligado em `MainWorld._ready` para suavizar o 3D sem MSAA (feedback "um pouco duro").
 - `bff1d3d` `fix(player)`: rig do companheiro não duplica mais quando `herbbeasts_changed` dispara duas vezes no mesmo frame.
+- `7366ee7` `fix(player)`: ataque não acessa `global_position`/`get_tree()` depois que a cena sai da árvore (segundo erro real do console, `Player.gd:358`).
 - Validação: `godot --headless --path . --quit-after 180` → só `MAINWORLD READY`; `--editor --quit` → nenhum erro/aviso de import.
 
 ## Sessões anteriores
