@@ -32,6 +32,10 @@ func _run() -> void:
 	var left := skeleton.find_bone("foot_l")
 	var right := skeleton.find_bone("foot_r")
 	print("ossos: foot_l=%d foot_r=%d" % [left, right])
+	for name in ["Idle", "Walk", "Sprint", "Crouch_Idle", "Crouch_Fwd",
+			"Sword_Attack", "Hit_Chest", "Interact", "Death01"]:
+		if anim.has_animation(name):
+			print("clipe %s: %.3fs" % [name, anim.get_animation(name).length])
 
 	for name in ["Walk", "Sprint", "Crouch_Fwd"]:
 		if not anim.has_animation(name):

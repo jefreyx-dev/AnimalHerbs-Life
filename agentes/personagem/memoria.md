@@ -53,6 +53,10 @@
 - Grip da espada: o osso `hand_r` tem origem no punho e +Y aponta para os dedos.
   Cabo em y=0,06, guarda em y=0,15, lâmina de 0,15 a 0,93. Close em
   `tests/preview_hand.gd` (`player_hand_idle.png` / `player_hand_attack.png`).
+- Ataque: `Sword_Attack` tem 1,53 s. Toca a 2,2x (~0,70 s) via
+  `ATTACK_ANIM_SPEED`; `PlayerVisual.attack_duration(speed)` devolve a duração
+  e o `Player` mantém `is_attacking` até o fim. Não cortar o clipe.
+- `Interact` e `Death01` têm clipe, mas ainda não estão ligados ao gameplay.
 - Teste: `godot --headless --path . --script res://tests/test_player_visual.gd`.
 - Previews: `godot --path . --script res://tests/preview_player_visual.gd` e
   `preview_game.gd` (geram PNGs em `docs/personagens/`).

@@ -14,6 +14,10 @@ const PlayerVisualScript = preload("res://scripts/PlayerVisual.gd")
 @export var sprint_speed: float = 9.6
 @export var stealth_speed: float = 3.1
 
+# O clipe Sword_Attack tem 1,53 s; a 2,2x o golpe dura ~0,70 s. A velocidade
+# antiga (1,5x) deixava o clipe longo demais para o ritmo do combate.
+const ATTACK_ANIM_SPEED := 2.2
+
 var noise_radius: float = 1.2
 var is_stealth: bool = false
 var is_attacking: bool = false
@@ -289,7 +293,7 @@ func _physics_process(delta: float) -> void:
 	visual_rig.scale = visual_rig.scale.lerp(_target_rig_scale, delta * 14.0)
 	_update_locomotion(input_dir.length() > 0.1, wants_sprint, move_speed)
 
-	if Input.is_action_just_pressed("attack") and attack_cooldown <= 0.0:
+	if Input.is_action_just_pressed("attack") and attack_cooldown <= 0.0 and not is_attacking:
 		_perform_attack()
 		if not is_inside_tree():
 			return
@@ -335,10 +339,12 @@ func _perform_attack() -> void:
 		return
 	GameState.player_stamina -= 10.0
 	is_attacking = true
-	attack_cooldown = 0.38
-	visual_rig.scale = Vector3(1.25, 0.82, 1.32) # Squash & stretch lunge
+	var attack_time := 0.7
 	if player_visual:
-		player_visual.play_attack()
+		player_visual.play_attack(ATTACK_ANIM_SPEED)
+		attack_time = player_visual.attack_duration(ATTACK_ANIM_SPEED)
+	attack_cooldown = maxf(0.38, attack_time + 0.05)
+	visual_rig.scale = Vector3(1.25, 0.82, 1.32) # Squash & stretch lunge
 	if GameState.debug_hitboxes_visible:
 		attack_hitbox_debug.visible = true
 
@@ -370,7 +376,7 @@ func _perform_attack() -> void:
 
 	if not is_inside_tree() or tree == null:
 		return
-	await tree.create_timer(0.18).timeout
+	await tree.create_timer(attack_time).timeout
 	if not is_inside_tree():
 		return
 	is_attacking = false

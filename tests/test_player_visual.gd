@@ -38,6 +38,11 @@ func _run() -> void:
 	_check(visual.height() > 1.6 and visual.height() < 2.0,
 		"altura em metros (%.2f)" % visual.height())
 	_check(visual.weapon_pivot() != null, "tem ponto de encaixe da arma")
+	var attack_time := visual.attack_duration(2.2)
+	_check(attack_time > 0.55 and attack_time < 0.85,
+		"duração do ataque a 2,2x (%.2fs)" % attack_time)
+	_check(visual.attack_duration(3.0) < attack_time,
+		"ataque mais rápido encurta a duração")
 	var walk_natural := visual.natural_speed("Walk")
 	_check(walk_natural > 0.8 and walk_natural < 1.3,
 		"passo natural do Walk medido (%.2f m/s)" % walk_natural)

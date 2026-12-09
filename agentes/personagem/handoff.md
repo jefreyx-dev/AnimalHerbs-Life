@@ -14,9 +14,9 @@ Testes headless verdes e screenshots em `docs/personagens/`.
 ## Última sessão
 
 Integrou o modelo, as animações da UAL, filtro nearest, o hook de customização
-física e a textura provisória de sobrevivente; registrou a decisão D007. Na
-sessão seguinte, mediu o passo dos clipes e fez a animação acelerar conforme a
-velocidade real do Player.
+física e a textura provisória de sobrevivente; registrou a decisão D007. Nas
+sessões seguintes, casou a velocidade da animação com o passo real, corrigiu o
+encaixe da espada e fez o ataque durar o clipe inteiro (2,2x, ~0,70 s).
 
 ## Próximo passo
 
@@ -28,6 +28,7 @@ velocidade real do Player.
    algas, botas) quando a frente de arte definir a paleta final.
 4. Se o deslize dos pés ainda incomodar, rever `walk_speed`/`sprint_speed`
    (6,2/9,6 m/s) contra o passo natural (1,02/3,51 m/s).
+5. Ligar `Interact` e `Death01` quando fizer sentido no gameplay.
 
 ## Bloqueios e dúvidas
 

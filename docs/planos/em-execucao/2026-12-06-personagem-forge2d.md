@@ -52,8 +52,9 @@ tem **um único personagem principal**, não 9 raças.
       runtime, escala 1 unidade = 1 m.
 - [x] 5. Trocar o visual do `Player.gd` pelo `PlayerVisual`, mantendo
       `CapsuleShape3D`, câmera 55°/FOV 48 e a `Area3D` de ataque.
-- [x] 6. Animar idle, walk, sprint, stealth, ataque, dano e interação com a UAL,
-      blend de 0,12 s.
+- [x] 6. Animar idle, walk, sprint, stealth, ataque e dano com a UAL, blend de
+      0,12 s. `Interact` e `Death01` estão carregados, mas ainda não ligados ao
+      gameplay (interação é instantânea e a morte reseta na hora).
 - [x] 7. Validar altura vs cápsula, alcance do ataque, console e screenshots.
 - [x] 8. Casar a velocidade da animação com a do Player: o `PlayerVisual` mede o
       passo de `Walk`/`Sprint`/`Crouch_Fwd` pelos ossos dos pés e acelera o
@@ -73,7 +74,7 @@ tem **um único personagem principal**, não 9 raças.
 ## Critério de aceite
 
 - [x] Personagem visível no mundo e no combate.
-- [x] Idle, walk, sprint, stealth, ataque, dano e interação tocam.
+- [x] Idle, walk, sprint, stealth, ataque e dano tocam.
 - [x] Colisão e câmera iguais ou melhores que as do protótipo.
 - [x] Nenhum erro de import ou de console nos testes headless.
 - [x] Estrutura pronta para trocar a malha sem reescrever o `Player.gd`.
@@ -84,6 +85,8 @@ tem **um único personagem principal**, não 9 raças.
 
 ## Em aberto
 
+- Ligar `Interact` e `Death01` quando o gameplay pedir (hoje a interação é
+  instantânea e a morte reseta o HP na hora).
 - Textura pixel art de naufrágio definitiva (tecido, corda, algas, botas) e
   paleta final — a atual é provisória e gerada por script.
 - Quais características físicas entram na criação: altura, porte, cabelo, cor
@@ -117,6 +120,10 @@ tem **um único personagem principal**, não 9 raças.
 - O osso `hand_r` tem origem no punho e +Y aponta para os dedos: o cabo fica em
   y=0,06 (palma), a guarda em y=0,15 e a lâmina de y=0,15 a 0,93. O close sai
   de `tests/preview_hand.gd` (frente-direita e meio do `Sword_Attack`).
+- O `Sword_Attack` dura 1,53 s. O `Player` tocava a 1,5x e encerrava o ataque
+  em 0,18 s, cortando o golpe no começo. Agora toca a 2,2x (~0,70 s), mantém
+  `is_attacking` até o fim do clipe e bloqueia reentrada. O cooldown acompanha
+  a duração.
 
 ## Resultado (ao concluir)
 

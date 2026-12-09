@@ -254,6 +254,14 @@ func play_attack(speed: float = 1.5) -> void:
 	play(ANIM_ATTACK, speed, true)
 
 
+## Duração real do clipe de ataque na velocidade pedida. O Player usa isso para
+## manter o ataque ativo até o fim da animação, sem cortar o golpe no meio.
+func attack_duration(speed: float = 1.5) -> float:
+	if _anim == null or not _anim.has_animation(ANIM_ATTACK):
+		return 0.4
+	return _anim.get_animation(ANIM_ATTACK).length / maxf(0.01, speed)
+
+
 func play_hit() -> void:
 	play(ANIM_HIT, 1.0, true)
 

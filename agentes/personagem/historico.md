@@ -52,3 +52,14 @@
 - Commit(s): `a605649`.
 - Aprendizado: a origem de `hand_r` é o punho e +Y vai em direção aos dedos;
   por isso o cabo precisa de y positivo.
+
+## 2026-12-09 (sessão 6)
+
+- Fez: corrigiu o ataque, que era encerrado em 0,18 s enquanto o clipe
+  `Sword_Attack` tem 1,53 s. Agora toca a 2,2x (~0,70 s), fica ativo até o fim
+  e não aceita reentrada; o cooldown acompanha a duração.
+- Resultado: golpe completo visível; `attack_duration()` exposto no
+  `PlayerVisual` e coberto pelo teste headless. Movimento e hitbox mantidos.
+- Commit(s): a preencher.
+- Aprendizado: `attack_cooldown` sozinho não impedia duas corrotinas de ataque
+  ao mesmo tempo; o guard `not is_attacking` fecha isso.
