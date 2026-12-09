@@ -1,31 +1,37 @@
 # Handoff — protótipo
 
-_Atualizado: 2026-12-06_
+_Atualizado: 2026-12-09_
 
 ## Estado atual
 
-Render simplificado e scripts de gameplay com uma passada de higiene estática. Nada foi executado no Godot nesta sessão (pedido do humano: ler código e simplificar, sem medir/testar).
+Render simplificado e com FXAA; scripts de gameplay sem os erros conhecidos. Smoke test headless e import do editor limpos em 09/12, depois da integração do personagem novo. Falta só o fluxo interativo com log completo.
 
-## Última sessão
+## Última sessão (09/12)
 
-- `perf(render)` `722d6b2`: MSAA off, sombra Soft Very Low, 2 splits, SSAO off, materiais do blockout compartilhados por albedo/roughness.
-- `fix(scripts)` `53c38e9`: descarta interagíveis liberados no prompt; tipa player como `PlayerController` em mobs/zonas.
-- `fix(scripts)` `7b68422`: timer de cultivo com `<= 0.0`, rank da fusão clampado, autoshot em `user://prints` com guarda para imagem nula.
-- `fix(mobs)` `83a4dc6`: mob que abre batalha não chama mais `move_and_slide()` com a cena fora da árvore (erro real capturado no console).
-- `perf(render)` `f4c1ee1`: SDFGI e SSIL desligados para o humano comparar look e custo.
-- Planos de console e render atualizados; máquina de referência registrada no `docs/contexto.md`.
+- `d0fb413` `perf(render)`: FXAA ligado em `MainWorld._ready` para suavizar o 3D sem MSAA (feedback "um pouco duro").
+- `bff1d3d` `fix(player)`: rig do companheiro não duplica mais quando `herbbeasts_changed` dispara duas vezes no mesmo frame.
+- Validação: `godot --headless --path . --quit-after 180` → só `MAINWORLD READY`; `--editor --quit` → nenhum erro/aviso de import.
+
+## Sessões anteriores
+
+- `722d6b2`: MSAA off, sombra Soft Very Low, 2 splits, SSAO off, materiais compartilhados.
+- `f4c1ee1`: SDFGI e SSIL desligados (teste de look/custo).
+- `83a4dc6`: `GiantMob` não chama `move_and_slide()` depois de trocar de cena.
+- `7b68422`: timer `<= 0.0`, rank clampado, autoshot em `user://prints`.
+- `53c38e9`: instância liberada no prompt + tipagem `PlayerController`.
 
 ## Próximo passo
 
-1. Rodar o jogo (F5) e capturar o Output completo em `docs/desenvolvimento/pesquisa/2026-12-06-log-console.md` — passos 1, 3 e 6 do plano de console. Já há uma captura parcial com o erro do `GiantMob`.
-2. O humano está comparando o look sem SDFGI/SSIL; aguardar feedback ("um pouco duro" após MSAA off — se for serrilhado, testar FXAA).
-3. Máquina de referência definida (Ryzen 5 3400G / Vega iGPU / 8 GB); validar se 60 fps em 1600×900 é viável ou se precisa baixar a resolução interna.
+1. Rodar o jogo (F5) e colar o Output completo em `docs/desenvolvimento/pesquisa/2026-12-06-log-console.md` — passos 1, 3 e 6 do plano de console.
+2. Dizer se o FXAA melhorou o "duro" ou se borrou. Se ainda estiver duro, o próximo alvo é contraste/luz (tonemap/exposição), não serrilhado.
+3. Validar os 60 fps no Ryzen 5 3400G / Vega iGPU; se não der em 1600×900, testar resolução interna menor.
 
 ## Bloqueios e dúvidas
 
-- `assets/ui/ui_theme.tres` está untracked e é carregado por `HUD.gd`/`TurnBattle.gd`; a frente de UI precisa commitá-lo junto, senão vira erro de recurso.
-- `HUD.gd` e `TurnBattle.gd` têm mudanças não commitadas de outro agente — não tocar/commitar por cima.
+- `project.godot` tem uma alteração não commitada de outro agente (remoção de `window/stretch/mode` e `msaa_3d=0`, ambos default) — não commitar por cima sem saber.
+- `assets/animals/`, `assets/enemies/`, `assets/items/` etc. estão untracked, vindos da frente de personagem — não são meus.
+- `TurnBattle.gd` ainda tem screenshot em caminho absoluto e `get_image()` sem guarda; arquivo não é mais meu, mas fica registrado.
 
 ## Onde parei
 
-Commits `722d6b2`, `53c38e9`, `f8bbef1`, `e31d8a4` e `7b68422` em `main`. Planos de console e render ainda abertos (faltam execução real e medição). `Player.gd`, `project.godot`, `HUD.gd` e `TurnBattle.gd` estão com outros agentes — não editar por cima.
+Commits até `bff1d3d` em `main`. Planos de console e render abertos; ambos dependem de validação visual/interativa do humano.

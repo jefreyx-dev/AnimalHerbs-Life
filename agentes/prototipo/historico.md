@@ -21,3 +21,8 @@
 - Resultado: fim do erro `!is_inside_tree()` no `move_and_slide`; cena sem GI dinâmico para comparar look; máquina de referência registrada.
 - Commit(s): `83a4dc6`, `f4c1ee1`.
 - Aprendizado: `change_scene_to_file` pode remover a cena antes do fim do `_physics_process`; sempre retornar logo após trocar de cena.
+
+- Fez: smoke test headless/import depois da integração do personagem, FXAA para o "duro" e correção do rig duplicado do companheiro.
+- Resultado: `MAINWORLD READY` sem erros; FXAA ligado; companheiro não duplica mais.
+- Commit(s): `d0fb413`, `bff1d3d`.
+- Aprendizado: `call_deferred` de um método do Player precisa ser chamado no próprio Player, não no `get_parent()`; rodar headless pegou isso na hora.

@@ -22,9 +22,9 @@ O projeto abre, roda e joga (explorar → interagir → batalha → voltar) sem 
 - [ ] 1. Capturar o console real: abrir no editor, F5, jogar até entrar e sair de uma batalha, copiar o Output inteiro para `docs/desenvolvimento/pesquisa/2026-12-06-log-console.md`. _(captura parcial em 06/12; falta o Output completo)_
 - [x] 2. Classificar linha por linha: fatal / erro de script / erro de recurso / warning de import / spam de print. Ordenar por frequência. _(feito por leitura estática, sem log; ver notas)_
 - [ ] 3. Rodar cada cena isolada para separar problema de cena de problema de fluxo: `Main.tscn`, `HUD.tscn`, `TurnBattle.tscn`. _(adiado junto com o passo 1)_
-- [x] 4. Corrigir um grupo por commit, do erro que aparece sempre para o que aparece em caso raro. Anotar aqui o que era e o que virou. _(commit 53c38e9: instância liberada no prompt + tipagem do player em mobs/zonas)_
+- [x] 4. Corrigir um grupo por commit, do erro que aparece sempre para o que aparece em caso raro. Anotar aqui o que era e o que virou. _(53c38e9, 7b68422, 83a4dc6, bff1d3d)__
 - [x] 5. Limpar prints de debug (`MainWorld.gd`, `HUD.gd`, `TurnBattle.gd`) ou concentrar atrás de uma flag única de debug. _(nenhum print de debug nos scripts de gameplay; restam só os de diagnóstico em `MainWorld.gd` e `TurnBattle.gd`, ambos atrás de `autoshot.flag`)_
-- [ ] 6. Revalidar o fluxo completo e anexar o log limpo. _(adiado até o humano rodar o jogo)_
+- [ ] 6. Revalidar o fluxo completo e anexar o log limpo. _(09/12: headless e import do editor limpos; falta o fluxo interativo)_
 
 ## Critério de aceite
 
@@ -39,11 +39,12 @@ O projeto abre, roda e joga (explorar → interagir → batalha → voltar) sem 
 - 06/12: corrigido em `53c38e9` — `_nearby_interactables` podia guardar instância já liberada; casts de `Node3D` → `PlayerController` em `SmallMob`, `GiantMob` e `EncounterZone`.
 - 06/12: corrigido em `7b68422` — timer de cultivo com `<= 0.0`; rank da fusão clampado (find inválido não cai mais em "S"); autoshot do `MainWorld.gd` grava em `user://prints` e ignora imagem nula.
 - 06/12: erro real capturado — `GiantMob.gd:115` chamava `move_and_slide()` depois de trocar de cena. Corrigido em `83a4dc6` (return após iniciar batalha + guarda `is_inside_tree()`).
+- 09/12: `godot --headless --path . --quit-after 180` e `--editor --quit` limpos depois da integração do personagem novo. `bff1d3d` corrigiu o rig duplicado do companheiro.
+- 09/12: para o humano — falta só rodar o fluxo interativo e colar o Output completo.
 - Pendências fora do escopo desta passada:
   - `TurnBattle.gd:37`: mesmo padrão de screenshot em caminho absoluto e `get_image()` possivelmente nulo — arquivo está com outro agente, não tocar.
-  - `Player.gd:197`: duas chamadas de `_rebuild_companion` no mesmo frame podem duplicar o rig — arquivo está com outro agente, não tocar.
   - `SmallMob.mob_name` e `TurnBattle.beast_rigs` são campos mortos; `battle_context["active"]` é escrito e nunca lido/resetado.
-  - `assets/ui/ui_theme.tres` (untracked) é carregado por `HUD.gd`/`TurnBattle.gd`; precisa ser commitado junto com a frente de UI ou vira erro de recurso.
+  - `assets/ui/ui_theme.tres` já foi commitado pela frente de UI; conferir se não voltou a ficar untracked.
 
 ## Resultado (ao concluir)
 

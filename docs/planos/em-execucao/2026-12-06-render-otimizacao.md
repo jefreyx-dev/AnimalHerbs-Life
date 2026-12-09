@@ -80,6 +80,7 @@ Consequências para o alvo:
 - 06/12: o plano foi executado sem baseline por pedido do humano ("projeto novo, não precisa medir tudo"). Revisitar medição quando o protótipo estabilizar.
 - 06/12: máquina de referência confirmada — AMD Ryzen 5 3400G (Vega iGPU), 8 GB (5,92 GB usáveis). 1600×900 a 60 fps é meta otimista para essa GPU; validar e, se preciso, testar resolução interna menor.
 - 06/12: feedback visual após desligar MSAA: "ficou um pouco duro". Se for serrilhado, testar FXAA (`screen_space_aa`) antes de voltar o MSAA.
+- 09/12: FXAA ligado em `MainWorld._ready` (`d0fb413`). Se borrar, remover a linha; se ainda estiver duro, o problema é contraste/luz, não serrilhado.
 - 09/12: orçamento fechado em 16,6 ms/frame (tela 59 Hz). Baseline e comparação D3D12 vs Vulkan são os próximos números a produzir.
 - 09/12: se o baseline ficar abaixo de 30 fps, o problema não é knob de qualidade: investigar draw calls e cena antes de continuar.
 
