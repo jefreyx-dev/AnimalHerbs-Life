@@ -1,10 +1,14 @@
 # Direção de arte — Fase 1
 
-- **Status:** em definição (não é contrato ainda)
-- **Fonte:** alinhado com o humano em 2026-12-06
+> **Referência master:** `referencias/biblia-de-arte-mmorpg-multi-escala.html` — resumo em `biblia-de-arte-resumo.md`. Define **low-poly facetado, flat shading e cel-shading com sombra colorida**.
+>
+> **Divergência em aberto:** os princípios de pixel art abaixo são anteriores à bíblia e ainda não foram reconciliados (D011). Não produzir textura/malha nova antes de resolver.
+
+- **Status:** em revisão
+- **Fonte:** alinhado com o humano em 2026-12-06; bíblia adicionada em 2026-12-09
 - **Usado por:** `agentes/personagem`, `agentes/ui`, `agentes/prototipo`
 
-## Princípios
+## Princípios de pixel art (em revisão — ver D011)
 
 - **Pixel art de alta densidade** — muitos pixels por elemento, silhueta legível. Nada de sprite 16×16 esticado.
 - **Pouco ruído** — áreas chapadas, transições limpas, sem textura granulada aleatória.
@@ -37,6 +41,7 @@
 
 ## Referências
 
+- **Bíblia de Arte (master):** `docs/desenvolvimento/arte/referencias/biblia-de-arte-mmorpg-multi-escala.html`
 - Ícones/UI: `C:\Users\User\Desktop\Projeto Game AI\AnimalsHerblife\game_icons\ui` (kit entregue em 2026-12-06)
 - Personagem: `C:\Users\User\Desktop\Projeto Game AI\AnimalsHerblife\human_apose` (em criação)
 - GDD: `C:\Users\User\Desktop\Projeto Game AI\GDD - Fase 1 As 9 Raças (v4).docx`

@@ -32,10 +32,11 @@ Os assets do kit são gerados **fora do repo**, no asset forge2D, e chegam aqui 
 
 ## Direção de arte (fase 1)
 
-- Pixel art de **alta densidade**, pouco ruído, **sem dithering**.
-- **UI minimalista**, sem ornamento.
+**Referência master:** Bíblia de Arte — `docs/desenvolvimento/arte/referencias/biblia-de-arte-mmorpg-multi-escala.html` (resumo operacional em `biblia-de-arte-resumo.md`). Define low-poly facetado, flat shading, cel-shading com sombra colorida, mundo de ruína retomado pela natureza e UI pintada/diegética.
+
+- **Divergência aberta (D011):** a diretriz anterior de pixel art de alta densidade/sem dithering (D006) está em revisão.
 - Humano com **roupa de naufrágio** (tecido rasgado, corda, algas, botas gastas).
-- Consequência técnica: MSAA não agrega valor — ver plano de render.
+- Checklist de aprovação e trincas de cor: `docs/desenvolvimento/arte/biblia-de-arte-resumo.md`.
 
 Detalhe em `docs/desenvolvimento/arte/direcao-de-arte-fase-1.md`.
 

@@ -15,6 +15,14 @@ Formato:
 
 ---
 
+## D011 — Bíblia de Arte é a referência visual master da fase 1
+
+- **Data:** 2026-12-09
+- **Status:** aceita
+- **Contexto:** o humano entregou a Bíblia de Arte (13 referências, 4 categorias) como o visual desejado do jogo. Ela define uma linguagem diferente da registrada em D006: low-poly facetado, flat shading, cel-shading com sombra colorida, ambiência de ruína retomada pela natureza, iconografia pintada e UI diegética.
+- **Decisão:** a bíblia vira referência **master** para 3D, cenário, paleta e iconografia. O HTML fica em `docs/desenvolvimento/arte/referencias/` (29 MB, imagens embutidas) com resumo operacional em `biblia-de-arte-resumo.md`. Todo asset novo é conferido contra o checklist dela.
+- **Consequências:** shader cel com `shadow_color` por material e flat shading passam a ser requisito técnico. Abre divergência direta com D006 (pixel art/sem dithering/nearest) e D009 (tipografia pixel), além do kit de UI já entregue. Nenhum asset novo de personagem/UI deve ser produzido antes de o humano escolher o lado — a decisão antiga fica **em revisão**, não apagada.
+
 ## D010 — Criação de personagem com presets e prévia no pawn
 
 - **Data:** 2026-12-09
@@ -50,7 +58,7 @@ Formato:
 ## D006 — Pixel art de alta densidade, sem dithering; UI minimalista
 
 - **Data:** 2026-12-06
-- **Status:** aceita
+- **Status:** em revisão — conflita com D011
 - **Contexto:** os assets da fase 1 estão sendo gerados proceduralmente no forge2D e precisavam de uma direção visual única, para não virar mistura de estilos.
 - **Decisão:** pixel art com alta densidade de pixels, pouco ruído, **sem dithering**; UI minimalista. Personagem humano com roupa de naufrágio. Filtro nearest em UI e personagem.
 - **Consequências:** texturas não podem depender de antialiasing; **MSAA deixa de ter função** e vira custo puro (ver plano de render). Print/screenshot em resolução inteira. Detalhe em `docs/desenvolvimento/arte/direcao-de-arte-fase-1.md`.

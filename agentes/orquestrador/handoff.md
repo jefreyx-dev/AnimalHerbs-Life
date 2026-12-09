@@ -28,6 +28,7 @@ Fase 1 em andamento. Uma frente concluída e três planos ativos:
 - `human_apose` do forge2D ainda vazio: a malha final do personagem depende disso.
 - Paleta final da direção de arte não definida; a textura do player é provisória.
 - Falta o log **completo** do console (há apenas captura parcial com o erro do `GiantMob`, já corrigido).
+- **D011 aberta:** a Bíblia de Arte (low-poly facetado, sombra colorida) conflita com D006 (pixel art) e com o kit de UI já entregue. Nenhum asset novo de personagem/UI antes de o humano decidir.
 
 ## Onde parei
 

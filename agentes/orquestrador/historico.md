@@ -7,6 +7,13 @@
 - Commit(s): `bb7c6ed`, `c72e452`.
 - Aprendizado: manter `handoff.md` curto; detalhe vai para `historico.md`.
 
+## 2026-12-09 — Bíblia de Arte
+
+- Fez: adicionou a Bíblia de Arte ao repo (29 MB, imagens embutidas, hash SHA256 verificado), destilou o resumo operacional e registrou D011 como referência visual master.
+- Resultado: referência versionada e navegável sem abrir o HTML; divergência com D006/D009 exposta em vez de silenciada.
+- Commit(s): `art(referencias): adiciona biblia de arte multi-escala`, `docs(arte): resume a biblia e registra divergencia com a direcao atual`.
+- Aprendizado: referência nova que conflita com decisão antiga pede decisão marcada como "em revisão", não reescrita silenciosa.
+
 ## 2026-12-09
 
 - Fez: confirmou a máquina de referência como o PC do dev (Ryzen 5 3400G / Vega 11 / ~6 GB / 59 Hz) e fixou o orçamento de 16,6 ms por frame; consolidou o plano de render preservando o progresso dos agentes (`722d6b2`, `f4c1ee1`) e sincronizou o handoff com o estado real (UI concluída, personagem integrado, console/render pendentes de medição).
