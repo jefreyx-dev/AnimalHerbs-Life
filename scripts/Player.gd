@@ -280,7 +280,7 @@ func _physics_process(delta: float) -> void:
 		visual_rig.position.y = lerpf(visual_rig.position.y, 0.0, delta * 10.0)
 
 	visual_rig.scale = visual_rig.scale.lerp(_target_rig_scale, delta * 14.0)
-	_update_locomotion(input_dir.length() > 0.1, wants_sprint)
+	_update_locomotion(input_dir.length() > 0.1, wants_sprint, move_speed)
 
 	if Input.is_action_just_pressed("attack") and attack_cooldown <= 0.0:
 		_perform_attack()
@@ -303,10 +303,10 @@ func _physics_process(delta: float) -> void:
 	GameState.player_return_pos = global_position
 	stats_changed.emit(GameState.player_hp, GameState.player_max_hp, GameState.player_stamina, GameState.player_max_stamina, noise_radius, is_stealth)
 
-func _update_locomotion(moving: bool, sprinting: bool) -> void:
+func _update_locomotion(moving: bool, sprinting: bool, move_speed: float) -> void:
 	if player_visual == null or is_attacking:
 		return
-	player_visual.play_move(sprinting, is_stealth, moving)
+	player_visual.play_move(sprinting, is_stealth, moving, move_speed)
 
 
 ## Reaplica a aparência escolhida na criação de personagem. O ponto da arma

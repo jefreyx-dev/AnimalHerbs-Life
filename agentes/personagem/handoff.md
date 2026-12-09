@@ -14,17 +14,20 @@ Testes headless verdes e screenshots em `docs/personagens/`.
 ## Última sessão
 
 Integrou o modelo, as animações da UAL, filtro nearest, o hook de customização
-física e a textura provisória de sobrevivente; registrou a decisão D007.
+física e a textura provisória de sobrevivente; registrou a decisão D007. Na
+sessão seguinte, mediu o passo dos clipes e fez a animação acelerar conforme a
+velocidade real do Player.
 
 ## Próximo passo
 
-1. Revisar no jogo andar/correr/atacar/stealth e ajustar o grip da espada e a
-   velocidade das animações (pés sem deslizar).
+1. Conferir em jogo o grip da espada no `hand_r` e ajustar o `WeaponPivot`.
 2. Quando o `human_apose` do forge2D chegar, trocar a malha/textura mantendo o
    esqueleto de 65 ossos e a UAL.
 3. Passar `Player.apply_appearance(...)` para a tela de criação (agente UI).
 4. Substituir a textura provisória por arte manual de naufrágio (tecido, corda,
    algas, botas) quando a frente de arte definir a paleta final.
+5. Se o deslize dos pés ainda incomodar, rever `walk_speed`/`sprint_speed`
+   (6,2/9,6 m/s) contra o passo natural (1,02/3,51 m/s).
 
 ## Bloqueios e dúvidas
 
@@ -33,8 +36,8 @@ física e a textura provisória de sobrevivente; registrou a decisão D007.
 
 ## Onde parei
 
-`docs/planos/em-execucao/2026-12-06-personagem-forge2d.md`, passos 1–7 e 8a
-concluídos; passos 8 (ajuste fino), 9 (malha final) e 10 (UI) pendentes.
+`docs/planos/em-execucao/2026-12-06-personagem-forge2d.md`, passos 1–7 e 8
+concluídos; 8b (grip), 9 (malha final) e 10 (UI) pendentes.
 
 ## Pendências de repositório
 

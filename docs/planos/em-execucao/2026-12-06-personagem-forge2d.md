@@ -55,8 +55,12 @@ tem **um único personagem principal**, não 9 raças.
 - [x] 6. Animar idle, walk, sprint, stealth, ataque, dano e interação com a UAL,
       blend de 0,12 s.
 - [x] 7. Validar altura vs cápsula, alcance do ataque, console e screenshots.
-- [ ] 8. Ajuste fino do grip da espada e da velocidade das animações (pés sem
-      deslizar) — depende de revisão visual no jogo.
+- [x] 8. Casar a velocidade da animação com a do Player: o `PlayerVisual` mede o
+      passo de `Walk`/`Sprint`/`Crouch_Fwd` pelos ossos dos pés e acelera o
+      clipe conforme a velocidade real. Sprint fica praticamente casado
+      (2,73x); Walk/Crouch limitados a 2x para não virar blur.
+- [ ] 8b. Conferir o grip da espada no osso `hand_r` em jogo e ajustar o
+      `WeaponPivot` se necessário.
 - [x] 8a. Textura provisória de naufrágio no corpo Quaternius
       (`tools/generate_player_texture.py`), aplicada em runtime pelo
       `PlayerVisual`.
@@ -71,7 +75,9 @@ tem **um único personagem principal**, não 9 raças.
 - [x] Colisão e câmera iguais ou melhores que as do protótipo.
 - [x] Nenhum erro de import ou de console nos testes headless.
 - [x] Estrutura pronta para trocar a malha sem reescrever o `Player.gd`.
-- [ ] Pés sem deslize e empunhadura perfeita (ajuste fino pendente).
+- [x] Animação acelera conforme a velocidade real (passo medido por clipe).
+- [ ] Pés 100% sem deslize e empunhadura perfeita (exige rever a velocidade de
+      caminhada do jogo e/ou arte final).
 
 ## Em aberto
 
@@ -98,6 +104,13 @@ tem **um único personagem principal**, não 9 raças.
   substitui só o albedo; normal e roughness originais continuam valendo.
 - A paleta final pixel art de naufrágio (tecido, corda, algas, botas) ainda
   será arte manual; a versão atual serve para o protótipo sair do realista.
+- Passo natural medido pelos ossos `foot_l`/`foot_r` (sem root motion):
+  Walk 1,02 m/s, Sprint 3,51 m/s, Crouch_Fwd 0,82 m/s. Como o jogo anda a
+  6,2 m/s, casar 100% exigiria ~6x no Walk; por isso há teto por clipe
+  (`MAX_SPEED_SCALE`). O teste imprime o passo medido para detectar mudança
+  silenciosa nos clipes.
+- `tests/calibrate_locomotion.gd` refaz a medição bruta (duração, passo L/R e
+  velocidade natural) quando os clipes ou a escala mudarem.
 
 ## Resultado (ao concluir)
 

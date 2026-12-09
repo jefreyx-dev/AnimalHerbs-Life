@@ -29,6 +29,16 @@ const ANIM_HIT := "Hit_Chest"
 const ANIM_DEATH := "Death01"
 const ANIM_INTERACT := "Interact"
 
+# Teto de velocidade da animação por clipe. O jogo anda mais rápido do que o
+# passo natural da UAL (walk 6,2 m/s contra ~1,0 m/s do clipe), então casar
+# 100% deixaria as pernas em 6x. Estes tetos reduzem o deslize sem virar blur;
+# o Sprint fica praticamente casado (2,73x) e o Walk/Crouch ficam em 2x.
+const MAX_SPEED_SCALE := {
+	"Walk": 2.0,
+	"Sprint": 2.8,
+	"Crouch_Fwd": 2.0,
+}
+
 # Clipes que devem repetir. O importador já marca os "_Loop"; a lista garante
 # o loop mesmo se o nome chegar sem o sufixo.
 const LOOPING := [
@@ -47,6 +57,7 @@ var _hand_socket: BoneAttachment3D
 var _weapon_pivot: Node3D
 var _current := ""
 var _height := 1.8
+var _stride_cache: Dictionary = {}
 
 
 ## Monta o modelo e o AnimationPlayer. "gender": "male" ou "female".
@@ -119,6 +130,50 @@ func _setup_animations() -> void:
 	for name in clips.keys():
 		library.add_animation(str(name), clips[name] as Animation)
 	_anim.add_animation_library("", library)
+	_measure_strides()
+
+
+# Mede o passo de cada clipe de locomoção: o quanto o pé viaja em Z ao longo
+# do ciclo. Com isso a animação acelera junto com a velocidade real do Player.
+func _measure_strides() -> void:
+	_stride_cache.clear()
+	if _skeleton == null or _anim == null:
+		return
+	var left := _skeleton.find_bone("foot_l")
+	var right := _skeleton.find_bone("foot_r")
+	if left < 0 or right < 0:
+		return
+	const SAMPLES := 32
+	for clip_name in MAX_SPEED_SCALE.keys():
+		if not _anim.has_animation(clip_name):
+			continue
+		var clip := _anim.get_animation(clip_name)
+		if clip == null or clip.length <= 0.0:
+			continue
+		var lo_l := INF
+		var hi_l := -INF
+		var lo_r := INF
+		var hi_r := -INF
+		_anim.play(clip_name, 0.0)
+		for i in SAMPLES:
+			_anim.seek(clip.length * float(i) / float(SAMPLES), true)
+			var pl := _skeleton.get_bone_global_pose(left).origin.z
+			var pr := _skeleton.get_bone_global_pose(right).origin.z
+			lo_l = minf(lo_l, pl)
+			hi_l = maxf(hi_l, pl)
+			lo_r = minf(lo_r, pr)
+			hi_r = maxf(hi_r, pr)
+		var step := ((hi_l - lo_l) + (hi_r - lo_r)) * 0.5
+		_stride_cache[clip_name] = 2.0 * step / clip.length
+	_anim.stop()
+
+
+## Velocidade natural (m/s) do clipe, já com a escala do corpo aplicada.
+func natural_speed(clip_name: String) -> float:
+	if not _stride_cache.has(clip_name):
+		return 0.0
+	var scale_z := _model.scale.z if _model != null else 1.0
+	return float(_stride_cache[clip_name]) * scale_z
 
 
 func _load_clips() -> Dictionary:
@@ -159,6 +214,13 @@ func play(name: String, speed: float = 1.0, restart: bool = false) -> void:
 	if _anim == null or not _anim.has_animation(name):
 		return
 	if _current == name and not restart:
+		# Mesmo clipe com velocidade diferente (ex.: walk -> sprint mais rápido
+		# sem trocar de clipe): atualiza sem reiniciar o ciclo.
+		if not is_equal_approx(_anim.get_playing_speed(), speed):
+			var position := _anim.current_animation_position
+			_current = name
+			_anim.play(name, 0.0, maxf(0.01, speed))
+			_anim.seek(position, true)
 		return
 	_current = name
 	_anim.play(name, 0.12, maxf(0.01, speed))
@@ -168,13 +230,19 @@ func play_idle() -> void:
 	play(ANIM_IDLE)
 
 
-func play_move(sprinting: bool, stealth: bool, moving: bool = true) -> void:
+func play_move(sprinting: bool, stealth: bool, moving: bool = true,
+		move_speed: float = 0.0) -> void:
+	var name := ANIM_IDLE
 	if stealth:
-		play(ANIM_CROUCH_WALK if moving else ANIM_CROUCH_IDLE)
+		name = ANIM_CROUCH_WALK if moving else ANIM_CROUCH_IDLE
 	elif moving:
-		play(ANIM_SPRINT if sprinting else ANIM_WALK)
-	else:
-		play_idle()
+		name = ANIM_SPRINT if sprinting else ANIM_WALK
+	var speed := 1.0
+	if moving and move_speed > 0.0 and MAX_SPEED_SCALE.has(name):
+		var natural := natural_speed(name)
+		if natural > 0.01:
+			speed = clampf(move_speed / natural, 1.0, float(MAX_SPEED_SCALE[name]))
+	play(name, speed)
 
 
 func play_attack(speed: float = 1.5) -> void:

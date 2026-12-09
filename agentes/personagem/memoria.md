@@ -44,6 +44,12 @@
   `PlayerVisual` troca só o albedo do material cujo caminho contém
   "superhero"; normal/roughness ficam. Tecido é cinza neutro (53,53,53), então
   a máscara é "escuro + dessaturado", não "azul > vermelho".
+- Passo natural medido pelos ossos `foot_l`/`foot_r`: Walk 1,02 m/s, Sprint
+  3,51 m/s, Crouch_Fwd 0,82 m/s. `PlayerVisual.play_move(..., move_speed)`
+  acelera o clipe com teto (`MAX_SPEED_SCALE`) para reduzir deslize sem virar
+  blur; o Sprint fica praticamente casado.
+- `tests/calibrate_locomotion.gd` refaz a medição; `tests/test_player_visual.gd`
+  valida o passo e a aceleração.
 - Teste: `godot --headless --path . --script res://tests/test_player_visual.gd`.
 - Previews: `godot --path . --script res://tests/preview_player_visual.gd` e
   `preview_game.gd` (geram PNGs em `docs/personagens/`).

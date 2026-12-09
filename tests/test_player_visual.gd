@@ -38,6 +38,15 @@ func _run() -> void:
 	_check(visual.height() > 1.6 and visual.height() < 2.0,
 		"altura em metros (%.2f)" % visual.height())
 	_check(visual.weapon_pivot() != null, "tem ponto de encaixe da arma")
+	var walk_natural := visual.natural_speed("Walk")
+	_check(walk_natural > 0.8 and walk_natural < 1.3,
+		"passo natural do Walk medido (%.2f m/s)" % walk_natural)
+	visual.play_move(false, false, true, 6.2)
+	_check(anim != null and anim.get_playing_speed() > 1.5,
+		"Walk acelera junto com o movimento (%.2fx)" % anim.get_playing_speed())
+	visual.play_move(true, false, true, 9.6)
+	_check(anim != null and anim.current_animation == "Sprint",
+		"toca Sprint ao correr")
 	var albedo := _body_albedo(visual)
 	_check(albedo != null and albedo.resource_path.to_lower().contains("survivor"),
 		"aplica a textura de sobrevivente (%s)" % (albedo.resource_path if albedo else "nenhuma"))

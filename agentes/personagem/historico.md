@@ -29,3 +29,15 @@
 - Commit(s): `b111146`.
 - Aprendizado: o tecido do Quaternius é cinza neutro (53,53,53), não azulado —
   a máscara precisa ser "escuro + dessaturado", não "azul > vermelho".
+
+## 2026-12-09 (sessão 4)
+
+- Fez: mediu o passo natural dos clipes pelos ossos dos pés e ligou a
+  velocidade da animação à velocidade real do Player, com teto por clipe.
+  Criou `tests/calibrate_locomotion.gd` e ampliou o teste principal.
+- Resultado: Walk 1,02 / Sprint 3,51 / Crouch 0,82 m/s medidos; em jogo o
+  Sprint fica praticamente casado (2,73x) e Walk/Crouch em 2x. Teste headless
+  verde e `Main.tscn` sem erros.
+- Commit(s): a preencher.
+- Aprendizado: `AnimationPlayer.seek(t, true)` atualiza a pose na hora, então
+  dá para medir o passo sem rodar o jogo em tempo real.
