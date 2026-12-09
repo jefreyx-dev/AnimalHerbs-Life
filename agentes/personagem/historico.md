@@ -60,6 +60,6 @@
   e não aceita reentrada; o cooldown acompanha a duração.
 - Resultado: golpe completo visível; `attack_duration()` exposto no
   `PlayerVisual` e coberto pelo teste headless. Movimento e hitbox mantidos.
-- Commit(s): a preencher.
+- Commit(s): `a336935`.
 - Aprendizado: `attack_cooldown` sozinho não impedia duas corrotinas de ataque
   ao mesmo tempo; o guard `not is_attacking` fecha isso.
