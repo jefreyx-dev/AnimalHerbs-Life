@@ -11,6 +11,6 @@
 
 - Fez: gerou 4 animais zumbis low-poly no Blender 5.3 com script único, salvou `.blend`, exportou `.glb`, renderizou previews 3/4/topo e reimportou cada GLB para conferir.
 - Resultado: `zombie_hound` (1.192 tri), `moss_wolf` (960), `zombie_rabbit` (656), `zombie_spider` (972), todos com partes separadas para animação procedural. Contato em `docs/desenvolvimento/arte/inimigos/contato_primeira_leva.jpg`.
-- Commit(s): art(inimigos): adiciona primeira leva de animais zumbis
+- Commit(s): `3ebb6e3` art(inimigos): adiciona primeira leva de animais zumbis
 - Aprendizado: Blender Workbench renderiza headless no Windows; os subagentes caíram por limite de uso e a geração local resolveu sem bloquear.
 
