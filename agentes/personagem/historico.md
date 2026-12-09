@@ -38,6 +38,6 @@
 - Resultado: Walk 1,02 / Sprint 3,51 / Crouch 0,82 m/s medidos; em jogo o
   Sprint fica praticamente casado (2,73x) e Walk/Crouch em 2x. Teste headless
   verde e `Main.tscn` sem erros.
-- Commit(s): a preencher.
+- Commit(s): `79d2d52`.
 - Aprendizado: `AnimationPlayer.seek(t, true)` atualiza a pose na hora, então
   dá para medir o passo sem rodar o jogo em tempo real.
