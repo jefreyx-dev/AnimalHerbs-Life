@@ -22,3 +22,6 @@
 *.wav binary
 *.ogg binary
 *.mp3 binary
+
+# Bíblia de arte: HTML grande com imagens embutidas; não gerar diff
+docs/desenvolvimento/arte/referencias/*.html -diff
