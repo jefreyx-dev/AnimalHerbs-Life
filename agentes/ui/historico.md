@@ -13,3 +13,11 @@
 - Resultado: plano `2026-12-06-ui-forge2d.md` concluído e movido para `concluidos/`; UI 1:1 e legível em 1600×900 e 1280×720.
 - Commit(s): `0a08a7b`.
 - Aprendizado: fonte outline pixel em escala fracionária (0,8×) quebra traços finos; renderizar na resolução nativa resolve. Títulos longos em 20 px não cabem nos 360 px do painel — usar 15 px nas seções.
+
+
+## 2026-12-09 — criação de personagem
+
+- Fez: implementou a tela de criação da primeira partida (gênero, altura, porte e cabelo) com prévia 3D no próprio pawn, persistência em `GameState` e cabelo provisório no osso `Head`.
+- Resultado: plano `2026-12-09-criacao-personagem.md` concluído; validado em 1600×900 e 1280×720; testes de visual e de criação com 0 falhas.
+- Commit(s): `18a1201`.
+- Aprendizado: o Quaternius FullBody é careca (o material "Hair" cobre só as sobrancelhas); painel com altura fixa sobra vazio em 720p — `CenterContainer` + altura do conteúdo resolve.
