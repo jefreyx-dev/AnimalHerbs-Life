@@ -4,21 +4,26 @@ _Atualizado: 2026-12-09_
 
 ## Estado atual
 
-Referências do board analisadas; 4 modelos em produção por subagentes. Nada integrado ao Godot ainda.
+4 GLBs low-poly gerados e previews revisados. Nada integrado ao Godot ainda.
 
 ## Última sessão
 
-- Li contexto, decisões D011/D012 e o estado dos mobs primitivos.
-- Extraí os 10 pins do board "animais zombie" em reloads (6 por carga anônima).
-- Criei o plano e disparei 2 subagentes: canídeos (cão + lobo de musgo) e pequenos (coelho + aranha).
+- Board "animais zombie" analisado; pins de ambientação separados das criaturas.
+- 4 modelos gerados no Blender 5.3 com `tools/blender/enemies/gerar_inimigos_zumbi.py`:
+  hound (1.192 tri), moss wolf (960), rabbit (656), spider (972).
+- Cada pasta em `assets/enemies/zombie/` tem `.glb`, `.blend`, preview 3/4, topo e README.
+- Os subagentes caíram por limite de uso; a geração foi feita localmente.
 
 ## Próximo passo
 
-Revisar os GLBs/previews em `assets/enemies/zombie/`. Aprovar silhueta e paleta; depois integrar `ZombieVisual.gd` no `SmallMob`, mantendo o rig primitivo como fallback.
+Revisar `docs/desenvolvimento/arte/inimigos/contato_primeira_leva.jpg` e aprovar
+silhueta/paleta. Depois integrar um `ZombieVisual.gd` no `SmallMob`, aplicando
+`player_toon`, mantendo o rig primitivo como fallback.
 
 ## Bloqueios e dúvidas
 
-Nenhum. A divergência D011 não bloqueia porque esta leva usa cor chapada/faceta, sem textura pintada.
+Nenhum bloqueio técnico. O passo 3 do plano aguarda aprovação visual do humano.
+A divergência D011 não afeta esta leva: cor chapada/faceta, sem textura pintada.
 
 ## Onde parei
 

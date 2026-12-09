@@ -6,3 +6,11 @@
 - Resultado: 4 modelos em produção (cão, lobo de musgo, coelho, aranha); nenhum integrado.
 - Commit(s): docs(inimigos): cria plano da primeira leva de animais zumbis
 - Aprendizado: o board mostra 6 pins por carga para visitante; os outros 4 só aparecem em reloads. Pins 6–9 não são inimigos.
+
+## 2026-12-09 (assets)
+
+- Fez: gerou 4 animais zumbis low-poly no Blender 5.3 com script único, salvou `.blend`, exportou `.glb`, renderizou previews 3/4/topo e reimportou cada GLB para conferir.
+- Resultado: `zombie_hound` (1.192 tri), `moss_wolf` (960), `zombie_rabbit` (656), `zombie_spider` (972), todos com partes separadas para animação procedural. Contato em `docs/desenvolvimento/arte/inimigos/contato_primeira_leva.jpg`.
+- Commit(s): art(inimigos): adiciona primeira leva de animais zumbis
+- Aprendizado: Blender Workbench renderiza headless no Windows; os subagentes caíram por limite de uso e a geração local resolveu sem bloquear.
+

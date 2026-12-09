@@ -16,10 +16,21 @@
 ## Caminhos e comandos úteis
 
 - Blender 5.3: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
-- `assets/enemies/zombie/` — GLBs e previews
-- `tools/blender/enemies/` — geradores
+- Gerador único: `tools/blender/enemies/gerar_inimigos_zumbi.py`
+- `assets/enemies/zombie/` — GLBs, `.blend`, previews e READMEs
 - `scripts/SmallMob.gd` — mob pequeno atual
 - `scripts/GiantMob.gd` — mob gigante atual
+
+Comando de geração:
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --factory-startup --python "tools\blender\enemies\gerar_inimigos_zumbi.py"
+```
+
+- Workbench headless funciona; previews 768x768 com exposição 0.5.
+- Partes animáveis: `body`, `head`, `jaw`, `tail`, `leg_fl/fr/bl/br`; coelho `ear_l/r`; aranha `cephalothorax`, `abdomen`, `leg_1..8`, `fang_l/r`, `egg_sac`.
+- Frente = +Z; origem no chão; transforms de rotação/escala aplicados, translação guarda o pivô.
+
 
 ## Decisões que me afetam
 

@@ -8,7 +8,7 @@
 - Frente do modelo = **+Z**; origem no chão, centro entre os pés; 1 unidade = 1 m.
 - Partes separadas e nomeadas para animação procedural: `body`, `head`, `jaw`, `tail`, `leg_fl`, `leg_fr`, `leg_bl`, `leg_br`, `ear_l`, `ear_r`, `leg_1..8`.
 - 2–4 materiais por criatura; olhos podem ser emissivos.
-- Orçamento: 350–1.000 triângulos por criatura.
+- Orçamento: 350–1.200 triângulos por criatura.
 - O contorno e o cel shading vêm do `player_toon.gdshader` no Godot; no Blender, só base color/roughness/emissão.
 
 ## Roster
@@ -38,3 +38,15 @@ assets/enemies/zombie/<id>/
   preview.png
   README.md
 ```
+
+## Entregue em 2026-12-09
+
+| ID | Triângulos | Dimensões (L x C x A) | Preview |
+|---|---|---|---|
+| `zombie_hound` | 1.192 | 0,74 x 2,15 x 1,11 m | `assets/enemies/zombie/hound/preview.png` |
+| `moss_wolf` | 960 | 0,79 x 2,41 x 1,43 m | `assets/enemies/zombie/moss_wolf/preview.png` |
+| `zombie_rabbit` | 656 | 0,47 x 0,82 x 0,77 m | `assets/enemies/zombie/rabbit/preview.png` |
+| `zombie_spider` | 972 | 1,25 x 1,09 x 0,54 m | `assets/enemies/zombie/spider/preview.png` |
+
+Contato 3/4 + topo: `contato_primeira_leva.jpg` nesta pasta.
+
