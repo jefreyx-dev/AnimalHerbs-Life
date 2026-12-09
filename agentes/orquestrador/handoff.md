@@ -11,6 +11,7 @@ Fase 1 em andamento. Uma frente concluída e três planos ativos:
 | UI | `ui` | **concluída** → `planos/concluidos/2026-12-06-ui-forge2d.md` (tema em `assets/ui/ui_theme.tres`, resolução nativa) |
 | Personagem | `personagem` | humano Quaternius integrado, UAL tocando, **textura provisória** de naufrágio; espera `human_apose` e paleta final |
 | Protótipo | `prototipo` | console limpo (log parcial capturado) + render (knobs aplicados, **sem baseline**) |
+| HerbBeasts | `herbbeasts` | design v0 pronto (evolução, fusão, árvore de skills), **aguardando validação** antes de codar |
 
 ## Última sessão
 
@@ -32,4 +33,4 @@ Fase 1 em andamento. Uma frente concluída e três planos ativos:
 
 ## Onde parei
 
-Planos ativos: console, render e personagem em `docs/planos/em-execucao/`. UI concluída em `docs/planos/concluidos/`.
+Planos ativos: console, render, personagem e HerbBeasts em `docs/planos/em-execucao/`. UI concluída em `docs/planos/concluidos/`.
