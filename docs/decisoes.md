@@ -15,6 +15,14 @@ Formato:
 
 ---
 
+## D010 — Criação de personagem com presets e prévia no pawn
+
+- **Data:** 2026-12-09
+- **Status:** aceita
+- **Contexto:** o plano do personagem deixou `Player.apply_appearance` pronto, mas a primeira partida não tinha tela de criação. O modelo Quaternius FullBody é careca e o material de cabelo só cobre as sobrancelhas.
+- **Decisão:** overlay na primeira partida (`MainWorld`), com prévia do próprio pawn e uma `Camera3D` temporária. Opções: gênero (M/F), altura **0.95 / 1.00 / 1.05**, porte **0.95 / 1.00 / 1.05** e seis cores de cabelo. A escolha fica em `GameState` (`character_created` + `appearance_*`). O cabelo provisório é uma calota + volume na nuca presos ao osso `Head`; a malha final do forge2D substitui.
+- **Consequências:** a tela reaparece a cada novo processo até existir save. As faixas são provisórias; se a cápsula/rig mudar, revisar. A tela usa o tema/kit e não pode introduzir `StyleBoxFlat`/`ColorRect`. O `autoshot` agora captura `00_character_creation.png` e confirma antes das outras capturas.
+
 ## D009 — Tipografia pixel via fontes OFL versionadas
 
 - **Data:** 2026-12-06

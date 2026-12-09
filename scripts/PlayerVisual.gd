@@ -19,6 +19,10 @@ const UAL_PATH := "res://assets/animations/UAL1_Standard.glb"
 const TEXTURE_MALE := "res://assets/characters/T_Superhero_Male_Survivor.png"
 const TEXTURE_FEMALE := "res://assets/characters/T_Superhero_Female_Survivor.png"
 
+# Cabelo provisório: o Quaternius FullBody é careca (o material "Hair" é só das
+# sobrancelhas). Este tom é o "Natural" e também tinge as sobrancelhas.
+const DEFAULT_HAIR_COLOR := Color(0.20, 0.13, 0.09)
+
 const ANIM_IDLE := "Idle"
 const ANIM_WALK := "Walk"
 const ANIM_SPRINT := "Sprint"
@@ -84,13 +88,14 @@ func setup(gender: String = "male", height: float = 1.0, build: float = 1.0,
 
 	_apply_nearest_filter(_model)
 	_apply_survivor_texture(female)
-	if hair_color != Color.WHITE:
-		_tint_material(_model, "Hair", hair_color)
+	var resolved_hair := hair_color if hair_color != Color.WHITE else DEFAULT_HAIR_COLOR
+	_tint_material(_model, "Hair", resolved_hair)
 
 	_skeleton = _model.find_child("Skeleton3D", true, false) as Skeleton3D
 	_height = _measure_height(_model) * maxf(0.1, height)
 	_setup_animations()
 	_setup_hand_socket()
+	_setup_hair(resolved_hair)
 	_build_sword()
 	play_idle()
 	return true
@@ -298,6 +303,56 @@ func _setup_hand_socket() -> void:
 	_hand_socket.add_child(_weapon_pivot)
 
 
+# Cabelo provisório preso ao osso Head. O Quaternius FullBody não tem malha de
+# cabelo, então uma calota simples dá silhueta e torna a cor escolhida visível.
+func _setup_hair(color: Color) -> void:
+	if _skeleton == null:
+		return
+	var bone := _skeleton.find_bone("Head")
+	if bone < 0:
+		push_warning("PlayerVisual: osso Head não encontrado")
+		return
+
+	var socket := BoneAttachment3D.new()
+	socket.name = "HairSocket"
+	_skeleton.add_child(socket)
+	socket.bone_name = "Head"
+	socket.bone_idx = bone
+
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.95
+
+	var cap := SphereMesh.new()
+	cap.radius = 0.125
+	cap.height = 0.25
+	cap.radial_segments = 10
+	cap.rings = 5
+
+	var hair := MeshInstance3D.new()
+	hair.name = "HairCap"
+	hair.mesh = cap
+	hair.material_override = material
+	hair.position = Vector3(0.0, 0.12, -0.045)
+	hair.scale = Vector3(1.0, 0.95, 0.95)
+	socket.add_child(hair)
+
+	# Volume atrás/na nuca para o cabelo não parecer só um chapéu.
+	var back_mesh := SphereMesh.new()
+	back_mesh.radius = 0.105
+	back_mesh.height = 0.21
+	back_mesh.radial_segments = 10
+	back_mesh.rings = 5
+
+	var back := MeshInstance3D.new()
+	back.name = "HairBack"
+	back.mesh = back_mesh
+	back.material_override = material
+	back.position = Vector3(0.0, 0.11, -0.075)
+	back.scale = Vector3(0.95, 0.95, 0.9)
+	socket.add_child(back)
+
+
 # Espada provisória do protótipo. O encaixe segue o osso hand_r; o ajuste
 # fino de posição/rotação fica no WeaponPivot para não mexer no esqueleto.
 func _build_sword() -> void:
@@ -313,7 +368,7 @@ func _build_sword() -> void:
 	grip_material.roughness = 0.9
 
 	# O osso hand_r tem origem no punho e +Y aponta para os dedos. O cabo fica
-	# no meio da palma, a guarda logo apÃ³s os dedos e a lÃ¢mina alÃ©m da mÃ£o.
+	# no meio da palma, a guarda logo após os dedos e a lâmina além da mão.
 	var blade := MeshInstance3D.new()
 	var blade_mesh := BoxMesh.new()
 	blade_mesh.size = Vector3(0.075, 0.78, 0.035)

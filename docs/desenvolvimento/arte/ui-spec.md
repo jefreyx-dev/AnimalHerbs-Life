@@ -4,7 +4,7 @@
 - **Dono:** `agentes/ui`
 - **Fonte dos assets:** `C:\Users\User\Desktop\Projeto Game AI\AnimalsHerblife\game_icons\ui`
 - **Resultado no repo:** `assets/ui/` + `assets/ui/atlas/` + `assets/ui/fonts/`
-- **Plano:** `docs/planos/concluidos/2026-12-06-ui-forge2d.md`
+- **Plano:** `docs/planos/concluidos/2026-12-06-ui-forge2d.md`; criação de personagem em `docs/planos/concluidos/2026-12-09-criacao-personagem.md`
 
 ## Princípios
 
@@ -84,6 +84,23 @@
 - Conteúdo do painel: 312 px (24 px de margem 9-slice em cada lado).
 - Batalha: painel superior 620×120 em `(28, 24)`; painel inferior 960×126 centrado embaixo.
 
+## Criação de personagem
+
+- Overlay da primeira partida em `scripts/CharacterCreation.gd`, montado pelo
+  `MainWorld`; usa o mesmo `ui_theme.tres` e nenhum estilo em código.
+- Painel de **448 px** à esquerda (40 px de margem), centrado na vertical e com
+  altura do conteúdo (`CenterContainer` + `PanelContainer`), para não sobrar
+  vazio em 1600×900 nem cortar em 1280×720.
+- Conteúdo: título `HeaderLabel`, subtítulo `MutedLabel` com autowrap, divisor
+  `divider_wide`, seções `TealLabel`, opções em `Button` com a escolhida em
+  `AccentButton`, confirmar em `AccentButton` e dica `TinyLabel`.
+- Opções: gênero masculino/feminino; altura e porte **0.95 / 1.00 / 1.05**;
+  cabelo Natural, Preto, Castanho, Ruivo, Loiro e Branco.
+- Prévia: o próprio pawn do mundo + `Camera3D` temporária à direita do painel
+  (FOV 35, `player + (0, 1.35, 4.2)`, olhando para `player + (-1.2, 0.95, 0)`).
+- Durante a criação: player pausado; HUD, companion, anel de som e hitboxes de
+  debug ocultos. Tudo é restaurado ao confirmar.
+
 ## Estados
 
 - **Slot:** normal, hover, selecionado, desabilitado.
@@ -139,6 +156,7 @@
 - [x] Legível em 1280×720.
 - [x] Spec + atlas versionados.
 - [x] Tipografia pixel com acentos pt-BR, sem a fonte padrão do Godot.
+- [x] Tela de criação de personagem no tema/kit, com prévia 3D ao vivo.
 - [ ] Fonte desenhada no forge2D (opcional; hoje usa OFL, D009).
 
 ## Revisão visual

@@ -9,12 +9,16 @@ const InteractableScript = preload("res://scripts/InteractableItem.gd")
 const ShakeTreeScript = preload("res://scripts/ShakeTree.gd")
 const SmallMobScript = preload("res://scripts/SmallMob.gd")
 const GiantMobScript = preload("res://scripts/GiantMob.gd")
+const CharacterCreationScript = preload("res://scripts/CharacterCreation.gd")
 
 const AUTOSHOT_DIR := "user://prints"
 
 var player: CharacterBody3D
 var cam: Camera3D
 var hud: CanvasLayer
+var character_creation
+var preview_cam: Camera3D
+var _debug_hitboxes_were_visible := false
 
 ## Blockout materials are shared per (albedo, roughness) so the world uses a
 ## handful of materials instead of one per mesh.
@@ -29,6 +33,8 @@ func _ready() -> void:
 	_spawn_player_and_camera()
 	_spawn_entities()
 	_attach_hud()
+	if not GameState.character_created:
+		_open_character_creation()
 	if FileAccess.file_exists("res://autoshot.flag"):
 		_run_auto_screenshots()
 
@@ -43,6 +49,10 @@ func _save_screenshot(img: Image, file_name: String) -> void:
 func _run_auto_screenshots() -> void:
 	print("AUTOSHOT: waiting 2.0s")
 	await get_tree().create_timer(2.0).timeout
+	if character_creation != null:
+		_save_screenshot(get_viewport().get_texture().get_image(), "00_character_creation.png")
+		character_creation.confirm()
+		await get_tree().create_timer(0.6).timeout
 	_save_screenshot(get_viewport().get_texture().get_image(), "01_exploration_topdown.png")
 	if hud and hud.has_method("open_inventory_panel"):
 		hud.open_inventory_panel(true)
@@ -255,6 +265,62 @@ func _attach_hud() -> void:
 		add_child(hud)
 		player.stats_changed.connect(hud.update_stats)
 		player.interact_prompt_changed.connect(hud.set_interact_prompt)
+
+func _open_character_creation() -> void:
+	if player == null:
+		return
+	player.set_physics_process(false)
+	if player.sound_ring:
+		player.sound_ring.visible = false
+	if player.companion_rig and is_instance_valid(player.companion_rig):
+		player.companion_rig.visible = false
+	_debug_hitboxes_were_visible = GameState.debug_hitboxes_visible
+	if _debug_hitboxes_were_visible:
+		GameState.toggle_debug_hitboxes()
+	if hud:
+		hud.visible = false
+
+	preview_cam = Camera3D.new()
+	preview_cam.name = "CreationCamera"
+	preview_cam.fov = 35.0
+	add_child(preview_cam)
+	preview_cam.global_position = player.global_position + Vector3(0.0, 1.35, 4.2)
+	preview_cam.look_at(player.global_position + Vector3(-1.2, 0.95, 0.0))
+	preview_cam.make_current()
+
+	character_creation = CharacterCreationScript.new()
+	add_child(character_creation)
+	character_creation.setup(player)
+	character_creation.confirmed.connect(_on_character_confirmed)
+
+
+func _on_character_confirmed(gender: String, height: float, build: float,
+		hair_color: Color) -> void:
+	if player and player.has_method("apply_appearance"):
+		player.apply_appearance(gender, height, build, hair_color)
+	_close_character_creation()
+
+
+func _close_character_creation() -> void:
+	if character_creation != null:
+		character_creation.queue_free()
+		character_creation = null
+	if preview_cam != null:
+		preview_cam.queue_free()
+		preview_cam = null
+	if cam:
+		cam.make_current()
+	if hud:
+		hud.visible = true
+	if _debug_hitboxes_were_visible and not GameState.debug_hitboxes_visible:
+		GameState.toggle_debug_hitboxes()
+	if player:
+		if player.sound_ring:
+			player.sound_ring.visible = true
+		if player.companion_rig and is_instance_valid(player.companion_rig):
+			player.companion_rig.visible = true
+		player.set_physics_process(true)
+
 
 func _process(delta: float) -> void:
 	if player and cam:

@@ -66,7 +66,11 @@ func _build_visual_rig() -> void:
 	player_visual = PlayerVisualScript.new()
 	player_visual.name = "PlayerVisual"
 	visual_rig.add_child(player_visual)
-	if not player_visual.setup("male", 1.0, 1.0):
+	if not player_visual.setup(
+			GameState.appearance_gender,
+			GameState.appearance_height,
+			GameState.appearance_build,
+			GameState.appearance_hair_color):
 		_build_fallback_rig()
 		return
 

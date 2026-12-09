@@ -51,6 +51,16 @@ func _run() -> void:
 	_check(albedo != null and albedo.resource_path.to_lower().contains("survivor"),
 		"aplica a textura de sobrevivente (%s)" % (albedo.resource_path if albedo else "nenhuma"))
 
+	var hair := visual.find_child("HairCap", true, false) as MeshInstance3D
+	_check(hair != null, "cria a calota de cabelo provisória")
+	if hair != null:
+		var hair_mat := hair.material_override as StandardMaterial3D
+		_check(hair_mat != null and hair_mat.albedo_color.is_equal_approx(
+			PlayerVisualScript.DEFAULT_HAIR_COLOR),
+			"cabelo Natural usa o tom padrão")
+	_check(visual.find_child("HairBack", true, false) != null,
+		"cria o volume de cabelo da nuca")
+
 	if anim != null and anim.has_animation("Walk"):
 		var walk := anim.get_animation("Walk")
 		var has_motion_track := false
@@ -65,7 +75,15 @@ func _run() -> void:
 
 	var female := PlayerVisualScript.new()
 	root.add_child(female)
-	_check(female.setup("female", 0.9, 1.05), "carrega o modelo feminino com altura/escala")
+	var red_hair := Color(0.62, 0.24, 0.12)
+	_check(female.setup("female", 0.9, 1.05, red_hair),
+		"carrega o modelo feminino com altura/escala e cabelo")
+	var female_hair := female.find_child("HairCap", true, false) as MeshInstance3D
+	var female_hair_mat: StandardMaterial3D = null
+	if female_hair != null:
+		female_hair_mat = female_hair.material_override as StandardMaterial3D
+	_check(female_hair_mat != null and female_hair_mat.albedo_color.is_equal_approx(red_hair),
+		"cabelo escolhido tinge a calota")
 	var female_skeleton := female.skeleton()
 	_check(female_skeleton != null and female_skeleton.get_bone_count() == 65,
 		"modelo feminino mantém os 65 ossos")

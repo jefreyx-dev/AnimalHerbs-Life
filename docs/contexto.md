@@ -21,7 +21,7 @@
 
 1. **Godot** — console limpo, render mais leve, protótipo jogável (`agentes/prototipo`)
 2. **Personagem** — humano do forge2D importado, rigado e animado (`agentes/personagem`)
-3. **UI** — kit minimalista do forge2D + tipografia pixel portados para o HUD e a batalha (`agentes/ui`)
+3. **UI** — kit minimalista do forge2D + tipografia pixel portados para o HUD, a batalha e a criação de personagem (`agentes/ui`)
 
 Os assets do kit são gerados **fora do repo**, no asset forge2D, e chegam aqui como arquivo pronto. O repo guarda o resultado, não o gerador. Exceção: as fontes pixel são OFL, ficam versionadas em `assets/ui/fonts/` com as licenças (D009).
 
@@ -47,6 +47,7 @@ Detalhe em `docs/desenvolvimento/arte/direcao-de-arte-fase-1.md`.
 | Mundo, zonas, iluminação, spawn | `scripts/MainWorld.gd` | constrói o blockout em runtime |
 | Player (movimento, sprint, stealth, ataque, interação) | `scripts/Player.gd` | lógica no `CharacterBody3D`; visual em `scripts/PlayerVisual.gd` (Quaternius 65 ossos + UAL), com fallback procedural |
 | HUD, hotbar, inventário | `scripts/HUD.gd`, `assets/ui/ui_theme.tres` | 100% assets do forge2D + fontes pixel OFL; sem `StyleBoxFlat`; UI em resolução nativa |
+| Criação de personagem | `scripts/CharacterCreation.gd` | overlay da primeira partida; prévia no pawn; gênero, altura, porte e cabelo |
 | Combate por turnos | `scripts/TurnBattle.gd`, `scenes/TurnBattle.tscn` | cena 3D construída em código; ranks E→S |
 | Mobs pequenos / grandes | `scripts/SmallMob.gd`, `scripts/GiantMob.gd` | |
 | Zonas de encontro | `scripts/EncounterZone.gd` | |
