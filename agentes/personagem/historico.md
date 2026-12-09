@@ -49,6 +49,6 @@
   punho e a lâmina atravessava a mão.
 - Resultado: cabo na palma, guarda após os dedos, lâmina além da mão; previews
   `docs/personagens/player_hand_{idle,attack}.png`.
-- Commit(s): a preencher.
+- Commit(s): `a605649`.
 - Aprendizado: a origem de `hand_r` é o punho e +Y vai em direção aos dedos;
   por isso o cabo precisa de y positivo.
