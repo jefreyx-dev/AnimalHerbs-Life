@@ -223,6 +223,9 @@ func _on_debug_toggled(vis: bool) -> void:
 		attack_hitbox_debug.visible = false
 
 func _physics_process(delta: float) -> void:
+	# A cena pode ser trocada (batalha) no meio do frame por um ataque/interação.
+	if not is_inside_tree():
+		return
 	if hitstop_timer > 0.0:
 		hitstop_timer -= delta
 		return
@@ -288,9 +291,13 @@ func _physics_process(delta: float) -> void:
 
 	if Input.is_action_just_pressed("attack") and attack_cooldown <= 0.0:
 		_perform_attack()
+		if not is_inside_tree():
+			return
 
 	if Input.is_action_just_pressed("interact"):
 		_trigger_interact()
+		if not is_inside_tree():
+			return
 
 	if Input.is_action_just_pressed("toggle_debug_hitbox"):
 		GameState.toggle_debug_hitboxes()
@@ -341,21 +348,31 @@ func _perform_attack() -> void:
 		tw.tween_property(hand_pivot, "rotation_degrees:y", 85.0, 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 		tw.tween_property(hand_pivot, "rotation_degrees:y", 0.0, 0.18)
 
+	var attack_origin := global_position
+	var tree := get_tree()
 	var hit_anything := false
 	for body in attack_area.get_overlapping_bodies():
 		if body.has_method("take_hit"):
-			body.take_hit(28.0, global_position, is_stealth)
+			body.take_hit(28.0, attack_origin, is_stealth)
 			hit_anything = true
+			if not is_inside_tree():
+				return
 	for area in attack_area.get_overlapping_areas():
 		if area.has_method("take_hit"):
-			area.take_hit(28.0, global_position, is_stealth)
+			area.take_hit(28.0, attack_origin, is_stealth)
 			hit_anything = true
+			if not is_inside_tree():
+				return
 
 	if hit_anything:
 		hitstop_timer = 0.045
 		camera_shake = 0.25
 
-	await get_tree().create_timer(0.18).timeout
+	if not is_inside_tree() or tree == null:
+		return
+	await tree.create_timer(0.18).timeout
+	if not is_inside_tree():
+		return
 	is_attacking = false
 	if attack_hitbox_debug:
 		attack_hitbox_debug.visible = false
