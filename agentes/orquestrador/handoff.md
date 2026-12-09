@@ -1,31 +1,34 @@
 # Handoff — orquestrador
 
-_Atualizado: 2026-12-06_
+_Atualizado: 2026-12-09_
 
 ## Estado atual
 
-Fase 1 organizada: 4 planos abertos e 3 agentes de frente criados para as sessões paralelas.
+Fase 1 em andamento. Uma frente concluída e três planos ativos:
 
-| Frente | Agente | Plano |
+| Frente | Agente | Estado |
 |---|---|---|
-| Protótipo Godot | `prototipo` | console limpo + render |
-| Personagem | `personagem` | import/rig do humano |
-| UI | `ui` | UI final no forge2D |
+| UI | `ui` | **concluída** → `planos/concluidos/2026-12-06-ui-forge2d.md` (tema em `assets/ui/ui_theme.tres`, resolução nativa) |
+| Personagem | `personagem` | humano Quaternius integrado, UAL tocando, **textura provisória** de naufrágio; espera `human_apose` e paleta final |
+| Protótipo | `prototipo` | console limpo (log parcial capturado) + render (knobs aplicados, **sem baseline**) |
 
 ## Última sessão
 
-Mapeou o protótipo (HUD/Cena de batalha construídos em código, config de render, headless limpo), registrou o pipeline do forge2D e a direção de arte, criou planos e agentes.
+09/12: confirmou a máquina de referência (PC do dev) e o orçamento de 16,6 ms/frame; consolidou o plano de render sem perder o progresso registrado pelos agentes.
 
 ## Próximo passo
 
-Aguardar os handoffs das três frentes. Revisar cada entrega contra o `AGENTS.md` e mover o plano para `concluidos/` quando o critério de aceite fechar.
+1. Fechar o plano de console com o log completo do fluxo (explorar → inventário → batalha).
+2. Fechar o plano de render com baseline medido e comparação D3D12 × Vulkan.
+3. Revisar o look "duro" sem MSAA: testar FXAA antes de reverter qualidade.
+4. Trocar a textura provisória do player quando a paleta final existir.
 
 ## Bloqueios e dúvidas
 
-- Pastas do forge2D (`game_icons`, `human_apose`) estão vazias — as frentes de personagem e UI dependem do humano gerar os pacotes.
-- Falta o log real do console do Godot para o plano de console.
-- Máquina de referência para a meta de 60 fps ainda não definida.
+- `human_apose` do forge2D ainda vazio: a malha final do personagem depende disso.
+- Paleta final da direção de arte não definida; a textura do player é provisória.
+- Falta o log **completo** do console (há apenas captura parcial com o erro do `GiantMob`, já corrigido).
 
 ## Onde parei
 
-Planos em `docs/planos/em-execucao/`; agentes em `agentes/prototipo`, `agentes/personagem`, `agentes/ui`.
+Planos ativos: console, render e personagem em `docs/planos/em-execucao/`. UI concluída em `docs/planos/concluidos/`.

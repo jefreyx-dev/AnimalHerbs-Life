@@ -7,6 +7,13 @@
 - Commit(s): `bb7c6ed`, `c72e452`.
 - Aprendizado: manter `handoff.md` curto; detalhe vai para `historico.md`.
 
+## 2026-12-09
+
+- Fez: confirmou a máquina de referência como o PC do dev (Ryzen 5 3400G / Vega 11 / ~6 GB / 59 Hz) e fixou o orçamento de 16,6 ms por frame; consolidou o plano de render preservando o progresso dos agentes (`722d6b2`, `f4c1ee1`) e sincronizou o handoff com o estado real (UI concluída, personagem integrado, console/render pendentes de medição).
+- Resultado: plano de render sem perda de histórico, com tabela de hardware e passo explícito de D3D12 × Vulkan.
+- Commit(s): `docs(render): consolida maquina de referencia e orcamento de frame`, `docs(agentes): sincroniza orquestrador com o estado de 09/12`.
+- Aprendizado: com sessões paralelas, **ler `git status`, `git diff` e o arquivo em `HEAD` antes de reescrever** qualquer doc compartilhado — plano é memória viva e pode ter sido atualizado por outro agente.
+
 ## 2026-12-06
 
 - Fez: organizou a fase 1 do protótipo. Mapeou o código (HUD e TurnBattle construídos em código, config Forward+/D3D12/MSAA 4×/sombras no máximo), registrou os pacotes do forge2D e a direção de arte (pixel art densa, sem dithering, UI minimalista, personagem de naufrágio), e abriu 4 planos: console limpo, render, personagem e UI.
