@@ -31,7 +31,7 @@ const HAIR_COLORS := [
 	{"label": "Natural", "color": Color.WHITE},
 	{"label": "Preto", "color": Color(0.08, 0.07, 0.06)},
 	{"label": "Castanho", "color": Color(0.32, 0.20, 0.12)},
-	{"label": "Ruivo", "color": Color(0.62, 0.24, 0.12)},
+	{"label": "Ruivo", "color": Color(0.45, 0.11, 0.09)},
 	{"label": "Loiro", "color": Color(0.82, 0.66, 0.38)},
 	{"label": "Branco", "color": Color(0.86, 0.86, 0.82)},
 ]

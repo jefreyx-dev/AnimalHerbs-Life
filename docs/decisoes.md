@@ -15,6 +15,14 @@ Formato:
 
 ---
 
+## D012 — Cel shading no personagem (flat + contorno)
+
+- **Data:** 2026-12-09
+- **Status:** aceita
+- **Contexto:** o humano pediu um visual mais anime/cel shading, alinhado à Bíblia de Arte (D011). O jogador ainda usava `StandardMaterial3D` realista e o mundo seguia a direção anterior.
+- **Decisão:** `assets/shaders/player_toon.gdshader` com bandas duras, flat shading por derivadas, sombra colorida, rim/fill e contorno inverted hull (`next_pass`). O `PlayerVisual` aplica no corpo, olhos/sobrancelhas, cabelo e espada; a criação de personagem ganhou uma luz de prévia. Mundo, mobs e itens continuam nos materiais atuais por enquanto.
+- **Consequências:** novos personagens/mobs devem reutilizar o shader para manter a linguagem. A textura pintada e o cabelo placeholder são provisórios: a bíblia pede blocos de cor e malha facetada. Revalidar 1600×900 e 1280×720 ao mexer no shader; o rim precisa continuar multiplicado pelo `ALBEDO` para não lavar o cabelo.
+
 ## D011 — Bíblia de Arte é a referência visual master da fase 1
 
 - **Data:** 2026-12-09

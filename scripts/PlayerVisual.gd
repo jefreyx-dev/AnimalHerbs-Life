@@ -19,6 +19,11 @@ const UAL_PATH := "res://assets/animations/UAL1_Standard.glb"
 const TEXTURE_MALE := "res://assets/characters/T_Superhero_Male_Survivor.png"
 const TEXTURE_FEMALE := "res://assets/characters/T_Superhero_Female_Survivor.png"
 
+# Cel shading: bandas duras + rim light no modelo, contorno por next_pass.
+const TOON_SHADER := preload("res://assets/shaders/player_toon.gdshader")
+const OUTLINE_COLOR := Color(0.07, 0.02, 0.04)
+const OUTLINE_WIDTH := 0.011
+
 # Cabelo provisório: o Quaternius FullBody é careca (o material "Hair" é só das
 # sobrancelhas). Este tom é o "Natural" e também tinge as sobrancelhas.
 const DEFAULT_HAIR_COLOR := Color(0.20, 0.13, 0.09)
@@ -90,6 +95,8 @@ func setup(gender: String = "male", height: float = 1.0, build: float = 1.0,
 	_apply_survivor_texture(female)
 	var resolved_hair := hair_color if hair_color != Color.WHITE else DEFAULT_HAIR_COLOR
 	_tint_material(_model, "Hair", resolved_hair)
+	# Depois do albedo/tint, para o shader herdar textura e cor finais.
+	_toonify(_model)
 
 	_skeleton = _model.find_child("Skeleton3D", true, false) as Skeleton3D
 	_height = _measure_height(_model) * maxf(0.1, height)
@@ -327,20 +334,19 @@ func _setup_hair(color: Color) -> void:
 	socket.bone_name = "Head"
 	socket.bone_idx = bone
 
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.95
+	var material := _toon_flat(color)
 
 	var cap := SphereMesh.new()
 	cap.radius = 0.125
 	cap.height = 0.25
-	cap.radial_segments = 10
-	cap.rings = 5
+	cap.radial_segments = 8
+	cap.rings = 4
 
 	var hair := MeshInstance3D.new()
 	hair.name = "HairCap"
 	hair.mesh = cap
 	hair.material_override = material
+	hair.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hair.position = Vector3(0.0, 0.12, -0.045)
 	hair.scale = Vector3(1.0, 0.95, 0.95)
 	socket.add_child(hair)
@@ -349,16 +355,46 @@ func _setup_hair(color: Color) -> void:
 	var back_mesh := SphereMesh.new()
 	back_mesh.radius = 0.105
 	back_mesh.height = 0.21
-	back_mesh.radial_segments = 10
-	back_mesh.rings = 5
+	back_mesh.radial_segments = 8
+	back_mesh.rings = 4
 
 	var back := MeshInstance3D.new()
 	back.name = "HairBack"
 	back.mesh = back_mesh
 	back.material_override = material
+	back.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	back.position = Vector3(0.0, 0.11, -0.075)
 	back.scale = Vector3(0.95, 0.95, 0.9)
 	socket.add_child(back)
+
+	# Franja em prismas achatados no topo do rosto: lê como cabelo de anime
+	# sem virar uma coroa de espinhos. Continua presa ao osso Head.
+	var bangs := [-0.08, -0.04, 0.0, 0.04, 0.08]
+	for i in bangs.size():
+		var x: float = bangs[i]
+		var bang := PrismMesh.new()
+		bang.size = Vector3(0.045, 0.068 + 0.014 * float(i % 2), 0.05)
+
+		var fringe := MeshInstance3D.new()
+		fringe.mesh = bang
+		fringe.material_override = material
+		fringe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		fringe.position = Vector3(x, 0.135, 0.075)
+		fringe.rotation_degrees = Vector3(0.0, 0.0, 180.0 + x * 80.0)
+		socket.add_child(fringe)
+
+	var side_tufts := [-0.108, 0.108]
+	for x in side_tufts:
+		var side := PrismMesh.new()
+		side.size = Vector3(0.042, 0.14, 0.05)
+
+		var tuft := MeshInstance3D.new()
+		tuft.mesh = side
+		tuft.material_override = material
+		tuft.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		tuft.position = Vector3(x, 0.07, 0.015)
+		tuft.rotation_degrees = Vector3(0.0, 0.0, 180.0 + signf(x) * 6.0)
+		socket.add_child(tuft)
 
 
 # Espada provisória do protótipo. O encaixe segue o osso hand_r; o ajuste
@@ -366,14 +402,8 @@ func _setup_hair(color: Color) -> void:
 func _build_sword() -> void:
 	if _weapon_pivot == null:
 		return
-	var steel := StandardMaterial3D.new()
-	steel.albedo_color = Color(0.72, 0.75, 0.78)
-	steel.metallic = 0.5
-	steel.roughness = 0.45
-
-	var grip_material := StandardMaterial3D.new()
-	grip_material.albedo_color = Color(0.24, 0.16, 0.10)
-	grip_material.roughness = 0.9
+	var steel := _toon_flat(Color(0.34, 0.37, 0.42))
+	var grip_material := _toon_flat(Color(0.24, 0.16, 0.10))
 
 	# O osso hand_r tem origem no punho e +Y aponta para os dedos. O cabo fica
 	# no meio da palma, a guarda logo após os dedos e a lâmina além da mão.
@@ -464,6 +494,58 @@ func _tint_material(node: Node, name_part: String, color: Color) -> void:
 						mesh.set_surface_override_material(surface, copy)
 	for child in node.get_children():
 		_tint_material(child, name_part, color)
+
+
+# Converte os materiais do glTF em ShaderMaterial de cel shading, preservando
+# textura e cor. Olhos e sobrancelhas ficam sem contorno para não fechar a
+# expressão; o resto ganha o contorno do next_pass.
+func _toonify(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mesh := node as MeshInstance3D
+		if mesh.mesh != null:
+			for surface in mesh.mesh.get_surface_count():
+				var material := mesh.get_active_material(surface)
+				if material is BaseMaterial3D:
+					var base := material as BaseMaterial3D
+					var name_lower := str(base.resource_name).to_lower()
+					var wants_outline := not name_lower.contains("eye") \
+						and not name_lower.contains("hair")
+					mesh.set_surface_override_material(
+						surface, _make_toon(base, wants_outline))
+	for child in node.get_children():
+		_toonify(child)
+
+
+func _make_toon(base: BaseMaterial3D, outline: bool = true) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = TOON_SHADER
+	material.set_shader_parameter("albedo_tex", base.albedo_texture)
+	material.set_shader_parameter("use_texture", base.albedo_texture != null)
+	material.set_shader_parameter("flat_color", base.albedo_color)
+	material.set_shader_parameter("tint", base.albedo_color)
+	if outline:
+		material.next_pass = _make_outline()
+	return material
+
+
+func _toon_flat(color: Color, outline: bool = true) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = TOON_SHADER
+	material.set_shader_parameter("use_texture", false)
+	material.set_shader_parameter("flat_color", color)
+	if outline:
+		material.next_pass = _make_outline()
+	return material
+
+
+func _make_outline() -> StandardMaterial3D:
+	var outline := StandardMaterial3D.new()
+	outline.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	outline.albedo_color = OUTLINE_COLOR
+	outline.cull_mode = BaseMaterial3D.CULL_FRONT
+	outline.grow = true
+	outline.grow_amount = OUTLINE_WIDTH
+	return outline
 
 
 func _measure_height(node: Node) -> float:

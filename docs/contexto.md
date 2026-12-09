@@ -36,6 +36,7 @@ Os assets do kit são gerados **fora do repo**, no asset forge2D, e chegam aqui 
 
 - **Divergência aberta (D011):** a diretriz anterior de pixel art de alta densidade/sem dithering (D006) está em revisão.
 - Humano com **roupa de naufrágio** (tecido rasgado, corda, algas, botas gastas).
+- **Personagem 3D:** cel shading com flat shading, contorno e sombra colorida (D011/D012). Por enquanto só o player; mundo e mobs seguem os materiais atuais.
 - Checklist de aprovação e trincas de cor: `docs/desenvolvimento/arte/biblia-de-arte-resumo.md`.
 
 Detalhe em `docs/desenvolvimento/arte/direcao-de-arte-fase-1.md`.
@@ -46,7 +47,7 @@ Detalhe em `docs/desenvolvimento/arte/direcao-de-arte-fase-1.md`.
 |---|---|---|
 | Estado global, inventário, cultivo, HerbBeasts, contexto de batalha | `scripts/GameState.gd` | autoload; emite sinais (`inventory_changed`, etc.) |
 | Mundo, zonas, iluminação, spawn | `scripts/MainWorld.gd` | constrói o blockout em runtime |
-| Player (movimento, sprint, stealth, ataque, interação) | `scripts/Player.gd` | lógica no `CharacterBody3D`; visual em `scripts/PlayerVisual.gd` (Quaternius 65 ossos + UAL), com fallback procedural |
+| Player (movimento, sprint, stealth, ataque, interação) | `scripts/Player.gd` | lógica no `CharacterBody3D`; visual em `scripts/PlayerVisual.gd` (Quaternius 65 ossos + UAL), com cel shading flat e contorno |
 | HUD, hotbar, inventário | `scripts/HUD.gd`, `assets/ui/ui_theme.tres` | 100% assets do forge2D + fontes pixel OFL; sem `StyleBoxFlat`; UI em resolução nativa |
 | Criação de personagem | `scripts/CharacterCreation.gd` | overlay da primeira partida; prévia no pawn; gênero, altura, porte e cabelo |
 | Combate por turnos | `scripts/TurnBattle.gd`, `scenes/TurnBattle.tscn` | cena 3D construída em código; ranks E→S |

@@ -56,11 +56,19 @@ func _run() -> void:
 	_check(albedo != null and albedo.resource_path.to_lower().contains("survivor"),
 		"aplica a textura de sobrevivente (%s)" % (albedo.resource_path if albedo else "nenhuma"))
 
+	var body_material := _body_material(visual)
+	_check(body_material is ShaderMaterial and body_material.shader
+		== PlayerVisualScript.TOON_SHADER,
+		"corpo usa o shader de cel shading")
+	_check(body_material != null and body_material.next_pass != null,
+		"corpo tem contorno por next_pass")
+
 	var hair := visual.find_child("HairCap", true, false) as MeshInstance3D
 	_check(hair != null, "cria a calota de cabelo provisória")
 	if hair != null:
-		var hair_mat := hair.material_override as StandardMaterial3D
-		_check(hair_mat != null and hair_mat.albedo_color.is_equal_approx(
+		var hair_mat := hair.material_override as ShaderMaterial
+		var natural: Color = hair_mat.get_shader_parameter("flat_color") if hair_mat else Color.BLACK
+		_check(hair_mat != null and natural.is_equal_approx(
 			PlayerVisualScript.DEFAULT_HAIR_COLOR),
 			"cabelo Natural usa o tom padrão")
 	_check(visual.find_child("HairBack", true, false) != null,
@@ -84,10 +92,12 @@ func _run() -> void:
 	_check(female.setup("female", 0.9, 1.05, red_hair),
 		"carrega o modelo feminino com altura/escala e cabelo")
 	var female_hair := female.find_child("HairCap", true, false) as MeshInstance3D
-	var female_hair_mat: StandardMaterial3D = null
+	var female_hair_mat: ShaderMaterial = null
 	if female_hair != null:
-		female_hair_mat = female_hair.material_override as StandardMaterial3D
-	_check(female_hair_mat != null and female_hair_mat.albedo_color.is_equal_approx(red_hair),
+		female_hair_mat = female_hair.material_override as ShaderMaterial
+	var female_hair_color: Color = female_hair_mat.get_shader_parameter("flat_color") \
+		if female_hair_mat else Color.BLACK
+	_check(female_hair_mat != null and female_hair_color.is_equal_approx(red_hair),
 		"cabelo escolhido tinge a calota")
 	var female_skeleton := female.skeleton()
 	_check(female_skeleton != null and female_skeleton.get_bone_count() == 65,
@@ -116,12 +126,34 @@ func _body_albedo(node: Node) -> Texture2D:
 		if mesh.mesh != null:
 			for surface in mesh.mesh.get_surface_count():
 				var material := mesh.get_active_material(surface)
-				if material is BaseMaterial3D:
-					var texture := (material as BaseMaterial3D).albedo_texture
-					if texture != null and texture.resource_path.to_lower().contains("superhero"):
-						return texture
+				var texture: Texture2D = null
+				if material is ShaderMaterial:
+					texture = (material as ShaderMaterial).get_shader_parameter(
+						"albedo_tex") as Texture2D
+				elif material is BaseMaterial3D:
+					texture = (material as BaseMaterial3D).albedo_texture
+				if texture != null and texture.resource_path.to_lower().contains("superhero"):
+					return texture
 	for child in node.get_children():
 		var found := _body_albedo(child)
+		if found != null:
+			return found
+	return null
+
+
+func _body_material(node: Node) -> Material:
+	if node is MeshInstance3D:
+		var mesh := node as MeshInstance3D
+		if mesh.mesh != null:
+			for surface in mesh.mesh.get_surface_count():
+				var material := mesh.get_active_material(surface)
+				if material is ShaderMaterial:
+					var texture := (material as ShaderMaterial).get_shader_parameter(
+						"albedo_tex") as Texture2D
+					if texture != null and texture.resource_path.to_lower().contains("superhero"):
+						return material
+	for child in node.get_children():
+		var found := _body_material(child)
 		if found != null:
 			return found
 	return null

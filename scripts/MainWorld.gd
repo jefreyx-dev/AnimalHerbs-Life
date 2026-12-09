@@ -18,6 +18,7 @@ var cam: Camera3D
 var hud: CanvasLayer
 var character_creation
 var preview_cam: Camera3D
+var preview_light: OmniLight3D
 var _debug_hitboxes_were_visible := false
 
 ## Blockout materials are shared per (albedo, roughness) so the world uses a
@@ -288,6 +289,17 @@ func _open_character_creation() -> void:
 	preview_cam.look_at(player.global_position + Vector3(-1.2, 0.95, 0.0))
 	preview_cam.make_current()
 
+	# Luz de prévia: o spawn pode cair na sombra da copa, e a criação precisa
+	# mostrar o cel shading com o personagem legível.
+	preview_light = OmniLight3D.new()
+	preview_light.name = "CreationLight"
+	preview_light.light_color = Color(1.0, 0.93, 0.86)
+	preview_light.light_energy = 1.0
+	preview_light.omni_range = 6.0
+	preview_light.shadow_enabled = false
+	add_child(preview_light)
+	preview_light.global_position = player.global_position + Vector3(1.6, 2.4, 2.2)
+
 	character_creation = CharacterCreationScript.new()
 	add_child(character_creation)
 	character_creation.setup(player)
@@ -308,6 +320,9 @@ func _close_character_creation() -> void:
 	if preview_cam != null:
 		preview_cam.queue_free()
 		preview_cam = null
+	if preview_light != null:
+		preview_light.queue_free()
+		preview_light = null
 	if cam:
 		cam.make_current()
 	if hud:

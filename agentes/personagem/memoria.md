@@ -23,6 +23,8 @@
 - D005 — UI final vem de assets, não de código
 - D006 — pixel art alta densidade, sem dithering
 - D007 — personagem único, base Quaternius 65 ossos, Plano B aprovado
+- D011 — Bíblia de Arte é a referência visual master (cel shading/flat)
+- D012 — Cel shading no personagem (flat + contorno)
 
 ## Pipeline do personagem (2026-12-06)
 
@@ -60,3 +62,23 @@
 - Teste: `godot --headless --path . --script res://tests/test_player_visual.gd`.
 - Previews: `godot --path . --script res://tests/preview_player_visual.gd` e
   `preview_game.gd` (geram PNGs em `docs/personagens/`).
+
+## Cel shading (2026-12-09)
+
+- Shader: `assets/shaders/player_toon.gdshader` (`PlayerVisual.TOON_SHADER`).
+- Flat shading por derivadas no fragment (`cross(dFdx(VERTEX), dFdy(VERTEX))`);
+  não precisa reimportar o glTF nem quebrar as normais.
+- Contorno: `next_pass` `StandardMaterial3D` unshaded, `cull_front`, `grow`
+  0,011 m. Olhos/sobrancelhas ficam sem contorno.
+- `light()` usa bandas com piso (`shadow_floor`) + fill colorido; `ATTENUATION`
+  zera em sombra projetada, por isso o fill separado.
+- Rim e fill frontal são multiplicados pelo `ALBEDO`; somar branco deixa o
+  cabelo ruivo rosa.
+- Cabelo: calota + volume da nuca + franja/laterais presos ao `Head`; a sombra
+  projetada do cabelo fica desligada para não marcar o rosto.
+- Criação: `OmniLight3D` de prévia (energia 1,0, alcance 6 m, sem sombra) para o
+  spawn na sombra da copa; removida ao confirmar.
+- Textura pintada e cabelo placeholder continuam provisórios; a bíblia pede
+  blocos de cor e malha facetada.
+- Capturas: `Desktop\AnimalHerbs\prints\cel_flat_female.png` (ruivo) e
+  `cel_flat_00_character_creation.png`.

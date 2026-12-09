@@ -54,10 +54,12 @@ func _run() -> void:
 	if visual != null:
 		_check(visual.height() > 1.7, "altura escolhida é aplicada (%.2f)" % visual.height())
 		var hair := visual.find_child("HairCap", true, false) as MeshInstance3D
-		var hair_mat: StandardMaterial3D = null
+		var hair_mat: ShaderMaterial = null
 		if hair != null:
-			hair_mat = hair.material_override as StandardMaterial3D
-		_check(hair_mat != null and hair_mat.albedo_color.is_equal_approx(
+			hair_mat = hair.material_override as ShaderMaterial
+		var hair_color: Color = hair_mat.get_shader_parameter("flat_color") \
+			if hair_mat else Color.BLACK
+		_check(hair_mat != null and hair_color.is_equal_approx(
 			game_state.appearance_hair_color),
 			"cor de cabelo persiste no reload da cena")
 

@@ -30,6 +30,10 @@
 - **Placeholder atual:** corpo Superhero do Universal Base Characters (Quaternius),
   65 ossos e UAL. A textura realista é provisória; quando o `human_apose` chegar,
   troca-se a malha/textura mantendo o esqueleto.
+- **Cel shading no player (2026-12-09):** `assets/shaders/player_toon.gdshader`
+  aplica flat shading, bandas duras, sombra colorida, rim e contorno no corpo,
+  cabelo e espada. A malha continua a do Quaternius; a textura pintada e o
+  cabelo procedural são provisórios (a bíblia pede blocos de cor e malha facetada).
 - Paleta sugerida (a confirmar): terra, ferrugem, verde-mar, baixa saturação.
 
 ## UI
