@@ -35,6 +35,7 @@ var companion_pos: Vector3 = Vector3(-1.5, 0, 1.5)
 var _target_rig_scale: Vector3 = Vector3.ONE
 var _walk_bob_time: float = 0.0
 var _nearby_interactables: Array[Node] = []
+var _companion_token: int = 0
 
 func _ready() -> void:
 	add_to_group("player")
@@ -189,13 +190,27 @@ func _build_areas() -> void:
 	interact_area.area_exited.connect(_on_interact_exited)
 
 func _rebuild_companion() -> void:
-	if companion_rig and is_instance_valid(companion_rig) and companion_rig.is_inside_tree():
-		companion_rig.queue_free()
+	_companion_token += 1
+	if companion_rig and is_instance_valid(companion_rig):
+		if companion_rig.is_inside_tree():
+			companion_rig.queue_free()
 		companion_rig = null
 	if GameState.active_herbbeasts.size() > 0:
-		companion_rig = MeshBuilder.build_herbbeast_rig(GameState.active_herbbeasts[0])
-		get_parent().call_deferred("add_child", companion_rig)
+		var rig := MeshBuilder.build_herbbeast_rig(GameState.active_herbbeasts[0])
+		companion_rig = rig
+		call_deferred("_attach_companion", rig, _companion_token)
 		companion_pos = global_position + Vector3(-1.6, 0, 1.4)
+
+func _attach_companion(rig: Node3D, token: int) -> void:
+	# Só o rig da chamada mais recente é anexado; os anteriores são descartados.
+	if not is_instance_valid(rig):
+		return
+	if token != _companion_token or rig != companion_rig:
+		rig.queue_free()
+		return
+	var parent := get_parent()
+	if parent and is_instance_valid(parent) and rig.get_parent() == null:
+		parent.add_child(rig)
 
 func _on_debug_toggled(vis: bool) -> void:
 	if body_hitbox_debug:
