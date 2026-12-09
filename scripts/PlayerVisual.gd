@@ -312,12 +312,14 @@ func _build_sword() -> void:
 	grip_material.albedo_color = Color(0.24, 0.16, 0.10)
 	grip_material.roughness = 0.9
 
+	# O osso hand_r tem origem no punho e +Y aponta para os dedos. O cabo fica
+	# no meio da palma, a guarda logo apÃ³s os dedos e a lÃ¢mina alÃ©m da mÃ£o.
 	var blade := MeshInstance3D.new()
 	var blade_mesh := BoxMesh.new()
 	blade_mesh.size = Vector3(0.075, 0.78, 0.035)
 	blade.mesh = blade_mesh
 	blade.material_override = steel
-	blade.position = Vector3(0.0, 0.42, 0.0)
+	blade.position = Vector3(0.0, 0.54, 0.0)
 	_weapon_pivot.add_child(blade)
 
 	var guard := MeshInstance3D.new()
@@ -325,7 +327,7 @@ func _build_sword() -> void:
 	guard_mesh.size = Vector3(0.26, 0.035, 0.06)
 	guard.mesh = guard_mesh
 	guard.material_override = steel
-	guard.position = Vector3(0.0, 0.02, 0.0)
+	guard.position = Vector3(0.0, 0.15, 0.0)
 	_weapon_pivot.add_child(guard)
 
 	var grip := MeshInstance3D.new()
@@ -335,7 +337,7 @@ func _build_sword() -> void:
 	grip_mesh.height = 0.16
 	grip.mesh = grip_mesh
 	grip.material_override = grip_material
-	grip.position = Vector3(0.0, -0.07, 0.0)
+	grip.position = Vector3(0.0, 0.06, 0.0)
 	_weapon_pivot.add_child(grip)
 
 

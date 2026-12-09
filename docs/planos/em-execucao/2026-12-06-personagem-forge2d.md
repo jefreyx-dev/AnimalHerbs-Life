@@ -59,8 +59,10 @@ tem **um único personagem principal**, não 9 raças.
       passo de `Walk`/`Sprint`/`Crouch_Fwd` pelos ossos dos pés e acelera o
       clipe conforme a velocidade real. Sprint fica praticamente casado
       (2,73x); Walk/Crouch limitados a 2x para não virar blur.
-- [ ] 8b. Conferir o grip da espada no osso `hand_r` em jogo e ajustar o
-      `WeaponPivot` se necessário.
+- [x] 8b. Grip da espada conferido em close no osso `hand_r`
+      (`tests/preview_hand.gd`): cabo na palma, guarda após os dedos e lâmina
+      além da mão. Previews: `docs/personagens/player_hand_idle.png` e
+      `player_hand_attack.png`.
 - [x] 8a. Textura provisória de naufrágio no corpo Quaternius
       (`tools/generate_player_texture.py`), aplicada em runtime pelo
       `PlayerVisual`.
@@ -76,8 +78,9 @@ tem **um único personagem principal**, não 9 raças.
 - [x] Nenhum erro de import ou de console nos testes headless.
 - [x] Estrutura pronta para trocar a malha sem reescrever o `Player.gd`.
 - [x] Animação acelera conforme a velocidade real (passo medido por clipe).
-- [ ] Pés 100% sem deslize e empunhadura perfeita (exige rever a velocidade de
-      caminhada do jogo e/ou arte final).
+- [x] Empunhadura da espada alinhada à palma (`hand_r`).
+- [ ] Pés 100% sem deslize (exige rever a velocidade de caminhada do jogo e/ou
+      arte final).
 
 ## Em aberto
 
@@ -111,6 +114,9 @@ tem **um único personagem principal**, não 9 raças.
   silenciosa nos clipes.
 - `tests/calibrate_locomotion.gd` refaz a medição bruta (duração, passo L/R e
   velocidade natural) quando os clipes ou a escala mudarem.
+- O osso `hand_r` tem origem no punho e +Y aponta para os dedos: o cabo fica em
+  y=0,06 (palma), a guarda em y=0,15 e a lâmina de y=0,15 a 0,93. O close sai
+  de `tests/preview_hand.gd` (frente-direita e meio do `Sword_Attack`).
 
 ## Resultado (ao concluir)
 

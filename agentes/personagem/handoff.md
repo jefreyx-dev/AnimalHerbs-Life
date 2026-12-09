@@ -20,13 +20,13 @@ velocidade real do Player.
 
 ## Próximo passo
 
-1. Conferir em jogo o grip da espada no `hand_r` e ajustar o `WeaponPivot`.
-2. Quando o `human_apose` do forge2D chegar, trocar a malha/textura mantendo o
+1. Quando o `human_apose` do forge2D chegar, trocar a malha/textura mantendo o
    esqueleto de 65 ossos e a UAL.
-3. Passar `Player.apply_appearance(...)` para a tela de criação (agente UI).
-4. Substituir a textura provisória por arte manual de naufrágio (tecido, corda,
+2. Passar `Player.apply_appearance(...)` para a tela de criação (agente UI).
+   Já existe trabalho em andamento de outra sessão nessa frente.
+3. Substituir a textura provisória por arte manual de naufrágio (tecido, corda,
    algas, botas) quando a frente de arte definir a paleta final.
-5. Se o deslize dos pés ainda incomodar, rever `walk_speed`/`sprint_speed`
+4. Se o deslize dos pés ainda incomodar, rever `walk_speed`/`sprint_speed`
    (6,2/9,6 m/s) contra o passo natural (1,02/3,51 m/s).
 
 ## Bloqueios e dúvidas
@@ -36,8 +36,9 @@ velocidade real do Player.
 
 ## Onde parei
 
-`docs/planos/em-execucao/2026-12-06-personagem-forge2d.md`, passos 1–7 e 8
-concluídos; 8b (grip), 9 (malha final) e 10 (UI) pendentes.
+`docs/planos/em-execucao/2026-12-06-personagem-forge2d.md`, passos 1–8 concluídos;
+9 (malha final) e 10 (UI) pendentes. O grip da espada foi validado em close e
+está correto.
 
 ## Pendências de repositório
 

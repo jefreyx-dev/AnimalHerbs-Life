@@ -41,3 +41,14 @@
 - Commit(s): `79d2d52`.
 - Aprendizado: `AnimationPlayer.seek(t, true)` atualiza a pose na hora, então
   dá para medir o passo sem rodar o jogo em tempo real.
+
+## 2026-12-09 (sessão 5)
+
+- Fez: criou `tests/preview_hand.gd` para closes da mão direita (idle e meio do
+  `Sword_Attack`) e corrigiu o encaixe da espada — antes o cabo ficava atrás do
+  punho e a lâmina atravessava a mão.
+- Resultado: cabo na palma, guarda após os dedos, lâmina além da mão; previews
+  `docs/personagens/player_hand_{idle,attack}.png`.
+- Commit(s): a preencher.
+- Aprendizado: a origem de `hand_r` é o punho e +Y vai em direção aos dedos;
+  por isso o cabo precisa de y positivo.

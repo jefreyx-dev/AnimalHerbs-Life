@@ -50,6 +50,9 @@
   blur; o Sprint fica praticamente casado.
 - `tests/calibrate_locomotion.gd` refaz a medição; `tests/test_player_visual.gd`
   valida o passo e a aceleração.
+- Grip da espada: o osso `hand_r` tem origem no punho e +Y aponta para os dedos.
+  Cabo em y=0,06, guarda em y=0,15, lâmina de 0,15 a 0,93. Close em
+  `tests/preview_hand.gd` (`player_hand_idle.png` / `player_hand_attack.png`).
 - Teste: `godot --headless --path . --script res://tests/test_player_visual.gd`.
 - Previews: `godot --path . --script res://tests/preview_player_visual.gd` e
   `preview_game.gd` (geram PNGs em `docs/personagens/`).
