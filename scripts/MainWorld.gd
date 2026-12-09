@@ -21,6 +21,8 @@ var hud: CanvasLayer
 var _blockout_materials: Dictionary = {}
 
 func _ready() -> void:
+	# MSAA está off por custo; FXAA reduz o serrilhado que sobra no 3D.
+	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 	print("MAINWORLD READY")
 	_setup_ultra_realistic_lighting()
 	_build_ground_and_zones()
