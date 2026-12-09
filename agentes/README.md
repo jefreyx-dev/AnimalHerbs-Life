@@ -38,6 +38,7 @@ Diferença que importa: `handoff` é fotografia (reescreve), `historico` é diá
 | `orquestrador` | coordena prioridade, planos e delegação | ativo |
 | `prototipo` | console limpo, render leve e evolução do protótipo Godot | ativo |
 | `personagem` | import e rigging do humano do forge2D | ativo |
+| `inimigos` | roster visual de inimigos, do Blender ao encontro | ativo |
 | `ui` | fecha a UI no forge2D e porta para o Godot | ativo |
 
 ## Status
