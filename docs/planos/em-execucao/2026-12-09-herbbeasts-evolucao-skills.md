@@ -13,7 +13,7 @@ Design canônico: `docs/desenvolvimento/design/herbbeasts.md` e `arvore-de-skill
 
 ## Passo 0 — validar o design
 
-- [ ] Fechar as 7 decisões em aberto de `herbbeasts.md` (rank resultante, quarta skill, "5 ranks", evo 2, pós-evolução, lista dos Murchos, captura de Verdalis).
+- [ ] Fechar as pendências de `herbbeasts.md`: confirmar "os 5 ranks" (E–A), o pós-evolução (upa ou não), a lista dos 6 Murchos e se capturar Verdalis adulta é permanente.
 
 Sem isso, não implementar.
 

@@ -85,10 +85,15 @@ O exemplo do humano: Verdalis **C** come **5 partes** (caudas de cobra) → evol
 
 ### Resultado da evolução 1
 
-- **Rank:** sempre do **menor rank entre as partes para cima**. Ex.: Verdalis C + Putris S → **B / A / S**.
+- **Rank:** sorteio entre **menor rank + 1** e o **maior rank**, com teto em S.
+  - C + S → **B / A / S**
+  - E + E → **D**
+  - A + A → **S** (teto)
 - **Visual:** mutação na skin com a parte comida (ex.: cauda de cobra), flat shading e trinca de cor.
-- **Skills:** 2. Ganha uma skill do Putris com rank entre B e S e mais uma de rank sorteado.
-- **Perda:** pode **perder a skill mais forte** entre as duas espécies.
+- **Skills:** sempre **2 das 4** skills dos pais (2 do Verdalis + 2 do Putris).
+  - Pode **perder a skill mais forte** do conjunto.
+  - Se nenhuma das duas sobreviventes for B/A/S, continuam sendo 2 — a build fica mais fraca.
+  - Uma skill vem do Putris com rank **B–S**; a segunda é sorteada entre os **5 ranks** (E–A).
 - **Upgrade:** se Verdalis e Putris tiverem a **mesma skill**, ela sobe de rank em vez de duplicar.
 
 ### Evolução 2
@@ -96,7 +101,7 @@ O exemplo do humano: Verdalis **C** come **5 partes** (caudas de cobra) → evol
 - Pré-requisito: comer **10 partes de Putris rank B ou acima**.
 - Soma a **segunda parte visual** da espécie comida.
 - **30% de chance** de resetar as skills, recebendo 2 skills de **B pra cima**.
-- Sem reset: mantém a build e melhora ranks.
+- Sem reset (70%): mantém a build e os ranks sobem; há **pequena chance** de ganhar uma skill nova de rank mais alto, mantendo uma das skills mais baixas.
 
 ### Evolução 3 — ultimate
 
@@ -132,10 +137,8 @@ O exemplo do humano: Verdalis **C** come **5 partes** (caudas de cobra) → evol
 
 ## Em aberto (precisa de decisão)
 
-1. **Fórmula do rank resultante.** "Do menor para cima" com C+S → B/A/S sugere mínimo = menor+1 e máximo = maior. Confirmar o caso de ranks iguais (E+E) e o piso.
-2. **Contagem de skills na evo 1.** 4 skills dos pais, perde a mais forte, resultado com 2. O que acontece com a quarta?
-3. **"Mais uma dos 5 ranks"** — quais são os 5? E→S são 6. Provável "um rank sorteado entre E e S".
-4. **Evo 2 sem reset** ganha skill nova ou só sobe rank?
-5. **Depois de evoluir**, o HerbBeast ainda upa comendo semente/parte, ou só evolui?
-6. **Lista dos 6 Murchos** e qual montaria cada um libera.
-7. **Captura de Verdalis adulta** é permanente (vira sua planta) ou só coleta semente?
+1. **"Os 5 ranks"** — a leitura adotada é E, D, C, B, A (a segunda skill da evo 1 nunca nasce S). Confirmar.
+2. **Evo 1 sempre fecha com 2 skills?** A regra "2 entre as 4" está registrada assim.
+3. **Depois de evoluir**, o HerbBeast ainda upa comendo semente/parte, ou só evolui?
+4. **Lista dos 6 Murchos** e qual montaria cada um libera (fica para depois).
+5. **Captura de Verdalis adulta** é permanente (vira sua planta) ou só coleta semente?

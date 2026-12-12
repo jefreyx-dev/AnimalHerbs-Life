@@ -2,9 +2,9 @@
 
 ## 2026-12-11
 
-- Fez: reescreveu o design para a v1 com a taxonomia do humano — Verdalis, Putris, HerbBeast e Murcho; cultivo por sementes, dieta por partes de Putris, captura por flauta e evolução em 3 níveis.
+- Fez: reescreveu o design para a v1 com a taxonomia do humano — Verdalis, Putris, HerbBeast e Murcho; cultivo por sementes, dieta por partes de Putris, captura por flauta e evolução em 3 níveis. Fechou a regra de rank (E+E→D, teto S) e a herança de 2 skills na evo 1.
 - Resultado: design canônico alinhado ao jogo; plano reescrito em 9 fases.
-- Commit(s): `docs(design): consolida HerbBeasts v1...`
+- Commit(s): `docs(design): consolida HerbBeasts v1...`, `docs(design): fecha regras de rank e skills da evolucao 1`.
 - Aprendizado: nome é contrato de código — `herbbeast` no código antigo agora significa só a forma evoluída.
 
 ## 2026-12-09

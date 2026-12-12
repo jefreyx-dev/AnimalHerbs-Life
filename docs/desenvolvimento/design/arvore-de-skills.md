@@ -31,15 +31,27 @@ Regras, na ordem:
 1. Junte as 2 skills do Verdalis + as 2 do Putris.
 2. **Skill igual nas duas espécies sobe de rank** (não duplica).
 3. **Pode perder a skill mais forte** do conjunto.
-4. Resultado: **2 skills**. Uma vem do Putris (rank B–S), outra de rank sorteado.
+4. Resultado: **sempre 2 das 4**. Uma vem do Putris (rank B–S), a outra é sorteada entre E–A.
+5. Se nenhuma das duas for B/A/S, continuam sendo 2 — build mais fraca.
 
 Consequência de design: alimentar com Putris que tem a mesma skill do Verdalis é o caminho para **upar** a skill; alimentar com Putris de skill alta e diferente é o caminho para **trocar** a build — com risco de perder a melhor.
+
+### Rank resultante
+
+`sorteio(menor rank + 1 ... maior rank)`, teto em S.
+
+| Pais | Resultado possível |
+|---|---|
+| E + E | D |
+| C + S | B / A / S |
+| A + A | S |
+| D + C | C / D |
 
 ## Evolução 2
 
 - Custo: **10 partes de Putris rank B+**.
 - 30% de chance de **resetar** as skills: recebe 2 skills de rank B pra cima.
-- Sem reset: mantém a build e os ranks sobem.
+- Sem reset (70%): mantém a build e os ranks sobem; **pequena chance** de ganhar uma skill nova mais alta, mantendo uma das mais baixas.
 - Soma uma segunda parte visual da espécie comida.
 
 ## Evolução 3 (ultimate)
@@ -79,7 +91,7 @@ Enquanto a herança não estiver implementada, **não construir UI de árvore**:
 
 ## Em aberto
 
-1. Skill igual em espécies diferentes: sobe 1 rank ou soma os ranks?
+1. "Os 5 ranks" da segunda skill da evo 1: leitura adotada é E–A. Confirmar.
 2. Skill perdida na evo 1 pode ser recuperada na evo 2/3?
 3. Evo 3: as 3 skills vêm de qual pool (pais + acumuladas)?
 4. `mutant_bonus` antigo: remover ou manter como mutação rara?

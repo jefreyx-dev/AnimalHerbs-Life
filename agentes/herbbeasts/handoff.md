@@ -12,7 +12,7 @@ Reescreveu o design a partir das correções do humano: semente → canteiro →
 
 ## Próximo passo
 
-Passo 0 do plano: fechar as **7 decisões em aberto** de `herbbeasts.md` (rank resultante, quarta skill, "5 ranks", evo 2, pós-evolução, lista dos Murchos, captura de Verdalis).
+Confirmar as pendências restantes ("os 5 ranks" = E–A?; pós-evolução upa?; lista dos Murchos; captura de Verdalis permanente?) e então começar a Fase 1 (taxonomia e dados).
 
 ## Bloqueios e dúvidas
 
