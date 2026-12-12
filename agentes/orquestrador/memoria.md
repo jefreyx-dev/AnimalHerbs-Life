@@ -8,6 +8,8 @@
 
 ## Armadilhas
 
+- Sessões paralelas editam os mesmos docs: ler `git status` e `git show HEAD:<arquivo>` antes de reescrever, para não apagar progresso.
+- Push grande (GLBs, bíblia de arte) falha com `RPC failed`/`sideband`: `git config http.postBuffer 524288000` + `http.version HTTP/1.1`; se persistir, empurrar commit por commit (`git push origin <sha>:main`).
 - Não transformar `docs/desenvolvimento/` em depósito permanente: o que amadurece vira plano, o que morre é apagado.
 - Não abrir mais de 2–3 planos em `em-execucao/` ao mesmo tempo.
 
