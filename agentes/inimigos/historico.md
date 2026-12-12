@@ -18,6 +18,6 @@
 
 - Fez: criou `ZombieVisual.gd` com toon shading, contorno e animação procedural; integrou no `SmallMob` com colisão por criatura e fallback; fez o `MainWorld` spawnar as quatro silhuetas.
 - Resultado: os 4 inimigos aparecem no mundo, com leitura distinta em showcase 3D. Batalha por turnos ainda não usa os modelos.
-- Commit(s): `feat(mobs): integra animais zumbis no mundo`
+- Commit(s): `864df65` feat(mobs): integra animais zumbis no mundo
 - Aprendizado: o GLB mantém os nomes dos nós e materiais; dá para animar sem rig. O `player_toon` precisa de fill extra para mobs pequenos na sombra.
 
