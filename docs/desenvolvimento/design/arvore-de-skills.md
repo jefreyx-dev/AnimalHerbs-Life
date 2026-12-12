@@ -1,98 +1,85 @@
-# Árvore de skills — HerbBeasts
+# Skills — aquisição, herança e evolução
 
-- **Status:** proposta v0 (design, não implementado)
-- **Criado:** 2026-12-09
+- **Status:** canon em consolidação
+- **Criado:** 2026-12-09 · **Revisado:** 2026-12-11
 - **Depende de:** `herbbeasts.md`
 
-## Modelo
+## Princípio
 
-Cada HerbBeast tem uma árvore própria, gerada pela **linhagem** (planta) + **DNA** (animal) + **mutações** acumuladas. Não é uma árvore única global.
+**Skill não é escada.** Uma criatura de rank E pode carregar uma skill S — o preço é ter **menos skills**. Rank mede o corpo; skill mede o golpe.
 
-```
-                  [ULTIMATE]  (rank S)
-                       |
-        [Ramo Planta]  [Ramo DNA]  [Ramo Mutação]
-             |             |            |
-          nó 1-3        nó 1-3      nó 1-3
-```
-
-- **9 nós** por besta (3 ramos × 3 nós) + 1 ultimate.
-- Nós são **ativos** (skill de combate) ou **passivos** (stat/efeito).
-- Em batalha só cabem **2 ativos**; o resto é escolha de build.
-
-## Ramos
-
-| Ramo | Fonte | Tema | Exemplos |
+| Criatura | Rank | Skills | Leitura |
 |---|---|---|---|
-| **Planta** | `plant_id` | resistência, cura, área, veneno | Casca Protetora, Pólen Curativo |
-| **DNA** | `animal_dna` | dano direto, mobilidade, instinto | Garra da Selva, Presa Venenosa |
-| **Mutação** | fusões | regras quebradas, híbridos | Espinho Duplo, Seiva Instável |
+| comum | E | E + E/D/C | barata, previsível |
+| vidro | E | B / A / S | uma bomba, pouca variedade |
+| topo | S | A + A | raro e caro de alimentar |
 
-Sem DNA, o ramo DNA fica **bloqueado** (cinza na UI) até a primeira fusão animal.
+## Quem tem skill
 
-## Desbloqueio
-
-| Requisito | Regra |
-|---|---|
-| Nível | nó 1 em Lv 5, nó 2 em Lv 12, nó 3 em Lv 20 |
-| Rank | nó 2 exige rank C; nó 3 exige rank B; ultimate exige S |
-| Potencial Mutante | nó do ramo Mutação custa 2 pontos; ultimate custa 5 |
-| Pré-requisito | nó N exige o nó N-1 do mesmo ramo |
-
-- Skills herdadas de fusão entram **já desbloqueadas**, mesmo fora da curva de nível.
-- `locked: true` (cristal) significa que a skill existe mas só acende na Forma Mutante.
-- **Respec**: custa 1 cristal de ressonância, devolve os pontos do ramo, não o nível.
-
-## Elementos
-
-O elemento vem da planta e do DNA, e usa o **código de cor da Bíblia de Arte** (lei do jogo):
-
-| Elemento | Cor | Linhagem de exemplo |
+| Criatura | Skills | Observação |
 |---|---|---|
-| Natureza | verde | Jaca-Pau |
-| Veneno | verde/roxo | Morango-Espinho |
-| Fogo | vermelho/laranja | pimenta (futuro) |
-| Gelo/água | ciano | algas (futuro) |
-| Raio | amarelo | fungo elétrico (futuro) |
-| Trevas | roxo | cogumelo noturno (futuro) |
+| Verdalis adulta | 2 | skills vêm da espécie da planta |
+| Putris | 2 | skills vêm da espécie animal |
+| HerbBeast evo 1 | 2 | herda dos dois, pode perder a mais forte |
+| HerbBeast evo 2 | 2 (+ reset) | 30% chance de resetar e ganhar 2 skills B+ |
+| HerbBeast evo 3 | 3 | C / B / A / S; 3-S raríssimo |
 
-Vantagem: ×1,5 contra elemento forte; ×0,75 contra fraco. Sem tabela de 7×7 — só um ciclo simples, para o jogador não precisar de consulta.
+## Herança na evolução 1
 
-## Exemplo concreto
+Regras, na ordem:
 
-**Jaca-Pau** (natureza, tanque)
-- Planta 1: Espinho Pesado (ativo, dano)
-- Planta 2: Casca Protetora (passivo, +DEF)
-- Planta 3: Raiz Profunda (ativo, cura + agarra)
-- DNA 1: Garra da Selva (ativo, sangramento)
-- Mutação 1: Espinho Duplo (passivo, 25% de repetir ataque)
-- Ultimate: Selva Ancestral (área + buff de defesa)
+1. Junte as 2 skills do Verdalis + as 2 do Putris.
+2. **Skill igual nas duas espécies sobe de rank** (não duplica).
+3. **Pode perder a skill mais forte** do conjunto.
+4. Resultado: **2 skills**. Uma vem do Putris (rank B–S), outra de rank sorteado.
 
-**Morango-Espinho** (veneno, vidro)
-- Planta 1: Chicote Ácido (ativo)
-- Planta 2: Néctar Tóxico (passivo, aplicar veneno ao ser atacado)
-- DNA 1: Presa Venenosa (ativo, veneno forte)
-- Mutação 1: Seiva Instável (explode ao morrer)
-- Ultimate: Colheita Amarga (dano em área + veneno em todos)
+Consequência de design: alimentar com Putris que tem a mesma skill do Verdalis é o caminho para **upar** a skill; alimentar com Putris de skill alta e diferente é o caminho para **trocar** a build — com risco de perder a melhor.
 
-## Regras de balance
+## Evolução 2
 
-- Skill de rank S não pode ter custo zero: toda ultimate consome 1 turno de recarga.
-- Nenhum nó pode dar mais de **+25%** em um único stat.
-- Passivo defensivo e passivo ofensivo no mesmo ramo: o jogador escolhe um lado.
-- Mutação nunca é estritamente melhor: ganha efeito, perde estabilidade (ex.: +dano, −precisão).
+- Custo: **10 partes de Putris rank B+**.
+- 30% de chance de **resetar** as skills: recebe 2 skills de rank B pra cima.
+- Sem reset: mantém a build e os ranks sobem.
+- Soma uma segunda parte visual da espécie comida.
 
-## UI
+## Evolução 3 (ultimate)
 
-- Árvore em painel próprio, aberta pela ficha da besta.
-- Nós bloqueados mostram **o requisito**, não só um cadeado.
-- Cores dos nós = elemento (código da Bíblia de Arte).
-- Mesmo tema/kit da UI; nada de `StyleBoxFlat` (D005).
-- Prévia da skill ao passar o mouse: nome, rank, poder, custo.
+- Mescla **dois HerbBeasts de evo 2**, via mini-jogo de música.
+- Resultado: **3 skills entre C, B, A e S**.
+- Herda as características visuais que o outro HerbBeast acumulou.
+- Falha no mini-jogo: um dos dois morre e desaparece.
+
+Distribuição proposta (a balancear):
+
+| Resultado | Chance |
+|---|---|
+| 3-E | comum |
+| 3-C | comum |
+| 3-B | incomum |
+| 3-A | raro |
+| 3-S | raríssimo |
+
+## Árvore (futuro)
+
+A "árvore" visual não substitui a herança: ela organiza o que já foi aprendido.
+
+- Nós = skills da linhagem Verdalis + espécies de Putris absorvidas.
+- Ramos por elemento (cores da Bíblia de Arte).
+- Nó bloqueado mostra **o que falta comer**, não um cadeado genérico.
+- Respec, se existir, custa parte rara — nunca apaga a herança de espécie.
+
+Enquanto a herança não estiver implementada, **não construir UI de árvore**: seria árvore de dados que ainda não existem.
+
+## Integração com o combate
+
+- `TurnBattle` hoje tem 2 botões (`skills[0]`, `skills[1]`) e corta a lista em 2 após fusão.
+- Evo 3 exige **3 skills**: ou 3 botões, ou 2 + ultimate com recarga.
+- Rank da skill já entra no dano (`RANKS.find(rank) * 6.0`), então a herança não muda a fórmula de combate.
+- `mutant_bonus`/`try_trigger_mutant_rank_ups` do protótipo antigo **não é mais o modelo**: a v1 troca mutação aleatória por herança e alimentação. Decidir se o código antigo é removido ou vira "mutação espontânea" de baixa chance.
 
 ## Em aberto
 
-1. Árvore por **linhagem** (compartilhada entre bestas da mesma planta) ou **por besta** (individual)? Proposta: por besta, com layout por linhagem.
-2. Respec com cristal é caro demais para o início?
-3. Passivos entram no combate por turnos atual, que só tem 2 botões de skill?
-4. A árvore do **jogador** (GDD tem 5 estágios de classe) é outro sistema — fica fora deste documento.
+1. Skill igual em espécies diferentes: sobe 1 rank ou soma os ranks?
+2. Skill perdida na evo 1 pode ser recuperada na evo 2/3?
+3. Evo 3: as 3 skills vêm de qual pool (pais + acumuladas)?
+4. `mutant_bonus` antigo: remover ou manter como mutação rara?

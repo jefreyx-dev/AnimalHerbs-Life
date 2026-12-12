@@ -23,6 +23,14 @@ Formato:
 - **Decisão:** `assets/shaders/player_toon.gdshader` com bandas duras, flat shading por derivadas, sombra colorida, rim/fill e contorno inverted hull (`next_pass`). O `PlayerVisual` aplica no corpo, olhos/sobrancelhas, cabelo e espada; a criação de personagem ganhou uma luz de prévia. Mundo, mobs e itens continuam nos materiais atuais por enquanto.
 - **Consequências:** novos personagens/mobs devem reutilizar o shader para manter a linguagem. A textura pintada e o cabelo placeholder são provisórios: a bíblia pede blocos de cor e malha facetada. Revalidar 1600×900 e 1280×720 ao mexer no shader; o rim precisa continuar multiplicado pelo `ALBEDO` para não lavar o cabelo.
 
+## D012 — Taxonomia das criaturas: Verdalis, Putris, HerbBeast, Murcho
+
+- **Data:** 2026-12-11
+- **Status:** aceita
+- **Contexto:** o protótipo chamava de "HerbBeast" qualquer criatura cultivada. A v1 separa a planta do animal zumbi e reserva "HerbBeast" para a forma evoluída.
+- **Decisão:** **Verdalis** = planta carnívora (broto/muda/adulta) que nasce de semente; **Putris** = animal zumbi que dropa partes do corpo e da cadeia alimentar; **HerbBeast** = Verdalis adulto evoluído com partes de Putris (evo 1–3); **Murcho** = pet montável, espécie já evoluída e capturável. Nome é contrato: o modelo de dados separa `kind`.
+- **Consequências:** o código atual (`create_herbbeast`, fusão de DNA, `mutant_bonus`) representa a v0 e deve ser substituído, não estendido. Design em `docs/desenvolvimento/design/herbbeasts.md`.
+
 ## D011 — Bíblia de Arte é a referência visual master da fase 1
 
 - **Data:** 2026-12-09

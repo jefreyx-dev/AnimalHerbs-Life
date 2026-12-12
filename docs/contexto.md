@@ -56,11 +56,21 @@ Detalhe em `docs/desenvolvimento/arte/direcao-de-arte-fase-1.md`.
 | Coleta / interação / árvores | `scripts/InteractableItem.gd`, `scripts/ShakeTree.gd` | |
 | Geração procedural de malhas de criatura | `scripts/CreatureMeshBuilder.gd` | |
 
+## Criaturas (design v1, não implementado)
+
+Taxonomia definida em D012: **Verdalis** (planta carnívora), **Putris** (animal zumbi), **HerbBeast** (Verdalis + Putris evoluído, 3 níveis) e **Murcho** (pet montável).
+
+- Cultivo por semente; nível por sementes da mesma espécie; partes de Putris só na fase adulta.
+- Captura por flauta (6 acertos em 9 notas) para Verdalis adulto e Murcho.
+- Evolução só no canteiro; a ultimate mescla dois HerbBeasts de evo 2.
+- Design: `docs/desenvolvimento/design/herbbeasts.md` e `arvore-de-skills.md`.
+- O código atual de `GameState.gd` ainda é o modelo v0 (trata tudo como "herbbeast", fusão e mutação aleatória).
+
 ## Pilares (a confirmar)
 
 1. Sobrevivência com pressão de recursos (comida, água?, abrigo?)
 2. Cultivo de ervas como economia central
-3. HerbBeasts: captura, criação e fusão de DNA
+3. HerbBeasts: cultivadas a partir de sementes de **Verdalis**, evoluídas com partes de **Putris**; **Murchos** são pets montáveis capturáveis (D012).
 4. Exploração de um mundo com ruínas e ecossistemas corrompidos
 
 O GDD de referência fica fora do repo: `C:\Users\User\Desktop\Projeto Game AI\GDD - Fase 1 As 9 Raças (v4).docx`.
@@ -70,7 +80,7 @@ O GDD de referência fica fora do repo: `C:\Users\User\Desktop\Projeto Game AI\G
 Coisas que **não** estão definidas e não devem ser inventadas por um agente sem o humano confirmar:
 
 - Loop principal de sobrevivência (fome, sede, temperatura, noite?)
-- Progressão do jogador e das HerbBeasts
+- Progressão do jogador (a progressão das criaturas está definida em design v1)
 - Lore, nomes de regiões, facções
 - Condição de vitória/derrota ou meta de longo prazo
 - Escopo de plataforma e arte final

@@ -1,124 +1,141 @@
-# HerbBeasts — sistema de criaturas
+# HerbBeasts — sistema de criaturas (v1)
 
-- **Status:** proposta v0 (design, não implementado)
-- **Criado:** 2026-12-09
+- **Status:** canon em consolidação (design, não implementado)
+- **Criado:** 2026-12-09 · **Revisado:** 2026-12-11
 - **Dono do design:** humano · **Dono da implementação:** `agentes/herbbeasts`
-- **Base de código:** `scripts/GameState.gd` (criação, fusão, rank-up), `scripts/CreatureMeshBuilder.gd` (genes → malha), `scripts/TurnBattle.gd` (2 ativas em combate)
+- **Base de código:** `scripts/GameState.gd`, `scripts/CreatureMeshBuilder.gd`, `scripts/TurnBattle.gd`
 
-## Identidade
+## Taxonomia (nome é lei no código)
 
-**HerbBeast** = criatura nascida do cruzamento entre uma **planta** e um **DNA animal**. Não é um bicho selvagem capturado: é **cultivado**. O jogador planta, colhe uma criatura e depois a molda por fusão.
+| Termo | O que é | Origem |
+|---|---|---|
+| **Verdalis** | planta carnívora. Broto → muda → adulta. | semente de um Verdalis adulto |
+| **Putris** | animal zumbi. Dropa partes do próprio corpo e de presas da cadeia alimentar. | mundo |
+| **HerbBeast** | criatura evoluída: Verdalis adulto + partes de Putris. Tem 3 níveis de evolução. | canteiro de cultivo |
+| **Murcho** | pet montável, espécie já evoluída (Verdalis + Putris). Selvagem e capturável. | mundo |
 
-Isso diferencia o jogo de um "pet de captura" comum: o vínculo vem do tempo de cultivo e das escolhas de DNA.
+> O código atual usa `herbbeast` para tudo. Na v1, **Verdalis** é a planta e **HerbBeast** é o resultado da evolução — o modelo de dados precisa separar `kind`.
 
 ## Pilares
 
-1. **Cultivar é criar.** A planta define linhagem; o DNA define mutação.
-2. **Fusão é a progressão real.** Nível sobe, mas o salto vem de combinar DNA e bestas.
-3. **Genes visíveis.** Toda fusão muda a criatura no 3D (`genes`), não só os números.
-4. **Rank não é nível.** Rank E→S é qualidade genética; nível é experiência.
+1. **Cultivar é criar.** O Verdalis nasce de semente, não de captura. Captura é atalho, não o caminho principal.
+2. **Comer é evoluir.** Partes de Putris são o combustível da evolução e deixam marca visual.
+3. **Skill não acompanha rank.** Rank baixo com skill alta existe — e custa **menos skills**.
+4. **Toda evolução é uma perda.** Evoluir pode descartar a melhor skill. A escolha do que alimentar importa.
 
 ## Ciclo de vida
 
 ```
-semente + DNA (opcional)
-        ↓  canteiro (cultivo)
-   colheita → HerbBeast (Lv 1)
-        ↓  batalhas (XP)
-   evolução por estágio
-        ↓  DNA / outra besta / cristal
-   fusão → nova criatura, teto maior
+Verdalis adulto (selvagem)
+   └─ dropa semente da mesma espécie
+        └─ canteiro: planta → germina → broto → muda → adulta
+             ├─ upa de nível comendo SEMENTES da mesma espécie
+             └─ adulta come PARTES DE PUTRIS → evolução
+                  └─ HerbBeast evo 1 → evo 2 → evo 3 (ultimate)
 ```
 
-## Modelo de dados (o que já existe)
+**Captura** (flauta): Verdalis adulto selvagem e Murcho — ver seção própria.
+**Murchos** não são cultivados: existem prontos no mundo (6 no início).
 
-| Campo | Papel |
-|---|---|
-| `uid` | identidade única |
-| `plant_id` | linhagem vegetal (`jaca_pau`, `morango`) |
-| `animal_dna` | DNA animal dominante (vazio = puro) |
-| `level` | experiência (hoje fixo em 3; proposta: 1–30) |
-| `rank` | E,D,C,B,A,S — qualidade genética |
-| `fusion_count` | quantas fusões a linhagem acumulou |
-| `hp` / `max_hp` | vida |
-| `skills[]` | `{name, rank, power, mutant_bonus, locked}` |
-| `genes{}` | `body_shape`, `head_shape`, `limb_style`, cores, `scale_mod` |
+## Verdalis
 
-## Evolução
+- **Semente:** dropa de Verdalis adulto **da mesma espécie**. Sem adulto selvagem, a espécie se perde.
+- **Canteiro:** semente → germinação → **broto** → **muda** → **adulta**. Tempo por estágio no canteiro.
+- **Nível:** sobe comendo **sementes da mesma espécie** (não de outra planta).
+- **Dieta:** só a **adulta** come partes de Putris. Broto e muda recusam.
+- **Skills:** 2 na fase adulta (ex.: rank C + rank D).
+- **Rank:** E→S. Rank baixo pode ter skill alta, mas com **menos skills**.
 
-Quatro estágios, definidos por **nível + rank**. A evolução muda silhueta, escala e o teto de skills — nunca é só um multiplicador.
+## Putris
 
-| Estágio | Nível | Rank mínimo | O que muda |
-|---|---|---|---|
-| **Broto** | 1–4 | E | silhueta pequena, 1 skill ativa |
-| **Jovem** | 5–11 | D | cresce, ganha 1 slot de passiva |
-| **Adulto** | 12–19 | B | 2 skills ativas (limite de combate), genes completos |
-| **Ancião** | 20+ | A | `scale_mod` maior, aura, 2 passivas |
+- Animal zumbi. Ao morrer, dropa **partes** do próprio corpo e de animais da sua **cadeia alimentar**.
+- Exemplo: `cobra` → dropa partes de cobra, roedor, rã.
+- Cada parte carrega **DNA da espécie** e **rank**. A parte é o item de evolução.
+- **Roster v1** (já modelado pelo agente `inimigos`): cão zumbi, lobo de musgo, coelho zumbi, aranha zumbi.
+- **Cadeia v1 proposta:** lobo → cão/coelho · aranha → coelho · cão → coelho.
 
-- **Forma Mutante** (camada extra): `rank S` + `fusion_count ≥ 3` → variação visual (cor/espinhos) e +1 passiva. Não é um 5º estágio; é um estado.
-- Evolução é **automática** ao atingir nível+rank. Não consome item.
-- Fusão **reseta o nível para 1**, mas sobe o teto em +2 (máx. 40) e preserva genes. É o trade-off central: perde-se tempo de nível, ganha-se potencial.
+## Captura — flauta
 
-## Progressão
+Vale para **Verdalis adulto** e **Murcho**.
 
-- **XP por batalha**: participou = 100%, reserva (`vivarium`) = 30%.
-- **Nível**: +1 a cada `80 + 20×nível` de XP. Cap 30 (40 com fusões).
-- **Rank**: sobe por **Potencial Mutante** (ver abaixo), não por XP.
-- **Mutação de skill**: a cada vitória, cada skill com `mutant_bonus > 0` rola o bônus e pode subir 1 rank (já existe em `try_trigger_mutant_rank_ups`).
+1. Alvo abaixo de **30% de vida**.
+2. Tocar a flauta → overlay de **9 notas** subindo na tela.
+3. O jogador acerta a tecla no momento da nota. **6 acertos em 9** capturam.
+4. Quanto menor a vida (29% → 1%), **mais lenta a nota** e mais suave a música — a janela de acerto cresce.
+5. Falhar não mata o alvo; ele reage e a captura falha.
 
-## Fusão
+**Murchos:** limite de **6 no início** do jogo (roster a escolher). Montaria liberada ao capturar.
 
-Três modos, do mais simples ao mais arriscado:
+## Evolução (só no canteiro)
 
-| Modo | Custo | Resultado | Risco |
-|---|---|---|---|
-| **DNA** | 1 item de DNA (+ nível ≥ 3) | adiciona skill e troca genes do animal | skill pode entrar travada |
-| **Duas bestas** | 2 bestas ativas | filho com genes sorteados, rank = maior dos pais | perde as duas; skills podem cair de rank |
-| **Cristal de Ressonância** | 1 cristal | trava a melhor skill / garante reroll | consome recurso raro |
+Pré-requisito: **Verdalis adulta em repouso** + partes de Putris. Rank maior exige mais comida.
 
-Regras propostas:
-- Filho herda **linhagem da mãe** (`plant_id` de A) e **DNA do pai** (B).
-- `rank` do filho = maior rank dos pais; **+1 nível de rank** se ambos forem A ou S.
-- Skills: 2 sorteadas do pool; queda de rank vira **Potencial Mutante** (já implementado como `mutant_bonus`).
+### Tabela de evolução 1 (proposta a balancear)
 
-## Potencial Mutante
+| Rank do Verdalis | Partes de Putris | Rank mínimo das partes |
+|---|---|---|
+| E | 2 | E |
+| D | 3 | E |
+| C | 5 | D |
+| B | 7 | C |
+| A | 10 | B |
+| S | 15 | A |
 
-Transformar o bônus aleatório atual em **recurso visível**:
+O exemplo do humano: Verdalis **C** come **5 partes** (caudas de cobra) → evoluí.
 
-- Fusão que derruba rank de skill gera **Pontos de Mutação** (1 por rank perdido).
-- Pontos compram: subir 1 rank de skill, desbloquear nó fora da linhagem, ou reroll de gene.
-- Exibido na ficha da besta. O jogador entende por que a fusão "valeu a pena" mesmo com perda.
+### Resultado da evolução 1
+
+- **Rank:** sempre do **menor rank entre as partes para cima**. Ex.: Verdalis C + Putris S → **B / A / S**.
+- **Visual:** mutação na skin com a parte comida (ex.: cauda de cobra), flat shading e trinca de cor.
+- **Skills:** 2. Ganha uma skill do Putris com rank entre B e S e mais uma de rank sorteado.
+- **Perda:** pode **perder a skill mais forte** entre as duas espécies.
+- **Upgrade:** se Verdalis e Putris tiverem a **mesma skill**, ela sobe de rank em vez de duplicar.
+
+### Evolução 2
+
+- Pré-requisito: comer **10 partes de Putris rank B ou acima**.
+- Soma a **segunda parte visual** da espécie comida.
+- **30% de chance** de resetar as skills, recebendo 2 skills de **B pra cima**.
+- Sem reset: mantém a build e melhora ranks.
+
+### Evolução 3 — ultimate
+
+- **Mescla um HerbBeast de evo 2 com outro HerbBeast** (não é alimentação).
+- Herda as características que o outro acumulou nas evoluções.
+- Resultado: **3 skills de rank C / B / A / S** — 3-S é raríssimo, 3-E é comum.
+- **Sistema de música** igual ao da captura, com os dois HerbBeasts **dançando e se aproximando** até formarem a nova espécie.
+- Dificuldade **média**: 6 acertos em 9 notas, mais rápido que captura.
+- **Falha:** a evolução não acontece e **um dos dois HerbBeasts morre e desaparece**.
+
+## Skills e rank
+
+- Verdalis e Putris têm **2 skills** cada.
+- Skill tem **rank próprio** (E→S), independente do rank da criatura.
+- Regra de leitura: **rank baixo, skill alta = menos skills**. Rank E com skill B/A/S é uma criatura "vidro"; rank E com E + E/D/C é comum.
+- No HerbBeast evo 3: 3 skills, de 3-E (comum) a 3-S (raro).
+- Detalhe em `arvore-de-skills.md`.
 
 ## Combate
 
-- 2 HerbBeasts ativas; a de índice 0 acompanha na exploração.
-- Cada uma usa **1 skill por turno**; skills têm rank e poder (já implementado).
-- Elemento da planta e do DNA define afinidade (ver código de cor da Bíblia de Arte). Vantagem/desvantagem simples: ×1,5 forte / ×0,75 fraco.
-- A besta que participa ganha XP; a reserva ganha 30%.
+- HerbBeast usa as skills herdadas; 2 ativas em campo no turno.
+- Evo 3 tem 3 skills — o limite de slots precisa ser revisto no `TurnBattle`.
+- Elemento vem da espécie de Putris e da linhagem do Verdalis (cores da Bíblia de Arte).
 
-## Vivarium
+## UI
 
-- Capacidade inicial **6**, expansível.
-- Bestas na reserva não morrem, ganham 30% de XP e podem ser usadas em fusão.
-- Ordenação por rank, nível e linhagem. Uma besta não pode ser excluída se for a única da linhagem — evita perder a árvore inteira.
+- **Ficha do Verdalis:** estágio, nível, rank, skills, dieta.
+- **Ficha do HerbBeast:** nível de evolução (1–3), partes absorvidas, skills, rank.
+- **Overlay da flauta:** 9 notas, indicador de acerto, tempo desacelerando com a vida.
+- **Tela de evolução:** mostra o que será perdido e o que pode ser ganho.
+- **Bestiário:** Putris com cadeia alimentar e drops; Verdalis por espécie.
+- Sem `StyleBoxFlat`, usar o tema existente (D005).
 
-## Aquisição
+## Em aberto (precisa de decisão)
 
-- **Cultivo**: semente + DNA no canteiro → colheita.
-- **Zonas selvagens**: mobs dropam DNA; plantas raras dropam semente. Captura direta fica **fora do escopo v1** (contradiz o pilar "cultivar é criar").
-- **Mercado** (futuro): vender/exchange de genes.
-
-## Visual (Bíblia de Arte)
-
-- Low-poly facetado, flat shading, **cor por faceta**.
-- `genes` mapeiam direto para peças: corpo, cabeça, membro, escala e as duas cores.
-- Cada estágio precisa ser legível **de cima**, na câmera top-down.
-- Cores seguem as **trincas** base · sombra · luz, não preenchimento chapado.
-
-## Em aberto (decidir antes de implementar)
-
-1. Nomes definitivos dos estágios (Broto/Jovem/Adulto/Ancião ou outros).
-2. Nível 1–30 é a escala certa? O protótipo usa 3 fixo.
-3. Captura direta de besta selvagem entra ou não?
-4. Elementos nascem da planta, do DNA ou dos dois?
-5. Herança: linhagem da mãe + DNA do pai, ou escolha do jogador?
+1. **Fórmula do rank resultante.** "Do menor para cima" com C+S → B/A/S sugere mínimo = menor+1 e máximo = maior. Confirmar o caso de ranks iguais (E+E) e o piso.
+2. **Contagem de skills na evo 1.** 4 skills dos pais, perde a mais forte, resultado com 2. O que acontece com a quarta?
+3. **"Mais uma dos 5 ranks"** — quais são os 5? E→S são 6. Provável "um rank sorteado entre E e S".
+4. **Evo 2 sem reset** ganha skill nova ou só sobe rank?
+5. **Depois de evoluir**, o HerbBeast ainda upa comendo semente/parte, ou só evolui?
+6. **Lista dos 6 Murchos** e qual montaria cada um libera.
+7. **Captura de Verdalis adulta** é permanente (vira sua planta) ou só coleta semente?
