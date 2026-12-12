@@ -64,6 +64,8 @@ Vale para **Verdalis adulto** e **Murcho**.
 4. Quanto menor a vida (29% → 1%), **mais lenta a nota** e mais suave a música — a janela de acerto cresce.
 5. Falhar não mata o alvo; ele reage e a captura falha.
 
+Capturar um **Verdalis adulto** é permanente: ele passa a ser seu.
+
 **Murchos:** limite de **6 no início** do jogo (roster a escolher). Montaria liberada ao capturar.
 
 ## Evolução (só no canteiro)
@@ -120,6 +122,14 @@ O exemplo do humano: Verdalis **C** come **5 partes** (caudas de cobra) → evol
 - No HerbBeast evo 3: 3 skills, de 3-E (comum) a 3-S (raro).
 - Detalhe em `arvore-de-skills.md`.
 
+## Nível e XP
+
+- **Verdalis:** sobe de nível no canteiro comendo **sementes da mesma espécie**.
+- **HerbBeast:** sobe **somente por XP de batalha** — alimentar não dá nível.
+- XP: 100% para quem participa da batalha; 30% para quem está na reserva.
+- Curva proposta: `80 + 20×nível`, cap 30.
+- Evoluir não é atalho de nível: o XP continua vindo de batalha.
+
 ## Combate
 
 - HerbBeast usa as skills herdadas; 2 ativas em campo no turno.
@@ -137,8 +147,6 @@ O exemplo do humano: Verdalis **C** come **5 partes** (caudas de cobra) → evol
 
 ## Em aberto (precisa de decisão)
 
-1. **"Os 5 ranks"** — a leitura adotada é E, D, C, B, A (a segunda skill da evo 1 nunca nasce S). Confirmar.
-2. **Evo 1 sempre fecha com 2 skills?** A regra "2 entre as 4" está registrada assim.
-3. **Depois de evoluir**, o HerbBeast ainda upa comendo semente/parte, ou só evolui?
-4. **Lista dos 6 Murchos** e qual montaria cada um libera (fica para depois).
-5. **Captura de Verdalis adulta** é permanente (vira sua planta) ou só coleta semente?
+1. **Lista dos 6 Murchos** e qual montaria cada um libera — fica para depois; não bloqueia a Fase 1.
+
+Resolvido em 11/12: os 5 ranks são **E–A**; a evo 1 sempre fecha com **2 skills**; o HerbBeast sobe de nível **só por XP de batalha**; capturar um Verdalis adulto é **permanente**.

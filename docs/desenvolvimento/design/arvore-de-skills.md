@@ -91,7 +91,6 @@ Enquanto a herança não estiver implementada, **não construir UI de árvore**:
 
 ## Em aberto
 
-1. "Os 5 ranks" da segunda skill da evo 1: leitura adotada é E–A. Confirmar.
-2. Skill perdida na evo 1 pode ser recuperada na evo 2/3?
-3. Evo 3: as 3 skills vêm de qual pool (pais + acumuladas)?
-4. `mutant_bonus` antigo: remover ou manter como mutação rara?
+1. Skill perdida na evo 1 pode ser recuperada na evo 2/3?
+2. Evo 3: as 3 skills vêm de qual pool (pais + acumuladas)?
+3. `mutant_bonus` antigo: remover ou manter como mutação rara?

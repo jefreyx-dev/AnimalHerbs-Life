@@ -13,7 +13,7 @@ Design canônico: `docs/desenvolvimento/design/herbbeasts.md` e `arvore-de-skill
 
 ## Passo 0 — validar o design
 
-- [ ] Fechar as pendências de `herbbeasts.md`: confirmar "os 5 ranks" (E–A), o pós-evolução (upa ou não), a lista dos 6 Murchos e se capturar Verdalis adulta é permanente.
+- [ ] Fechar a lista dos 6 Murchos (não bloqueia a Fase 1).
 
 Sem isso, não implementar.
 
@@ -46,6 +46,7 @@ Sem isso, não implementar.
 - [ ] Rank resultante: menor rank + 1 até o maior rank (confirmar fórmula).
 - [ ] Mutação visual na skin com a parte comida (via `CreatureMeshBuilder`).
 - [ ] Skills: herança, upgrade de skill igual, possível perda da mais forte.
+- [ ] Nível do HerbBeast **só por XP de batalha** (alimentar não dá nível).
 - [ ] Tela de evolução mostra ganhos e perdas **antes** de confirmar.
 
 ## Fase 5 — Evolução 2

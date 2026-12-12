@@ -12,7 +12,7 @@ Reescreveu o design a partir das correções do humano: semente → canteiro →
 
 ## Próximo passo
 
-Confirmar as pendências restantes ("os 5 ranks" = E–A?; pós-evolução upa?; lista dos Murchos; captura de Verdalis permanente?) e então começar a Fase 1 (taxonomia e dados).
+Começar a **Fase 1** (taxonomia e dados): separar `kind`, criar tabelas de espécies de Verdalis e Putris. A lista dos 6 Murchos fica para depois e não bloqueia.
 
 ## Bloqueios e dúvidas
 
