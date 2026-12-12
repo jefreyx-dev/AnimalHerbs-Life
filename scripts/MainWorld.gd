@@ -249,10 +249,20 @@ func _spawn_entities() -> void:
 		tree.position = tpos
 		add_child(tree)
 
-	# Small Mob (Hack'n Slash <= 2.5x)
-	var smob := SmallMobScript.new()
-	smob.position = Vector3(4.5, 0.0, 4.2)
-	add_child(smob)
+	# Small Mobs (Hack'n Slash <= 2.5x). A primeira leva cobre as quatro
+	# silhuetas em zonas diferentes para validar leitura top-down e cel shading.
+	var small_mobs := [
+		["zombie_hound", "Cão Zumbi", Vector3(4.5, 0.0, 4.2)],
+		["zombie_rabbit", "Coelho Zumbi", Vector3(7.0, 0.0, -3.5)],
+		["moss_wolf", "Lobo de Musgo", Vector3(-8.0, 0.0, 12.0)],
+		["zombie_spider", "Aranha Zumbi", Vector3(12.0, 0.0, -8.0)],
+	]
+	for entry in small_mobs:
+		var smob := SmallMobScript.new()
+		smob.enemy_id = str(entry[0])
+		smob.mob_name = str(entry[1])
+		smob.position = entry[2]
+		add_child(smob)
 
 	# Giant Mob (Turn-Based > 2.5x)
 	var gmob := GiantMobScript.new()

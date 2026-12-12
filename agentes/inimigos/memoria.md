@@ -6,6 +6,8 @@
 - Low-poly facetado, flat shading, sem textura pintada; cor por material/faceta.
 - `player_toon.gdshader` é o shader base; contorno inverted hull.
 - Partes separadas (pernas, orelhas, cauda) para animação procedural, sem UAL.
+- `ZombieVisual` compartilha materiais por `enemy_id/material`, mantém olhos emissivos
+  e usa `next_pass` de contorno; o fill do toon é maior que o do player para ler na sombra.
 
 ## Armadilhas
 
@@ -18,7 +20,8 @@
 - Blender 5.3: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
 - Gerador único: `tools/blender/enemies/gerar_inimigos_zumbi.py`
 - `assets/enemies/zombie/` — GLBs, `.blend`, previews e READMEs
-- `scripts/SmallMob.gd` — mob pequeno atual
+- `scripts/ZombieVisual.gd` — carrega GLB, aplica `player_toon` e anima as partes
+- `scripts/SmallMob.gd` — mob pequeno; usa `enemy_id` e cai no rig de caixas se o GLB falhar
 - `scripts/GiantMob.gd` — mob gigante atual
 
 Comando de geração:

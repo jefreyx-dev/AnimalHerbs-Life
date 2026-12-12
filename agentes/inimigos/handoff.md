@@ -1,29 +1,33 @@
 # Handoff — inimigos
 
-_Atualizado: 2026-12-09_
+_Atualizado: 2026-12-11_
 
 ## Estado atual
 
-4 GLBs low-poly gerados e previews revisados. Nada integrado ao Godot ainda.
+Os quatro animais zumbis estão integrados ao mundo via `SmallMob` e
+`ZombieVisual.gd`. A batalha por turnos ainda não mostra o modelo 3D.
 
 ## Última sessão
 
-- Board "animais zombie" analisado; pins de ambientação separados das criaturas.
-- 4 modelos gerados no Blender 5.3 com `tools/blender/enemies/gerar_inimigos_zumbi.py`:
-  hound (1.192 tri), moss wolf (960), rabbit (656), spider (972).
-- Cada pasta em `assets/enemies/zombie/` tem `.glb`, `.blend`, preview 3/4, topo e README.
-- Os subagentes caíram por limite de uso; a geração foi feita localmente.
+- `scripts/ZombieVisual.gd` carrega hound, moss wolf, rabbit e spider, aplica
+  `player_toon` com contorno e anima os pivôs (pernas, cauda, mandíbula,
+  orelhas, fangas e corpo) sem rig/UAL.
+- `SmallMob` ganhou `enemy_id`, colisão por criatura e fallback para o rig
+  primitivo de caixas.
+- `MainWorld` spawna as quatro silhuetas em zonas diferentes.
+- Validação: execução headless limpa e showcase 3D renderizado no Godot.
 
 ## Próximo passo
 
-Revisar `docs/desenvolvimento/arte/inimigos/contato_primeira_leva.jpg` e aprovar
-silhueta/paleta. Depois integrar um `ZombieVisual.gd` no `SmallMob`, aplicando
-`player_toon`, mantendo o rig primitivo como fallback.
+Revisar a leitura top-down no jogo e aprovar silhueta/paleta. Depois:
+1. usar os modelos na batalha por turnos;
+2. separar stats/zona/drop por `enemy_id`;
+3. montar o preview top-down no mundo.
 
 ## Bloqueios e dúvidas
 
-Nenhum bloqueio técnico. O passo 3 do plano aguarda aprovação visual do humano.
-A divergência D011 não afeta esta leva: cor chapada/faceta, sem textura pintada.
+O passo 3 do plano ainda aguarda aprovação visual do humano. O código está
+funcional, mas a câmera top-down pode pedir ajuste de escala/contraste.
 
 ## Onde parei
 
