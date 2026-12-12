@@ -11,7 +11,7 @@ const MOB_SPECS := {
 	"zombie_hound": {"radius": 0.40, "height": 1.00, "marker": 1.80},
 	"moss_wolf": {"radius": 0.45, "height": 1.20, "marker": 2.10},
 	"zombie_rabbit": {"radius": 0.26, "height": 0.70, "marker": 1.35},
-	"zombie_spider": {"radius": 0.35, "height": 0.65, "marker": 1.15},
+	"zombie_spider": {"radius": 0.35, "height": 0.70, "marker": 1.15},
 }
 
 @export var enemy_id: String = "moss_wolf"
