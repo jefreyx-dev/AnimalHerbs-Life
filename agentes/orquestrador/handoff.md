@@ -11,7 +11,7 @@ Fase 1 em andamento. Uma frente concluída e três planos ativos:
 | UI | `ui` | **concluída** → `planos/concluidos/2026-12-06-ui-forge2d.md` (tema em `assets/ui/ui_theme.tres`, resolução nativa) |
 | Personagem | `personagem` | humano Quaternius integrado, UAL tocando, **textura provisória** de naufrágio; espera `human_apose` e paleta final |
 | Protótipo | `prototipo` | console limpo (log parcial capturado) + render (knobs aplicados, **sem baseline**) |
-| HerbBeasts | `herbbeasts` | design v0 pronto (evolução, fusão, árvore de skills), **aguardando validação** antes de codar |
+| HerbBeasts | `herbbeasts` | design **v1** (Verdalis/Putris/Murcho), **aguardando validação** das 7 decisões |
 
 ## Última sessão
 
