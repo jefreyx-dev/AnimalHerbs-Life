@@ -6,7 +6,7 @@ shader_type spatial;
 
 render_mode blend_mix, depth_draw_opaque, cull_back;
 
-uniform sampler2D albedo_tex : source_color, filter_nearest;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool use_texture = true;
 uniform vec4 flat_color = vec4(1.0);
 uniform vec4 tint = vec4(1.0);

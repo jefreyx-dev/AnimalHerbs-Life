@@ -1,32 +1,40 @@
 class_name PlayerVisual
 extends Node3D
 
-## Visual do jogador: base Quaternius (65 ossos) + Universal Animation Library.
+## Visual do jogador: corpo 3D do arqueiro (rig Mixamo, 65 ossos) + cabeça 2D.
 ##
-## A malha e o esqueleto vêm do Universal Base Characters; os clipes vêm da
-## UAL1_Standard, que usa exatamente os mesmos nomes de ossos. Não há retarget:
-## as animações são copiadas para um AnimationPlayer local e tocam direto.
+## O corpo vem de `archer.glb`, já com as 48 animações assadas dentro do GLB
+## (retarget da UAL para o rig Mixamo). A cabeça é uma camada 2D presa ao osso
+## `mixamorig_Head`: quatro vistas (frente, 3/4, perfil, costas) escolhidas
+## conforme o ângulo entre a câmera e o personagem. O cabelo é tingido no
+## shader pela máscara, mantendo o sombreado pintado à mão.
 ##
 ## A colisão continua no CharacterBody3D do Player.gd. Este nó cuida só do
-## visual, da troca de gênero/altura e do ponto de encaixe da arma.
+## visual, da troca de altura/porte/cabelo e do ponto de encaixe da arma.
 
-const MODEL_MALE := "res://assets/characters/Superhero_Male_FullBody.gltf"
-const MODEL_FEMALE := "res://assets/characters/Superhero_Female_FullBody.gltf"
-const UAL_PATH := "res://assets/animations/UAL1_Standard.glb"
+const MODEL_PATH := "res://assets/characters/archer/archer.glb"
+const HEAD_ATLAS := "res://assets/characters/archer/head/head_atlas.png"
+const HEAD_MASK := "res://assets/characters/archer/head/head_hair_mask.png"
+const HEAD_SHADER := preload("res://assets/shaders/head_billboard.gdshader")
 
-# Textura provisória de naufrágio, gerada por tools/generate_player_texture.py.
-# Substitui o albedo realista do Quaternius mantendo normal e roughness.
-const TEXTURE_MALE := "res://assets/characters/T_Superhero_Male_Survivor.png"
-const TEXTURE_FEMALE := "res://assets/characters/T_Superhero_Female_Survivor.png"
-
-# Cel shading: bandas duras + rim light no modelo, contorno por next_pass.
 const TOON_SHADER := preload("res://assets/shaders/player_toon.gdshader")
 const OUTLINE_COLOR := Color(0.07, 0.02, 0.04)
 const OUTLINE_WIDTH := 0.011
 
-# Cabelo provisório: o Quaternius FullBody é careca (o material "Hair" é só das
-# sobrancelhas). Este tom é o "Natural" e também tinge as sobrancelhas.
-const DEFAULT_HAIR_COLOR := Color(0.20, 0.13, 0.09)
+## Color.WHITE é o sentinela de "manter o cabelo pintado" (sem tintura).
+const DEFAULT_HAIR_COLOR := Color(0.33, 0.20, 0.12)
+
+# Osso Mixamo no Godot: os dois-pontos do glTF viram underscore.
+const BONE_HEAD := "mixamorig_Head"
+const BONE_HAND := "mixamorig_RightHand"
+const BONE_FOOT_L := "mixamorig_LeftFoot"
+const BONE_FOOT_R := "mixamorig_RightFoot"
+
+# A cabeça é desenhada em 300 px de altura útil; 0,00086 m/px deixa o crânio
+# com ~0,28 m, proporção de anime contra o corpo de 1,13 m.
+const HEAD_PIXEL_SIZE := 0.00086
+# Centro do sprite acima do osso Head: o osso fica na base do crânio.
+const HEAD_CENTER_OFFSET := 0.030
 
 const ANIM_IDLE := "Idle"
 const ANIM_WALK := "Walk"
@@ -39,70 +47,74 @@ const ANIM_DEATH := "Death01"
 const ANIM_INTERACT := "Interact"
 
 # Teto de velocidade da animação por clipe. O jogo anda mais rápido do que o
-# passo natural da UAL (walk 6,2 m/s contra ~1,0 m/s do clipe), então casar
-# 100% deixaria as pernas em 6x. Estes tetos reduzem o deslize sem virar blur;
-# o Sprint fica praticamente casado (2,73x) e o Walk/Crouch ficam em 2x.
+# passo natural dos clipes, então casar 100% deixaria as pernas em 6x. Estes
+# tetos reduzem o deslize sem virar blur.
 const MAX_SPEED_SCALE := {
 	"Walk": 2.0,
 	"Sprint": 2.8,
 	"Crouch_Fwd": 2.0,
 }
 
-# Clipes que devem repetir. O importador já marca os "_Loop"; a lista garante
-# o loop mesmo se o nome chegar sem o sufixo.
+# Clipes que devem repetir. O importador marca os que terminam em "_Loop";
+# estes garantem o loop mesmo quando o nome chega sem o sufixo.
 const LOOPING := [
-	"Idle", "Walk", "Sprint", "Jog_Fwd", "Crouch_Idle", "Crouch_Fwd",
-	"Swim_Idle", "Swim_Fwd", "Sword_Idle", "Spell_Simple_Idle",
+	"Idle", "Walk", "Sprint", "Jog_Fwd", "Run_Unarmed", "Crouch_Idle",
+	"Crouch_Fwd", "Swim_Idle", "Swim_Fwd", "Sword_Idle", "Spell_Simple_Idle",
 	"Idle_Talking", "Idle_Torch", "Dance", "Push", "Driving", "Sitting_Idle",
 ]
 
+const VIEW_FRONT := 0
+const VIEW_THREE_QUARTER := 1
+const VIEW_SIDE := 2
+const VIEW_BACK := 3
+
 static var _model_cache: Dictionary = {}
-static var _clip_cache: Dictionary = {}
 
 var _model: Node3D
 var _anim: AnimationPlayer
 var _skeleton: Skeleton3D
-var _hand_socket: BoneAttachment3D
 var _weapon_pivot: Node3D
+var _head: Sprite3D
+var _head_material: ShaderMaterial
+var _head_bone := -1
 var _current := ""
-var _height := 1.8
+var _height := 1.4
 var _stride_cache: Dictionary = {}
+var _view := VIEW_FRONT
 
 
-## Monta o modelo e o AnimationPlayer. "gender": "male" ou "female".
-## "height" e "build" são multiplicadores (1.0 = base Quaternius).
-func setup(gender: String = "male", height: float = 1.0, build: float = 1.0,
+## Monta o modelo e o AnimationPlayer. O parâmetro "gender" é mantido por
+## compatibilidade com a criação de personagem, mas o jogo tem um só herói.
+## "height" e "build" são multiplicadores (1.0 = base).
+func setup(_gender: String = "male", height: float = 1.0, build: float = 1.0,
 		hair_color: Color = Color.WHITE) -> bool:
 	_clear()
-	var female := gender.to_lower().begins_with("f")
-	var path := MODEL_FEMALE if female else MODEL_MALE
-	var scene := _load_model(path)
+	var scene := _load_model(MODEL_PATH)
 	if scene == null:
-		push_warning("PlayerVisual: modelo não encontrado: %s" % path)
+		push_warning("PlayerVisual: modelo não encontrado: %s" % MODEL_PATH)
 		return false
 
 	_model = scene.instantiate() as Node3D
 	if _model == null:
-		push_warning("PlayerVisual: falha ao instanciar %s" % path)
+		push_warning("PlayerVisual: falha ao instanciar %s" % MODEL_PATH)
 		return false
 
-	# O glTF do Quaternius olha para +Z e o Player.gd também trata +Z como
-	# frente (a hitbox de ataque fica em z = +1.15). Não giramos o modelo.
+	# O rig olha para +Z, a mesma frente que o Player.gd usa (hitbox em z=+1.15).
 	_model.scale = Vector3(maxf(0.1, build), maxf(0.1, height), maxf(0.1, build))
 	add_child(_model)
 
-	_apply_nearest_filter(_model)
-	_apply_survivor_texture(female)
-	var resolved_hair := hair_color if hair_color != Color.WHITE else DEFAULT_HAIR_COLOR
-	_tint_material(_model, "Hair", resolved_hair)
-	# Depois do albedo/tint, para o shader herdar textura e cor finais.
 	_toonify(_model)
 
 	_skeleton = _model.find_child("Skeleton3D", true, false) as Skeleton3D
-	_height = _measure_height(_model) * maxf(0.1, height)
+	if _skeleton == null:
+		push_warning("PlayerVisual: Skeleton3D ausente em %s" % MODEL_PATH)
+		return false
+	_head_bone = _skeleton.find_bone(BONE_HEAD)
+
+	_height = (_measure_height(_model) + 0.24) * maxf(0.1, height)
 	_setup_animations()
 	_setup_hand_socket()
-	_setup_hair(resolved_hair)
+	_setup_head(hair_color)
 	_build_sword()
 	play_idle()
 	return true
@@ -112,9 +124,12 @@ func _clear() -> void:
 	_model = null
 	_anim = null
 	_skeleton = null
-	_hand_socket = null
 	_weapon_pivot = null
+	_head = null
+	_head_material = null
+	_head_bone = -1
 	_current = ""
+	_view = VIEW_FRONT
 	for child in get_children():
 		remove_child(child)
 		child.free()
@@ -131,30 +146,50 @@ func _load_model(path: String) -> PackedScene:
 # --- Animação ---------------------------------------------------------
 
 func _setup_animations() -> void:
-	_anim = AnimationPlayer.new()
-	_anim.name = "AnimationPlayer"
+	var source := _model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if source == null:
+		push_warning("PlayerVisual: AnimationPlayer ausente no GLB")
+		return
+	_anim = source
 	_anim.playback_default_blend_time = 0.12
-	add_child(_anim)
-	_anim.root_node = _anim.get_path_to(_model)
-
-	var clips := _load_clips()
-	var library := AnimationLibrary.new()
-	for name in clips.keys():
-		library.add_animation(str(name), clips[name] as Animation)
-	_anim.add_animation_library("", library)
+	# A pose de referência T não é um clipe de gameplay.
+	var library := _anim.get_animation_library("")
+	if library != null and library.has_animation("A_TPose"):
+		library.remove_animation("A_TPose")
+	for name in _anim.get_animation_list():
+		var clip := _anim.get_animation(name)
+		if clip != null:
+			_rotations_only(clip, name)
 	_measure_strides()
 
 
-# Mede o passo de cada clipe de locomoção: o quanto o pé viaja em Z ao longo
-# do ciclo. Com isso a animação acelera junto com a velocidade real do Player.
+# Os clipes vêm do Blender com trilhas de posição em todos os ossos (o GLB
+# exporta TRS completo). Removemos posição e escala para o personagem não
+# deslizar (root motion) e para a escala escolhida valer em todos os clipes.
+func _rotations_only(anim: Animation, name: String) -> void:
+	for i in range(anim.get_track_count() - 1, -1, -1):
+		var type := anim.track_get_type(i)
+		if type == Animation.TYPE_POSITION_3D or type == Animation.TYPE_SCALE_3D:
+			anim.remove_track(i)
+	if name in LOOPING:
+		anim.loop_mode = Animation.LOOP_LINEAR
+
+
+# Mede o passo de cada clipe de locomoção: o quanto o pé viaja no eixo para
+# frente ao longo do ciclo. Com isso a animação acelera junto com a velocidade
+# real do Player. O esqueleto Mixamo fica em centímetros e com o eixo para
+# frente em +Y local (a Armature gira 90° em X), por isso a conversão de escala.
 func _measure_strides() -> void:
 	_stride_cache.clear()
 	if _skeleton == null or _anim == null:
 		return
-	var left := _skeleton.find_bone("foot_l")
-	var right := _skeleton.find_bone("foot_r")
+	var left := _skeleton.find_bone(BONE_FOOT_L)
+	var right := _skeleton.find_bone(BONE_FOOT_R)
 	if left < 0 or right < 0:
 		return
+	var unit := _skeleton.global_transform.basis.get_scale().y
+	if unit < 1e-6:
+		unit = 1.0
 	const SAMPLES := 32
 	for clip_name in MAX_SPEED_SCALE.keys():
 		if not _anim.has_animation(clip_name):
@@ -169,57 +204,22 @@ func _measure_strides() -> void:
 		_anim.play(clip_name, 0.0)
 		for i in SAMPLES:
 			_anim.seek(clip.length * float(i) / float(SAMPLES), true)
-			var pl := _skeleton.get_bone_global_pose(left).origin.z
-			var pr := _skeleton.get_bone_global_pose(right).origin.z
+			var pl := _skeleton.get_bone_global_pose(left).origin.y
+			var pr := _skeleton.get_bone_global_pose(right).origin.y
 			lo_l = minf(lo_l, pl)
 			hi_l = maxf(hi_l, pl)
 			lo_r = minf(lo_r, pr)
 			hi_r = maxf(hi_r, pr)
 		var step := ((hi_l - lo_l) + (hi_r - lo_r)) * 0.5
-		_stride_cache[clip_name] = 2.0 * step / clip.length
+		_stride_cache[clip_name] = 2.0 * step * unit / clip.length
 	_anim.stop()
 
 
-## Velocidade natural (m/s) do clipe, já com a escala do corpo aplicada.
+## Velocidade natural (m/s) do clipe, já em unidades de mundo.
 func natural_speed(clip_name: String) -> float:
 	if not _stride_cache.has(clip_name):
 		return 0.0
-	var scale_z := _model.scale.z if _model != null else 1.0
-	return float(_stride_cache[clip_name]) * scale_z
-
-
-func _load_clips() -> Dictionary:
-	if not _clip_cache.is_empty():
-		return _clip_cache
-	var scene := load(UAL_PATH) as PackedScene
-	if scene == null:
-		push_warning("PlayerVisual: UAL não encontrada: %s" % UAL_PATH)
-		return _clip_cache
-	var root := scene.instantiate()
-	var source := root.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	if source != null:
-		for raw_name in source.get_animation_list():
-			var name := str(raw_name)
-			if name.ends_with("_Loop"):
-				name = name.substr(0, name.length() - 5)
-			var anim := source.get_animation(raw_name).duplicate() as Animation
-			if anim != null:
-				_clip_cache[name] = _rotations_only(anim, name)
-	root.free()
-	return _clip_cache
-
-
-# A UAL traz posição e escala de todos os ossos. Removemos essas trilhas para
-# o personagem não deslizar (root motion) e para a escala escolhida no
-# personagem valer em todos os clipes.
-func _rotations_only(anim: Animation, name: String) -> Animation:
-	for i in range(anim.get_track_count() - 1, -1, -1):
-		var type := anim.track_get_type(i)
-		if type == Animation.TYPE_POSITION_3D or type == Animation.TYPE_SCALE_3D:
-			anim.remove_track(i)
-	if name in LOOPING:
-		anim.loop_mode = Animation.LOOP_LINEAR
-	return anim
+	return float(_stride_cache[clip_name])
 
 
 func play(name: String, speed: float = 1.0, restart: bool = false) -> void:
@@ -293,9 +293,14 @@ func skeleton() -> Skeleton3D:
 	return _skeleton
 
 
-## Ponto onde a arma é presa. Fica no osso hand_r para acompanhar o ataque.
+## Ponto onde a arma é presa. Fica no osso da mão direita para acompanhar o ataque.
 func weapon_pivot() -> Node3D:
 	return _weapon_pivot
+
+
+## Vista atual da cabeça 2D (0 frente, 1 três quartos, 2 perfil, 3 costas).
+func head_view() -> int:
+	return _view
 
 
 # --- Esqueleto e encaixe ---------------------------------------------
@@ -303,116 +308,131 @@ func weapon_pivot() -> Node3D:
 func _setup_hand_socket() -> void:
 	if _skeleton == null:
 		return
-	var bone := _skeleton.find_bone("hand_r")
+	var bone := _skeleton.find_bone(BONE_HAND)
 	if bone < 0:
-		push_warning("PlayerVisual: osso hand_r não encontrado")
-		return
-	_hand_socket = BoneAttachment3D.new()
-	_hand_socket.name = "HandSocket"
-	_skeleton.add_child(_hand_socket)
-	_hand_socket.bone_name = "hand_r"
-	_hand_socket.bone_idx = bone
-
-	_weapon_pivot = Node3D.new()
-	_weapon_pivot.name = "WeaponPivot"
-	_hand_socket.add_child(_weapon_pivot)
-
-
-# Cabelo provisório preso ao osso Head. O Quaternius FullBody não tem malha de
-# cabelo, então uma calota simples dá silhueta e torna a cor escolhida visível.
-func _setup_hair(color: Color) -> void:
-	if _skeleton == null:
-		return
-	var bone := _skeleton.find_bone("Head")
-	if bone < 0:
-		push_warning("PlayerVisual: osso Head não encontrado")
+		push_warning("PlayerVisual: osso %s não encontrado" % BONE_HAND)
 		return
 
 	var socket := BoneAttachment3D.new()
-	socket.name = "HairSocket"
+	socket.name = "HandSocket"
 	_skeleton.add_child(socket)
-	socket.bone_name = "Head"
+	socket.bone_name = BONE_HAND
 	socket.bone_idx = bone
 
-	var material := _toon_flat(color)
-
-	var cap := SphereMesh.new()
-	cap.radius = 0.125
-	cap.height = 0.25
-	cap.radial_segments = 8
-	cap.rings = 4
-
-	var hair := MeshInstance3D.new()
-	hair.name = "HairCap"
-	hair.mesh = cap
-	hair.material_override = material
-	hair.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	hair.position = Vector3(0.0, 0.12, -0.045)
-	hair.scale = Vector3(1.0, 0.95, 0.95)
-	socket.add_child(hair)
-
-	# Volume atrás/na nuca para o cabelo não parecer só um chapéu.
-	var back_mesh := SphereMesh.new()
-	back_mesh.radius = 0.105
-	back_mesh.height = 0.21
-	back_mesh.radial_segments = 8
-	back_mesh.rings = 4
-
-	var back := MeshInstance3D.new()
-	back.name = "HairBack"
-	back.mesh = back_mesh
-	back.material_override = material
-	back.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	back.position = Vector3(0.0, 0.11, -0.075)
-	back.scale = Vector3(0.95, 0.95, 0.9)
-	socket.add_child(back)
-
-	# Franja em prismas achatados no topo do rosto: lê como cabelo de anime
-	# sem virar uma coroa de espinhos. Continua presa ao osso Head.
-	var bangs := [-0.08, -0.04, 0.0, 0.04, 0.08]
-	for i in bangs.size():
-		var x: float = bangs[i]
-		var bang := PrismMesh.new()
-		bang.size = Vector3(0.045, 0.068 + 0.014 * float(i % 2), 0.05)
-
-		var fringe := MeshInstance3D.new()
-		fringe.mesh = bang
-		fringe.material_override = material
-		fringe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		fringe.position = Vector3(x, 0.135, 0.075)
-		fringe.rotation_degrees = Vector3(0.0, 0.0, 180.0 + x * 80.0)
-		socket.add_child(fringe)
-
-	var side_tufts := [-0.108, 0.108]
-	for x in side_tufts:
-		var side := PrismMesh.new()
-		side.size = Vector3(0.042, 0.14, 0.05)
-
-		var tuft := MeshInstance3D.new()
-		tuft.mesh = side
-		tuft.material_override = material
-		tuft.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		tuft.position = Vector3(x, 0.07, 0.015)
-		tuft.rotation_degrees = Vector3(0.0, 0.0, 180.0 + signf(x) * 6.0)
-		socket.add_child(tuft)
+	_weapon_pivot = Node3D.new()
+	_weapon_pivot.name = "WeaponPivot"
+	# O esqueleto Mixamo está em centímetros (Armature com escala ~0,0075).
+	# O anexo herda essa escala; compensamos para a arma ser desenhada em metros.
+	var unit := _skeleton.global_transform.basis.get_scale()
+	_weapon_pivot.scale = Vector3(
+		1.0 / maxf(unit.x, 1e-6),
+		1.0 / maxf(unit.y, 1e-6),
+		1.0 / maxf(unit.z, 1e-6))
+	socket.add_child(_weapon_pivot)
 
 
-# Espada provisória do protótipo. O encaixe segue o osso hand_r; o ajuste
-# fino de posição/rotação fica no WeaponPivot para não mexer no esqueleto.
+# --- Cabeça 2D --------------------------------------------------------
+
+# Sprite3D preso ao osso Head, mas posicionado em coordenadas de mundo para
+# não herdar a rotação do osso (a cabeça 2D fica sempre em pé) nem a escala em
+# centímetros do esqueleto. A vista troca conforme o ângulo da câmera.
+func _setup_head(hair_color: Color) -> void:
+	if _skeleton == null or _head_bone < 0:
+		push_warning("PlayerVisual: osso %s não encontrado" % BONE_HEAD)
+		return
+	var atlas := load(HEAD_ATLAS) as Texture2D
+	var mask := load(HEAD_MASK) as Texture2D
+	if atlas == null:
+		push_warning("PlayerVisual: atlas da cabeça ausente: %s" % HEAD_ATLAS)
+		return
+
+	_head_material = ShaderMaterial.new()
+	_head_material.shader = HEAD_SHADER
+	_head_material.set_shader_parameter("albedo_tex", atlas)
+	_head_material.set_shader_parameter("hair_mask", mask)
+	var tint := hair_color if hair_color != Color.WHITE else DEFAULT_HAIR_COLOR
+	_head_material.set_shader_parameter("hair_tint", tint)
+	_head_material.set_shader_parameter("hair_tint_strength",
+		0.0 if hair_color == Color.WHITE else 1.0)
+
+	_head = Sprite3D.new()
+	_head.name = "HeadBillboard"
+	_head.texture = atlas
+	_head.hframes = 4
+	_head.frame = VIEW_FRONT
+	_head.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	_head.pixel_size = HEAD_PIXEL_SIZE * _model.scale.y
+	_head.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_head.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_head.material_override = _head_material
+	add_child(_head)
+	_update_head_transform()
+
+
+func _process(_delta: float) -> void:
+	_update_head_transform()
+	_update_head_view()
+
+
+func _update_head_transform() -> void:
+	if _head == null or _skeleton == null or _head_bone < 0:
+		return
+	var bone := _skeleton.get_bone_global_pose(_head_bone)
+	var head_world := _skeleton.global_transform * bone.origin
+	var offset := HEAD_CENTER_OFFSET * _model.scale.y
+	_head.global_position = head_world + global_transform.basis.y.normalized() * offset
+
+
+## Escolhe a vista pela posição da câmera no espaço do personagem.
+## Ângulo 0 = câmera na frente; 180 = atrás. O 3/4 e o perfil da folha olham
+## para a esquerda, então o lado direito do personagem usa o sprite espelhado.
+func _update_head_view() -> void:
+	if _head == null:
+		return
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var to_camera := camera.global_position - _head.global_position
+	to_camera.y = 0.0
+	if to_camera.length_squared() < 1e-6:
+		return
+	var local := global_transform.basis.inverse() * to_camera
+	# Gira o quad para encarar a câmera no eixo Y. O billboard do Sprite3D não
+	# vale aqui porque o material próprio não recebe o modo billboard.
+	_head.global_rotation = Vector3(0.0, atan2(to_camera.x, to_camera.z), 0.0)
+	var angle := rad_to_deg(atan2(local.x, local.z))
+	var view := VIEW_BACK
+	var abs_angle := absf(angle)
+	if abs_angle <= 22.5:
+		view = VIEW_FRONT
+	elif abs_angle <= 67.5:
+		view = VIEW_THREE_QUARTER
+	elif abs_angle <= 112.5:
+		view = VIEW_SIDE
+	if view != _view:
+		_view = view
+		_head.frame = view
+	_head.flip_h = angle < -0.01 and view != VIEW_BACK
+
+
+# --- Arma -------------------------------------------------------------
+
+# Espada provisória do protótipo. O encaixe segue o osso da mão direita; o
+# ajuste fino de posição/rotação fica no WeaponPivot para não mexer no osso.
 func _build_sword() -> void:
 	if _weapon_pivot == null:
 		return
 	var steel := _toon_flat(Color(0.34, 0.37, 0.42))
 	var grip_material := _toon_flat(Color(0.24, 0.16, 0.10))
 
-	# O osso hand_r tem origem no punho e +Y aponta para os dedos. O cabo fica
+	# O osso da mão tem origem no punho e +Y aponta para os dedos. O cabo fica
 	# no meio da palma, a guarda logo após os dedos e a lâmina além da mão.
 	var blade := MeshInstance3D.new()
 	var blade_mesh := BoxMesh.new()
-	blade_mesh.size = Vector3(0.075, 0.78, 0.035)
+	blade_mesh.size = Vector3(0.075, 0.60, 0.035)
 	blade.mesh = blade_mesh
 	blade.material_override = steel
-	blade.position = Vector3(0.0, 0.54, 0.0)
+	blade.position = Vector3(0.0, 0.45, 0.0)
 	_weapon_pivot.add_child(blade)
 
 	var guard := MeshInstance3D.new()
@@ -436,69 +456,8 @@ func _build_sword() -> void:
 
 # --- Material e medida ------------------------------------------------
 
-# Pixel art: filtro nearest em todas as superfícies do personagem.
-func _apply_nearest_filter(node: Node) -> void:
-	if node is MeshInstance3D:
-		var mesh := node as MeshInstance3D
-		if mesh.mesh != null:
-			for surface in mesh.mesh.get_surface_count():
-				var material := mesh.get_active_material(surface)
-				if material is BaseMaterial3D:
-					var copy := (material as BaseMaterial3D).duplicate() as BaseMaterial3D
-					copy.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-					mesh.set_surface_override_material(surface, copy)
-	for child in node.get_children():
-		_apply_nearest_filter(child)
-
-
-# Troca só o albedo do corpo (a textura cujo caminho contém "superhero"),
-# preservando normal/roughness e o filtro nearest já aplicado.
-func _apply_survivor_texture(female: bool) -> void:
-	var path := TEXTURE_FEMALE if female else TEXTURE_MALE
-	var texture := load(path) as Texture2D
-	if texture == null:
-		push_warning("PlayerVisual: textura de sobrevivente ausente: %s" % path)
-		return
-	_set_albedo(_model, "superhero", texture)
-
-
-func _set_albedo(node: Node, path_part: String, texture: Texture2D) -> void:
-	if node is MeshInstance3D:
-		var mesh := node as MeshInstance3D
-		if mesh.mesh != null:
-			for surface in mesh.mesh.get_surface_count():
-				var material := mesh.get_active_material(surface)
-				if material is BaseMaterial3D:
-					var base := material as BaseMaterial3D
-					var current := base.albedo_texture
-					if current != null and current.resource_path.to_lower().contains(path_part):
-						var copy := base.duplicate() as BaseMaterial3D
-						copy.albedo_texture = texture
-						mesh.set_surface_override_material(surface, copy)
-	for child in node.get_children():
-		_set_albedo(child, path_part, texture)
-
-
-# Tingir preserva a textura: albedo_color multiplica a cor original.
-func _tint_material(node: Node, name_part: String, color: Color) -> void:
-	if node is MeshInstance3D:
-		var mesh := node as MeshInstance3D
-		if mesh.mesh != null:
-			for surface in mesh.mesh.get_surface_count():
-				var material := mesh.get_active_material(surface)
-				if material is BaseMaterial3D:
-					var base := material as BaseMaterial3D
-					if str(base.resource_name).to_lower().contains(name_part.to_lower()):
-						var copy := base.duplicate() as BaseMaterial3D
-						copy.albedo_color = color
-						mesh.set_surface_override_material(surface, copy)
-	for child in node.get_children():
-		_tint_material(child, name_part, color)
-
-
 # Converte os materiais do glTF em ShaderMaterial de cel shading, preservando
-# textura e cor. Olhos e sobrancelhas ficam sem contorno para não fechar a
-# expressão; o resto ganha o contorno do next_pass.
+# textura e cor. O contorno por next_pass fecha a silhueta contra o cenário.
 func _toonify(node: Node) -> void:
 	if node is MeshInstance3D:
 		var mesh := node as MeshInstance3D
@@ -506,12 +465,8 @@ func _toonify(node: Node) -> void:
 			for surface in mesh.mesh.get_surface_count():
 				var material := mesh.get_active_material(surface)
 				if material is BaseMaterial3D:
-					var base := material as BaseMaterial3D
-					var name_lower := str(base.resource_name).to_lower()
-					var wants_outline := not name_lower.contains("eye") \
-						and not name_lower.contains("hair")
 					mesh.set_surface_override_material(
-						surface, _make_toon(base, wants_outline))
+						surface, _make_toon(material as BaseMaterial3D, true))
 	for child in node.get_children():
 		_toonify(child)
 

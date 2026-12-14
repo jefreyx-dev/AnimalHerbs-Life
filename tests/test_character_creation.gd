@@ -21,7 +21,7 @@ func _run() -> void:
 		return
 
 	game_state.character_created = false
-	game_state.appearance_gender = "female"
+	game_state.appearance_gender = "male"
 	game_state.appearance_height = 1.05
 	game_state.appearance_build = 0.95
 	game_state.appearance_hair_color = Color(0.62, 0.24, 0.12)
@@ -52,14 +52,13 @@ func _run() -> void:
 	var visual = player.get("player_visual") if player != null else null
 	_check(visual != null, "jogador tem PlayerVisual")
 	if visual != null:
-		_check(visual.height() > 1.7, "altura escolhida é aplicada (%.2f)" % visual.height())
-		var hair := visual.find_child("HairCap", true, false) as MeshInstance3D
-		var hair_mat: ShaderMaterial = null
-		if hair != null:
-			hair_mat = hair.material_override as ShaderMaterial
-		var hair_color: Color = hair_mat.get_shader_parameter("flat_color") \
-			if hair_mat else Color.BLACK
-		_check(hair_mat != null and hair_color.is_equal_approx(
+		_check(visual.height() > 1.3 and visual.height() < 1.55,
+			"altura escolhida é aplicada (%.2f)" % visual.height())
+		var head := visual.find_child("HeadBillboard", true, false) as Sprite3D
+		var head_mat := head.material_override as ShaderMaterial if head else null
+		var hair_color: Color = head_mat.get_shader_parameter("hair_tint") \
+			if head_mat else Color.BLACK
+		_check(head_mat != null and hair_color.is_equal_approx(
 			game_state.appearance_hair_color),
 			"cor de cabelo persiste no reload da cena")
 

@@ -28,7 +28,7 @@ Os assets do kit são gerados **fora do repo**, no asset forge2D, e chegam aqui 
 | Pacote | Caminho externo | Estado em 06/12/2026 |
 |---|---|---|
 | Ícones e UI | `C:\Users\User\Desktop\Projeto Game AI\AnimalsHerblife\game_icons\ui` | kit entregue; atlas + JSON prontos |
-| Base do personagem (A-pose) | `C:\Users\User\Desktop\Projeto Game AI\AnimalsHerblife\human_apose` | pasta criada, ainda vazia; Plano B usa o Superhero Quaternius como placeholder |
+| Base do personagem | `C:\Users\User\Desktop\Projeto Game AI\AnimalsHerblife\personagens\1` | corpo do arqueiro sem cabeça (rig Mixamo) integrado; cabeça 2D em camadas (D013) |
 
 ## Direção de arte (fase 1)
 
@@ -47,9 +47,9 @@ Detalhe em `docs/desenvolvimento/arte/direcao-de-arte-fase-1.md`.
 |---|---|---|
 | Estado global, inventário, cultivo, HerbBeasts, contexto de batalha | `scripts/GameState.gd` | autoload; emite sinais (`inventory_changed`, etc.) |
 | Mundo, zonas, iluminação, spawn | `scripts/MainWorld.gd` | constrói o blockout em runtime |
-| Player (movimento, sprint, stealth, ataque, interação) | `scripts/Player.gd` | lógica no `CharacterBody3D`; visual em `scripts/PlayerVisual.gd` (Quaternius 65 ossos + UAL), com cel shading flat e contorno |
+| Player (movimento, sprint, stealth, ataque, interação) | `scripts/Player.gd` | lógica no `CharacterBody3D`; visual em `scripts/PlayerVisual.gd` (arqueiro Mixamo 65 ossos + cabeça 2D), com cel shading flat e contorno |
 | HUD, hotbar, inventário | `scripts/HUD.gd`, `assets/ui/ui_theme.tres` | 100% assets do forge2D + fontes pixel OFL; sem `StyleBoxFlat`; UI em resolução nativa |
-| Criação de personagem | `scripts/CharacterCreation.gd` | overlay da primeira partida; prévia no pawn; gênero, altura, porte e cabelo |
+| Criação de personagem | `scripts/CharacterCreation.gd` | overlay da primeira partida; prévia no pawn; altura, porte e cabelo |
 | Combate por turnos | `scripts/TurnBattle.gd`, `scenes/TurnBattle.tscn` | cena 3D construída em código; ranks E→S |
 | Mobs pequenos / grandes | `scripts/SmallMob.gd`, `scripts/GiantMob.gd` | |
 | Zonas de encontro | `scripts/EncounterZone.gd` | |

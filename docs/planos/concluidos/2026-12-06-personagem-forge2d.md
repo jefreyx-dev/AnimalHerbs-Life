@@ -1,6 +1,6 @@
 # Personagem: finalizar o humano jogável (Plano B Quaternius)
 
-- **Status:** em execução
+- **Status:** concluído (substituído pelo arqueiro em 2026-12-14, D013)
 - **Dono:** `agentes/personagem`
 - **Criado:** 2026-12-06
 - **Atualizado:** 2026-12-06
@@ -127,6 +127,9 @@ tem **um único personagem principal**, não 9 raças.
 
 ## Resultado (ao concluir)
 
-Em andamento: o corpo Quaternius está integrado, animado, com textura provisória
-de sobrevivente e validado por teste headless. Falta o ajuste fino de pés/grip e
-a troca pela malha/textura final do forge2D.
+O corpo Quaternius foi integrado, animado, com textura provisória de
+sobrevivente e validado por teste headless; cumpriu o papel de placeholder.
+Em 2026-12-14 ele foi substituído pelo corpo do arqueiro (`personagens/1`) com
+rig Mixamo e cabeça 2D em camadas — ver D013 e o plano
+`docs/planos/em-execucao/2026-12-14-personagem-arqueiro-cabeca-2d.md`.
+A UAL não é mais usada em runtime; os clipes são assados dentro do GLB.

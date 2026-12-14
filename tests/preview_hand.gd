@@ -45,7 +45,7 @@ func _run() -> void:
 	await process_frame
 
 	var skeleton := visual.skeleton()
-	var hand := skeleton.get_bone_global_pose(skeleton.find_bone("hand_r")).origin
+	var hand := skeleton.get_bone_global_pose(skeleton.find_bone("mixamorig_RightHand")).origin
 	var hand_world := skeleton.global_transform * hand
 	print("mão direita em %s" % hand_world)
 
@@ -66,7 +66,7 @@ func _run() -> void:
 		anim.pause()
 	await process_frame
 	await process_frame
-	hand = skeleton.get_bone_global_pose(skeleton.find_bone("hand_r")).origin
+	hand = skeleton.get_bone_global_pose(skeleton.find_bone("mixamorig_RightHand")).origin
 	hand_world = skeleton.global_transform * hand
 	_camera.position = hand_world + Vector3(1.4, 0.5, 1.2)
 	_camera.look_at(hand_world)

@@ -1,18 +1,13 @@
 extends CanvasLayer
 
-## Primeira partida: escolha de gênero, altura, porte e cabelo com prévia 3D ao
-## vivo. A tela só monta nós e usa o tema/kit de UI; a câmera e o pause ficam
-## com o MainWorld.
+## Primeira partida: escolha de altura, porte e cabelo com prévia 3D ao vivo.
+## O jogo tem um único personagem; a tela só monta nós e usa o tema/kit de UI,
+## e a câmera e o pause ficam com o MainWorld.
 
 signal confirmed(gender: String, height: float, build: float, hair_color: Color)
 
 const THEME_PATH := "res://assets/ui/ui_theme.tres"
 const UI_DIR := "res://assets/ui/"
-
-const GENDERS := [
-	{"id": "male", "label": "Masculino"},
-	{"id": "female", "label": "Feminino"},
-]
 
 const HEIGHTS := [
 	{"value": 0.95, "label": "Baixa"},
@@ -41,13 +36,11 @@ var _gender := "male"
 var _height := 1.0
 var _build := 1.0
 var _hair_color := Color.WHITE
-var _gender_index := 0
 var _height_index := 1
 var _build_index := 1
 var _hair_index := 0
 var _confirmed := false
 
-var _gender_buttons: Array[Button] = []
 var _height_buttons: Array[Button] = []
 var _build_buttons: Array[Button] = []
 var _hair_buttons: Array[Button] = []
@@ -55,11 +48,9 @@ var _hair_buttons: Array[Button] = []
 
 func setup(player: Node) -> void:
 	_player = player
-	_gender = GameState.appearance_gender
 	_height = GameState.appearance_height
 	_build = GameState.appearance_build
 	_hair_color = GameState.appearance_hair_color
-	_gender_index = _find_gender_index(_gender)
 	_height_index = _nearest_index(HEIGHTS, "value", _height)
 	_build_index = _nearest_index(BUILDS, "value", _build)
 	_hair_index = _find_hair_index(_hair_color)
@@ -67,7 +58,7 @@ func setup(player: Node) -> void:
 	_refresh_styles()
 	# O Player já nasceu com a aparência do GameState; não recarrega o modelo
 	# à toa na abertura. Só as trocas de opção chamam _apply_live().
-	_gender_buttons[_gender_index].call_deferred("grab_focus")
+	_height_buttons[_height_index].call_deferred("grab_focus")
 
 
 func confirm() -> void:
@@ -120,14 +111,11 @@ func _build_ui() -> void:
 	var title := _label("CRIAÇÃO DE PERSONAGEM", &"HeaderLabel")
 	box.add_child(title)
 
-	var subtitle := _label("Monte seu sobrevivente antes de partir.", &"MutedLabel")
+	var subtitle := _label("Ajuste o arqueiro antes de partir.", &"MutedLabel")
 	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(subtitle)
 
 	box.add_child(_make_divider())
-
-	box.add_child(_label("GÊNERO", &"TealLabel"))
-	_gender_buttons = _build_row(box, GENDERS, "label", _select_gender)
 
 	box.add_child(_label("ALTURA", &"TealLabel"))
 	_height_buttons = _build_row(box, HEIGHTS, "label", _select_height)
@@ -213,13 +201,6 @@ func _label(text: String, variation: StringName) -> Label:
 	return label
 
 
-func _select_gender(index: int) -> void:
-	_gender_index = index
-	_gender = str(GENDERS[index]["id"])
-	_refresh_styles()
-	_apply_live()
-
-
 func _select_height(index: int) -> void:
 	_height_index = index
 	_height = float(HEIGHTS[index]["value"])
@@ -243,7 +224,6 @@ func _select_hair(index: int) -> void:
 
 
 func _refresh_styles() -> void:
-	_update_styles(_gender_buttons, _gender_index)
 	_update_styles(_height_buttons, _height_index)
 	_update_styles(_build_buttons, _build_index)
 	_update_styles(_hair_buttons, _hair_index)
@@ -257,13 +237,6 @@ func _update_styles(buttons: Array[Button], selected: int) -> void:
 func _apply_live() -> void:
 	if _player != null and _player.has_method("apply_appearance"):
 		_player.apply_appearance(_gender, _height, _build, _hair_color)
-
-
-func _find_gender_index(gender: String) -> int:
-	for i in GENDERS.size():
-		if str(GENDERS[i]["id"]) == gender:
-			return i
-	return 0
 
 
 func _find_hair_index(color: Color) -> int:

@@ -15,6 +15,14 @@ Formato:
 
 ---
 
+## D013 — Corpo do arqueiro (rig Mixamo) + cabeça 2D em billboard
+
+- **Data:** 2026-12-14
+- **Status:** aceita
+- **Contexto:** o pacote `personagens/1` trouxe um corpo de arqueiro **sem cabeça** (as referências são intencionalmente decapitadas) e folhas 2D de rostos e penteados. O corpo usa um rig **Mixamo de 65 ossos** (`mixamorig:*`), diferente da UAL/Quaternius, que exigia retarget. O humano escolheu montar a cabeça em camadas 2D.
+- **Decisão:** o corpo do arqueiro substitui o Quaternius. O rig é o Mixamo (`mixamorig_*` no Godot); a UAL, os 3 clipes espanhóis e os 2 FBX Mixamo são retargetados por delta e assados **dentro de `archer.glb`** (48 clipes, só rotação). A cabeça é um atlas 2D de 4 vistas (frente, 3/4, perfil, costas) preso ao osso `mixamorig_Head`, com o cabelo tingido por máscara e a vista escolhida pelo ângulo câmera/personagem. Um herói só: altura, porte e cor de cabelo são escolhíveis; não há raça nem gênero.
+- **Consequências:** o `PlayerVisual` não usa mais a UAL em runtime nem a textura de sobrevivente; o GLB é a fonte única do corpo e dos clipes. Clipe novo precisa ser assado no rig Mixamo (`tools/blender/bake_animations.py`). O billboard é feito girando o `Sprite3D` no eixo Y em código, porque o material próprio não recebe o billboard nativo. A tela de criação perdeu o seletor de gênero. D007 fica substituída.
+
 ## D012 — Cel shading no personagem (flat + contorno)
 
 - **Data:** 2026-12-09
@@ -66,7 +74,7 @@ Formato:
 ## D007 — Personagem único com base Quaternius de 65 ossos (Plano B)
 
 - **Data:** 2026-12-06
-- **Status:** aceita
+- **Status:** substituída por D013
 - **Contexto:** o pacote `human_apose` do forge2D não chegou (pasta vazia) e o projeto precisava do personagem jogável. O GDD externo previa 9 raças, mas este projeto terá **um único personagem principal**, com características físicas escolhidas pelo jogador.
 - **Decisão:** adotar o **Plano B**: usar o corpo Superhero do Universal Base Characters (Quaternius) como placeholder e base de rig, em **3D texturizado**, com o **esqueleto de 65 ossos** da Universal Animation Library. A UAL toca direto, sem retarget nem `SkeletonProfileHumanoid`/`BoneMap`. O visual é montado por `scripts/PlayerVisual.gd`; a customização expõe `setup(gender, height, build, hair_color)` e `Player.apply_appearance(...)`.
 - **Consequências:** não haverá troca de raça no jogo. Quando o pacote do forge2D chegar, ele substitui a malha mantendo o mesmo esqueleto e a UAL. A textura realista do Quaternius é provisória; a textura pixel art de naufrágio e a tela de criação de personagem ficam para as frentes de arte/UI. O filtro nearest é aplicado em runtime no `PlayerVisual`; o Root Type do glTF continua o padrão (o `Skeleton3D` é localizado por nome, o que é mais robusto para a UAL).
