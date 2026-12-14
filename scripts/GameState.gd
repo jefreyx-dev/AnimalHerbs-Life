@@ -268,6 +268,12 @@ func fuse_herbbeast_with_dna(hb_index: int, dna_item_id: String, use_crystal: bo
 		hb["genes"]["limb_style"] = "claws"
 		hb["genes"]["secondary_color"] = hb["genes"]["secondary_color"].lerp(Color(0.95, 0.56, 0.16), 0.55)
 		hb["skills"].append({"name": "Garra da Selva", "rank": dna_rank, "power": 34, "mutant_bonus": 0.0, "locked": use_crystal})
+	elif animal_id == "javali":
+		hb["name"] = hb["name"] + "-Javali"
+		hb["genes"]["head_shape"] = "fanged"
+		hb["genes"]["primary_color"] = hb["genes"]["primary_color"].lerp(Color(0.42, 0.26, 0.16), 0.5)
+		hb["genes"]["secondary_color"] = hb["genes"]["secondary_color"].lerp(Color(0.72, 0.34, 0.20), 0.5)
+		hb["skills"].append({"name": "Investida de Presas", "rank": dna_rank, "power": 38, "mutant_bonus": 0.0, "locked": use_crystal})
 	else:
 		hb["name"] = hb["name"] + "-Coral"
 		hb["genes"]["body_shape"] = "serpent"

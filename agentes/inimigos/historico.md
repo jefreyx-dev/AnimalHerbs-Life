@@ -21,3 +21,11 @@
 - Commit(s): `864df65` feat(mobs): integra animais zumbis no mundo
 - Aprendizado: o GLB mantém os nomes dos nós e materiais; dá para animar sem rig. O `player_toon` precisa de fill extra para mobs pequenos na sombra.
 
+## 2026-12-14 (chefe javali)
+
+- Fez: rigou o javali estático com a armadura do Bull no Blender headless, criou pesos por distância, reduziu texturas 4096→1024, exportou GLB com seis clipes e integrou como `GiantMob`/`JavaliVisual`; adicionou drop `dna_javali`.
+- Resultado: chefe de 2,1 m no mundo em `(-20, 0, 17)`, 420 HP, 26 ATK, cabeçada antes da batalha; `javali.glb` caiu de 41,6 MB para 6,3 MB.
+- Commit(s): pendente nesta sessão.
+- Aprendizado: `ARMATURE_AUTO` falhou silenciosamente na malha Meshy (peso zero); pesos manuais resolvem. `image.scale()` não afeta o export glTF enquanto a imagem estiver packed — recarregar do disco antes de exportar.
+
+

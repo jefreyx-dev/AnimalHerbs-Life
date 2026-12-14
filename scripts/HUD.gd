@@ -427,6 +427,7 @@ func _refresh_side_panel() -> void:
 			frow.add_theme_constant_override("separation", 6)
 			frow.add_child(_mini_btn("+ DNA Tigre", func() -> void: GameState.fuse_herbbeast_with_dna(i, "dna_tiger", use_crystal_check.button_pressed)))
 			frow.add_child(_mini_btn("+ DNA Coral", func() -> void: GameState.fuse_herbbeast_with_dna(i, "dna_coral", use_crystal_check.button_pressed)))
+			frow.add_child(_mini_btn("+ DNA Javali", func() -> void: GameState.fuse_herbbeast_with_dna(i, "dna_javali", use_crystal_check.button_pressed)))
 			fusion_box.add_child(frow)
 
 	if GameState.active_herbbeasts.size() >= 2:

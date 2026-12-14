@@ -269,6 +269,17 @@ func _spawn_entities() -> void:
 	gmob.position = Vector3(13.0, 0.0, 12.0)
 	add_child(gmob)
 
+	# Chefe Javali Cogumelo (GLB rigado no Blender, > 2.5x)
+	var javali := GiantMobScript.new()
+	javali.mob_id = "javali_anciao"
+	javali.mob_name = "Javali Cogumelo Ancião"
+	javali.max_hp = 420.0
+	javali.atk = 26.0
+	javali.dna_drop = "dna_javali"
+	javali.dna_name = "DNA de Javali"
+	javali.position = Vector3(-20.0, 0.0, 17.0)
+	add_child(javali)
+
 func _attach_hud() -> void:
 	var hud_scene := load("res://scenes/HUD.tscn") as PackedScene
 	if hud_scene:

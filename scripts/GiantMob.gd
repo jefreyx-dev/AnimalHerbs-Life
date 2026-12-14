@@ -4,14 +4,28 @@ class_name GiantMob
 ## Colossal mob (> 2.5x player size).
 ## Hears footsteps and chases; on contact triggers Turn-Based Battle!
 ## Stealth behind its back deals 1/5 to 3/5 random max HP damage + Surprise Turn!
+##
+## O id "javali_anciao" usa o GLB rigado do Javali Cogumelo (JavaliVisual) no
+## lugar do rig de caixas; os demais ids continuam no colosso primitivo.
+
+const JavaliVisualScript = preload("res://scripts/JavaliVisual.gd")
+
+const GIANT_SPECS := {
+	"colosso_tigre": {"radius": 1.35, "height": 4.2, "marker": 4.4, "speed": 3.8, "contact": 2.35},
+	"javali_anciao": {"radius": 0.85, "height": 2.1, "marker": 2.8, "speed": 4.2, "contact": 2.0},
+}
 
 @export var mob_id: String = "colosso_tigre"
 @export var mob_name: String = "Colosso Tigre-Raiz Zumbi"
 @export var max_hp: float = 280.0
+@export var atk: float = 22.0
+@export var dna_drop: String = "dna_coral"
+@export var dna_name: String = "DNA de Cobra Coral"
 
 var is_aggro: bool = false
 var _battle_triggered: bool = false
 var visual_rig: Node3D
+var javali_visual: JavaliVisual
 var debug_hitbox: MeshInstance3D
 var aggro_marker: MeshInstance3D
 
@@ -21,17 +35,59 @@ func _ready() -> void:
 	debug_hitbox.visible = GameState.debug_hitboxes_visible
 
 func _build_rig() -> void:
+	var spec := _spec()
+	var height := float(spec["height"])
+	var radius := float(spec["radius"])
+
 	var col := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
-	cap.radius = 1.35
-	cap.height = 4.2
+	cap.radius = radius
+	cap.height = height
 	col.shape = cap
-	col.position = Vector3(0, 2.1, 0)
+	col.position = Vector3(0, height * 0.5, 0)
 	add_child(col)
 
 	visual_rig = Node3D.new()
 	add_child(visual_rig)
 
+	if mob_id == "javali_anciao":
+		javali_visual = JavaliVisualScript.new()
+		visual_rig.add_child(javali_visual)
+		if not javali_visual.setup():
+			visual_rig.remove_child(javali_visual)
+			javali_visual.free()
+			javali_visual = null
+	if javali_visual == null:
+		_build_blockout_visual()
+
+	aggro_marker = MeshInstance3D.new()
+	var amesh := SphereMesh.new()
+	amesh.radius = 0.35
+	aggro_marker.mesh = amesh
+	var amat := StandardMaterial3D.new()
+	amat.albedo_color = Color(1.0, 0.18, 0.12)
+	amat.emission_enabled = true
+	amat.emission = Color(1.0, 0.18, 0.12)
+	aggro_marker.material_override = amat
+	aggro_marker.position = Vector3(0, float(spec["marker"]), 0)
+	aggro_marker.visible = false
+	add_child(aggro_marker)
+
+	var dmat := StandardMaterial3D.new()
+	dmat.albedo_color = Color(0.95, 0.15, 0.45, 0.25)
+	dmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	dmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	debug_hitbox = MeshInstance3D.new()
+	var dmesh := CylinderMesh.new()
+	dmesh.top_radius = radius + 0.25
+	dmesh.bottom_radius = radius + 0.25
+	dmesh.height = height + 0.1
+	debug_hitbox.mesh = dmesh
+	debug_hitbox.material_override = dmat
+	debug_hitbox.position = Vector3(0, height * 0.5, 0)
+	add_child(debug_hitbox)
+
+func _build_blockout_visual() -> void:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.55, 0.16, 0.14)
 	mat.roughness = 0.55
@@ -55,32 +111,8 @@ func _build_rig() -> void:
 	head.position = Vector3(0, 3.2, 0.9)
 	visual_rig.add_child(head)
 
-	aggro_marker = MeshInstance3D.new()
-	var amesh := SphereMesh.new()
-	amesh.radius = 0.35
-	aggro_marker.mesh = amesh
-	var amat := StandardMaterial3D.new()
-	amat.albedo_color = Color(1.0, 0.18, 0.12)
-	amat.emission_enabled = true
-	amat.emission = Color(1.0, 0.18, 0.12)
-	aggro_marker.material_override = amat
-	aggro_marker.position = Vector3(0, 4.4, 0)
-	aggro_marker.visible = false
-	add_child(aggro_marker)
-
-	var dmat := StandardMaterial3D.new()
-	dmat.albedo_color = Color(0.95, 0.15, 0.45, 0.25)
-	dmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	dmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	debug_hitbox = MeshInstance3D.new()
-	var dmesh := CylinderMesh.new()
-	dmesh.top_radius = 1.6
-	dmesh.bottom_radius = 1.6
-	dmesh.height = 4.3
-	debug_hitbox.mesh = dmesh
-	debug_hitbox.material_override = dmat
-	debug_hitbox.position = Vector3(0, 2.15, 0)
-	add_child(debug_hitbox)
+func _spec() -> Dictionary:
+	return GIANT_SPECS.get(mob_id, GIANT_SPECS["colosso_tigre"])
 
 func _physics_process(delta: float) -> void:
 	if _battle_triggered or not is_inside_tree():
@@ -89,6 +121,8 @@ func _physics_process(delta: float) -> void:
 	if not player:
 		return
 
+	var spec := _spec()
+	var contact := float(spec["contact"])
 	var dist := global_position.distance_to(player.global_position)
 	if not is_aggro and dist <= player.noise_radius + 3.0:
 		is_aggro = true
@@ -97,10 +131,11 @@ func _physics_process(delta: float) -> void:
 	if is_aggro:
 		var dir := (player.global_position - global_position)
 		dir.y = 0
-		if dir.length() > 2.35:
+		if dir.length() > contact:
 			dir = dir.normalized()
-			velocity.x = dir.x * 3.8
-			velocity.z = dir.z * 3.8
+			var speed := float(spec["speed"])
+			velocity.x = dir.x * speed
+			velocity.z = dir.z * speed
 			visual_rig.rotation.y = lerp_angle(visual_rig.rotation.y, atan2(dir.x, dir.z), delta * 6.0)
 		else:
 			_start_turn_battle(false, 0.0)
@@ -115,9 +150,14 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	move_and_slide()
 
+	if javali_visual != null:
+		javali_visual.set_speed(Vector2(velocity.x, velocity.z).length())
+
 func take_hit(_damage: float, from_pos: Vector3, is_stealth: bool) -> void:
 	if _battle_triggered:
 		return
+	if javali_visual != null:
+		javali_visual.play_hit()
 	# Check if player attacked from behind in stealth!
 	var forward := visual_rig.global_transform.basis.z.normalized()
 	var to_player := (from_pos - global_position).normalized()
@@ -130,10 +170,14 @@ func take_hit(_damage: float, from_pos: Vector3, is_stealth: bool) -> void:
 
 func _start_turn_battle(surprise: bool, surprise_dmg_ratio: float) -> void:
 	_battle_triggered = true
+	if javali_visual != null:
+		# Deixa a cabeçada aparecer antes da troca de cena.
+		javali_visual.play_attack()
+		await get_tree().create_timer(0.85).timeout
 	GameState.battle_context = {
 		"active": true,
 		"enemies": [
-			{"name": mob_name, "max_hp": max_hp, "hp": max_hp * (1.0 - surprise_dmg_ratio), "atk": 22.0, "dna_drop": "dna_coral", "dna_name": "DNA de Cobra Coral"}
+			{"name": mob_name, "max_hp": max_hp, "hp": max_hp * (1.0 - surprise_dmg_ratio), "atk": atk, "dna_drop": dna_drop, "dna_name": dna_name}
 		],
 		"surprise_turn": surprise,
 		"surprise_damage_ratio": surprise_dmg_ratio,

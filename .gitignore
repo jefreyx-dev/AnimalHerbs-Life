@@ -10,6 +10,7 @@ export_presets.cfg
 autoshot.flag
 *.tmp
 *.bak
+*.blend1
 
 # Sistema operacional
 Thumbs.db
