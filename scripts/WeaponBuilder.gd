@@ -238,8 +238,10 @@ static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
 	st.add_vertex(c)
 
 
-## Aljava simples: tubo de couro com boca dourada e três flechas com penas.
-## Fica presa às costas; o chamador posiciona e inclina.
+## Aljava: tubo de couro com boca dourada e três flechas com penas escuras.
+## Fica presa às costas; o chamador posiciona e inclina. Deliberadamente
+## pequena e baixa: antes ela subia atrás da cabeça e as penas claras pareciam
+## uma mão levantada.
 static func build_quiver(materials: Dictionary) -> Node3D:
 	var leather: Material = materials["leather"]
 	var gold: Material = materials["gold"]
@@ -252,9 +254,9 @@ static func build_quiver(materials: Dictionary) -> Node3D:
 	var tube := MeshInstance3D.new()
 	tube.name = "Tube"
 	var tube_mesh := CylinderMesh.new()
-	tube_mesh.top_radius = 0.044
-	tube_mesh.bottom_radius = 0.038
-	tube_mesh.height = 0.34
+	tube_mesh.top_radius = 0.032
+	tube_mesh.bottom_radius = 0.026
+	tube_mesh.height = 0.26
 	tube_mesh.radial_segments = 10
 	tube_mesh.rings = 1
 	tube.mesh = tube_mesh
@@ -264,54 +266,120 @@ static func build_quiver(materials: Dictionary) -> Node3D:
 	var rim := MeshInstance3D.new()
 	rim.name = "Rim"
 	var rim_mesh := CylinderMesh.new()
-	rim_mesh.top_radius = 0.048
-	rim_mesh.bottom_radius = 0.046
-	rim_mesh.height = 0.030
+	rim_mesh.top_radius = 0.036
+	rim_mesh.bottom_radius = 0.034
+	rim_mesh.height = 0.022
 	rim_mesh.radial_segments = 10
 	rim_mesh.rings = 1
 	rim.mesh = rim_mesh
 	rim.material_override = gold
-	rim.position = Vector3(0.0, 0.160, 0.0)
+	rim.position = Vector3(0.0, 0.122, 0.0)
 	root.add_child(rim)
 
 	var bottom := MeshInstance3D.new()
 	bottom.name = "Bottom"
 	var bottom_mesh := CylinderMesh.new()
-	bottom_mesh.top_radius = 0.040
-	bottom_mesh.bottom_radius = 0.034
-	bottom_mesh.height = 0.026
+	bottom_mesh.top_radius = 0.029
+	bottom_mesh.bottom_radius = 0.024
+	bottom_mesh.height = 0.020
 	bottom_mesh.radial_segments = 10
 	bottom_mesh.rings = 1
 	bottom.mesh = bottom_mesh
 	bottom.material_override = gold
-	bottom.position = Vector3(0.0, -0.166, 0.0)
+	bottom.position = Vector3(0.0, -0.128, 0.0)
 	root.add_child(bottom)
 
-	var offsets := [Vector3(-0.018, 0.0, 0.010), Vector3(0.017, 0.0, -0.009), Vector3(0.0, 0.0, 0.019)]
+	var offsets := [Vector3(-0.013, 0.0, 0.008), Vector3(0.013, 0.0, -0.007), Vector3(0.0, 0.0, 0.013)]
 	for i in offsets.size():
 		var off: Vector3 = offsets[i]
 		var shaft := MeshInstance3D.new()
 		shaft.name = "ArrowShaft%d" % i
 		var shaft_mesh := CylinderMesh.new()
-		shaft_mesh.top_radius = 0.0038
-		shaft_mesh.bottom_radius = 0.0038
-		shaft_mesh.height = 0.40
+		shaft_mesh.top_radius = 0.0032
+		shaft_mesh.bottom_radius = 0.0032
+		shaft_mesh.height = 0.31
 		shaft_mesh.radial_segments = 5
 		shaft_mesh.rings = 1
 		shaft.mesh = shaft_mesh
 		shaft.material_override = wood
-		shaft.position = off + Vector3(0.0, 0.05, 0.0)
+		shaft.position = off + Vector3(0.0, 0.035, 0.0)
 		root.add_child(shaft)
 
 		for f in 2:
 			var vane := MeshInstance3D.new()
 			vane.name = "Fletch%d_%d" % [i, f]
 			var vane_mesh := BoxMesh.new()
-			vane_mesh.size = Vector3(0.022, 0.058, 0.003)
+			vane_mesh.size = Vector3(0.016, 0.040, 0.003)
 			vane.mesh = vane_mesh
 			vane.material_override = fletch
-			vane.position = off + Vector3(0.0, 0.196, 0.0)
+			vane.position = off + Vector3(0.0, 0.158, 0.0)
 			vane.rotation_degrees = Vector3(0.0, 90.0 * f + 30.0 * i, 0.0)
 			root.add_child(vane)
+
+	return root
+
+
+## Flecha voando: aponta para -Z (o "para frente" do Node3D no look_at).
+## O comprimento total é ~0,72 m; o chamador escala se precisar.
+static func build_arrow(materials: Dictionary) -> Node3D:
+	var gold: Material = materials["gold"]
+	var wood: Material = materials["wood"]
+	var fletch: Material = materials["fletch"]
+
+	var root := Node3D.new()
+	root.name = "ArrowModel"
+
+	var shaft := MeshInstance3D.new()
+	shaft.name = "Shaft"
+	var shaft_mesh := CylinderMesh.new()
+	shaft_mesh.top_radius = 0.006
+	shaft_mesh.bottom_radius = 0.006
+	shaft_mesh.height = 0.62
+	shaft_mesh.radial_segments = 6
+	shaft_mesh.rings = 1
+	shaft.mesh = shaft_mesh
+	shaft.material_override = wood
+	shaft.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+	root.add_child(shaft)
+
+	var tip := MeshInstance3D.new()
+	tip.name = "Tip"
+	var tip_mesh := CylinderMesh.new()
+	tip_mesh.top_radius = 0.0
+	tip_mesh.bottom_radius = 0.022
+	tip_mesh.height = 0.085
+	tip_mesh.radial_segments = 4
+	tip_mesh.rings = 1
+	tip.mesh = tip_mesh
+	tip.material_override = gold
+	tip.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	tip.position = Vector3(0.0, 0.0, -0.345)
+	root.add_child(tip)
+
+	var nock := MeshInstance3D.new()
+	nock.name = "Nock"
+	var nock_mesh := CylinderMesh.new()
+	nock_mesh.top_radius = 0.008
+	nock_mesh.bottom_radius = 0.008
+	nock_mesh.height = 0.025
+	nock_mesh.radial_segments = 6
+	nock_mesh.rings = 1
+	nock.mesh = nock_mesh
+	nock.material_override = gold
+	nock.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+	nock.position = Vector3(0.0, 0.0, 0.312)
+	root.add_child(nock)
+
+	for f in 3:
+		var angle := float(f) * TAU / 3.0 + 0.5
+		var vane := MeshInstance3D.new()
+		vane.name = "Fletch%d" % f
+		var vane_mesh := BoxMesh.new()
+		vane_mesh.size = Vector3(0.046, 0.004, 0.085)
+		vane.mesh = vane_mesh
+		vane.material_override = fletch
+		vane.position = Vector3(cos(angle) * 0.026, sin(angle) * 0.026, 0.252)
+		vane.rotation.z = angle
+		root.add_child(vane)
 
 	return root

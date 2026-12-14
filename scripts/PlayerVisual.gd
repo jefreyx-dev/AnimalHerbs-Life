@@ -17,6 +17,7 @@ const HEAD_ATLAS := "res://assets/characters/archer/head/head_atlas.png"
 const HEAD_MASK := "res://assets/characters/archer/head/head_hair_mask.png"
 const HEAD_SHADER := preload("res://assets/shaders/head_billboard.gdshader")
 const WeaponBuilderScript = preload("res://scripts/WeaponBuilder.gd")
+const AimPoseModifierScript = preload("res://scripts/AimPoseModifier.gd")
 
 const TOON_SHADER := preload("res://assets/shaders/player_toon.gdshader")
 const OUTLINE_COLOR := Color(0.07, 0.02, 0.04)
@@ -41,6 +42,16 @@ const TARGET_HEIGHT := 1.78
 const BOW_ROTATION := Vector3(0.0, 0.0, 90.0)
 const BOW_POSITION := Vector3(0.0, 0.075, 0.0)
 const BOW_SCALE := 0.94
+
+# Correção de rotação (roll) nos braços para todos os clipes. O retarget por
+# "swing" (só direção) perdia o giro do braço em torno do próprio eixo: as
+# ombreiras e a parte de cima do braço giravam para dentro do peito e parecia
+# faltar o peitoral. +30° no braço esquerdo e -30° no direito abrem os ombros.
+const ARM_TWIST_LEFT_DEG := 42.0
+const ARM_TWIST_RIGHT_DEG := -42.0
+
+# Velocidade com que a pose de mira entra/sai (peso 0..1 por segundo).
+const AIM_BLEND_SPEED := 7.0
 
 # Linhas do atlas da cabeça (4 vistas por linha).
 const EXPR_NEUTRAL := 0
@@ -99,6 +110,12 @@ var _head_material: ShaderMaterial
 var _head_bone := -1
 var _quiver: Node3D
 var _quiver_bone := -1
+var _bow: Node3D
+var _bow_rest := Transform3D.IDENTITY
+var _bow_aiming := false
+var _aim_modifier: SkeletonModifier3D
+var _aim_target := 0.0
+var _aim_weight := 0.0
 var _current := ""
 var _height := 1.4
 var _stride_cache: Dictionary = {}
@@ -141,6 +158,7 @@ func setup(_gender: String = "male", height: float = 1.0, build: float = 1.0,
 
 	_height = (raw_body + 0.24) * _model.scale.y
 	_setup_animations()
+	_setup_aim_modifier()
 	_setup_hand_socket()
 	_setup_head(hair_color)
 	_setup_quiver()
@@ -159,6 +177,10 @@ func _clear() -> void:
 	_head_bone = -1
 	_quiver = null
 	_quiver_bone = -1
+	_bow = null
+	_aim_modifier = null
+	_aim_target = 0.0
+	_aim_weight = 0.0
 	_current = ""
 	_view = VIEW_FRONT
 	_expression = EXPR_NEUTRAL
@@ -193,7 +215,29 @@ func _setup_animations() -> void:
 		var clip := _anim.get_animation(name)
 		if clip != null:
 			_rotations_only(clip, name)
+			_apply_arm_twist(clip)
 	_measure_strides()
+
+
+# Gira os braços em torno do próprio eixo (osso Y local) em todos os clipes.
+# O retarget por direção não carrega o roll; sem isto as ombreiras caíam para
+# dentro do peito em Idle/Walk. O giro é multiplicado à direita do key, o que
+# preserva a direção do osso (ver AimPoseModifier para a mesma ideia em runtime).
+func _apply_arm_twist(anim: Animation) -> void:
+	for i in anim.get_track_count():
+		if anim.track_get_type(i) != Animation.TYPE_ROTATION_3D:
+			continue
+		var path := str(anim.track_get_path(i))
+		var twist := Quaternion.IDENTITY
+		if path.ends_with(":mixamorig_LeftArm"):
+			twist = Quaternion(Vector3.UP, deg_to_rad(ARM_TWIST_LEFT_DEG))
+		elif path.ends_with(":mixamorig_RightArm"):
+			twist = Quaternion(Vector3.UP, deg_to_rad(ARM_TWIST_RIGHT_DEG))
+		else:
+			continue
+		for k in anim.track_get_key_count(i):
+			var q: Quaternion = anim.track_get_key_value(i, k)
+			anim.track_set_key_value(i, k, (q * twist).normalized())
 
 
 # Os clipes vêm do Blender com trilhas de posição em todos os ossos (o GLB
@@ -350,6 +394,22 @@ func head_view() -> int:
 	return _view
 
 
+## Entra/sai da pose de arco (puxar a corda). O modificador mistura com o clipe
+## atual, então andar mirando continua animado.
+func set_aiming(active: bool) -> void:
+	_aim_target = 1.0 if active else 0.0
+
+
+## Peso atual da pose de mira (0..1), útil para HUD/testes.
+func aim_weight() -> float:
+	return _aim_weight
+
+
+## Nó do arco, para a flecha sair do punho certo.
+func bow_node() -> Node3D:
+	return _bow
+
+
 ## Expressão atual da cabeça 2D (linha do atlas; ver EXPR_*).
 func expression() -> int:
 	return _expression
@@ -444,9 +504,48 @@ func _apply_head_frame() -> void:
 func _process(delta: float) -> void:
 	if _expression_hold > 0.0:
 		_expression_hold = maxf(0.0, _expression_hold - delta)
+	_aim_weight = move_toward(_aim_weight, _aim_target, delta * AIM_BLEND_SPEED)
+	if _aim_modifier != null:
+		_aim_modifier.influence = _aim_weight
+	_update_bow_aim()
 	_update_head_transform()
 	_update_head_view()
 	_update_quiver_transform()
+
+
+## Mirando, o arco deixa de seguir o roll da mão e é alinhado em mundo: limbos
+## na vertical (eixo Y), corda do lado do arqueiro e a flecha apontando para a
+## frente do personagem. Fora da mira ele volta ao encaixe da mão.
+func _update_bow_aim() -> void:
+	if _bow == null or _weapon_pivot == null:
+		return
+	if _aim_weight <= 0.001:
+		if _bow_aiming:
+			_bow.transform = _bow_rest
+			_bow_aiming = false
+		return
+	_bow_aiming = true
+	var hand_index := _skeleton.find_bone(BONE_HAND) if _skeleton != null else -1
+	var aim_dir := global_transform.basis.z
+	aim_dir.y = 0.0
+	if aim_dir.length_squared() < 1e-6:
+		aim_dir = Vector3.FORWARD
+	aim_dir = aim_dir.normalized()
+	var up := Vector3.UP
+	var z_axis := aim_dir.cross(up).normalized()
+	var aim_basis := Basis(aim_dir, up, z_axis)
+	var hand_world := _bow.global_position
+	if hand_index >= 0:
+		hand_world = _skeleton.global_transform * _skeleton.get_bone_global_pose(hand_index).origin
+	# O arco encostado na palma, meio passo à frente do punho.
+	var aim_pos := hand_world + aim_dir * (0.045 * _model.scale.y) + up * (0.01 * _model.scale.y)
+	# Transformação "no punho" para misturar quando a mira entra/sai.
+	var attached := _weapon_pivot.global_transform * _bow_rest
+	var from_basis := attached.basis.orthonormalized()
+	var q := from_basis.get_rotation_quaternion().slerp(
+		aim_basis.get_rotation_quaternion(), _aim_weight)
+	var pos := attached.origin.lerp(aim_pos, _aim_weight)
+	_bow.global_transform = Transform3D(Basis(q) * Basis.from_scale(Vector3.ONE * BOW_SCALE), pos)
 
 
 func _update_head_transform() -> void:
@@ -490,11 +589,22 @@ func _update_head_view() -> void:
 	_head.flip_h = angle < -0.01 and view != VIEW_BACK
 
 
+## Posa de mira: modificador preso ao esqueleto, desligado até o Player mirar.
+func _setup_aim_modifier() -> void:
+	if _skeleton == null:
+		return
+	_aim_modifier = AimPoseModifierScript.new()
+	_aim_modifier.name = "AimPose"
+	_aim_modifier.set("character", self)
+	_aim_modifier.influence = 0.0
+	_skeleton.add_child(_aim_modifier)
+
+
 # --- Arma -------------------------------------------------------------
 
 # Arco recurvo procedural preso ao punho direito. O arco é a arma do arqueiro;
-# o ataque atual (Sword_Attack) vira uma marretada com o arco até o combate a
-# distância existir. A aljava vai nas costas.
+# o ataque corpo a corpo vira uma marretada com ele, e mirando ele dispara
+# flechas (ArcheryController). A aljava vai nas costas.
 func _build_bow() -> void:
 	if _weapon_pivot == null:
 		return
@@ -507,6 +617,9 @@ func _build_bow() -> void:
 	bow.position = BOW_POSITION
 	bow.scale = Vector3.ONE * BOW_SCALE
 	_weapon_pivot.add_child(bow)
+	_bow = bow
+	_bow_rest = Transform3D(Basis.from_euler(bow.rotation).scaled(bow.scale), bow.position)
+	_bow_aiming = false
 
 
 func _setup_quiver() -> void:
@@ -517,10 +630,10 @@ func _setup_quiver() -> void:
 		push_warning("PlayerVisual: osso %s não encontrado" % BONE_SPINE2)
 		return
 	_quiver = WeaponBuilderScript.build_quiver({
-		"leather": _toon_flat(Color(0.34, 0.23, 0.15)),
-		"gold": _toon_flat(Color(0.80, 0.60, 0.22)),
-		"wood": _toon_flat(Color(0.52, 0.36, 0.20)),
-		"fletch": _toon_flat(Color(0.80, 0.72, 0.55)),
+		"leather": _toon_flat(Color(0.30, 0.20, 0.13)),
+		"gold": _toon_flat(Color(0.78, 0.58, 0.20)),
+		"wood": _toon_flat(Color(0.50, 0.34, 0.18)),
+		"fletch": _toon_flat(Color(0.52, 0.19, 0.13)),
 	})
 	add_child(_quiver)
 	_update_quiver_transform()
@@ -535,9 +648,11 @@ func _update_quiver_transform() -> void:
 	var spine_world := _skeleton.global_transform * bone.origin
 	var body := global_transform.basis
 	var s := _model.scale.y
-	_quiver.global_position = spine_world - body.z * (0.17 * s) \
-		+ body.y * (0.02 * s) + body.x * (0.06 * s)
-	var tilt := Basis.from_euler(Vector3(deg_to_rad(14.0), 0.0, deg_to_rad(-20.0)))
+	# Meio das costas, abaixo das escápulas: a boca da aljava fica no ombro,
+	# longe da cabeça (antes as penas pareciam uma mão levantada).
+	_quiver.global_position = spine_world - body.z * (0.15 * s) \
+		- body.y * (0.06 * s) + body.x * (0.055 * s)
+	var tilt := Basis.from_euler(Vector3(deg_to_rad(10.0), 0.0, deg_to_rad(-24.0)))
 	_quiver.global_transform.basis = body * tilt
 	_quiver.scale = Vector3.ONE * s
 

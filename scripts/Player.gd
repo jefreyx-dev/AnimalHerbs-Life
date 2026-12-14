@@ -9,6 +9,7 @@ signal interact_prompt_changed(text: String)
 
 const MeshBuilder = preload("res://scripts/CreatureMeshBuilder.gd")
 const PlayerVisualScript = preload("res://scripts/PlayerVisual.gd")
+const ArcheryControllerScript = preload("res://scripts/ArcheryController.gd")
 
 @export var walk_speed: float = 6.2
 @export var sprint_speed: float = 9.6
@@ -26,6 +27,8 @@ var hitstop_timer: float = 0.0
 var camera_shake: float = 0.0
 var death_timer: float = 0.0
 var interact_timer: float = 0.0
+var aiming: bool = false
+var archery: Node
 
 var visual_rig: Node3D
 var player_visual
@@ -54,6 +57,8 @@ func _ready() -> void:
 	GameState.herbbeasts_changed.connect(_rebuild_companion)
 	GameState.debug_hitbox_toggled.connect(_on_debug_toggled)
 	_on_debug_toggled(GameState.debug_hitboxes_visible)
+	archery = ArcheryControllerScript.new()
+	add_child(archery)
 
 func _build_body_collider() -> void:
 	var col := CollisionShape3D.new()
@@ -249,6 +254,11 @@ func _physics_process(delta: float) -> void:
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	camera_shake = maxf(0.0, camera_shake - delta * 3.5)
 
+	# Mirar com o arco (botao direito). A mira bloqueia o golpe corpo a corpo e
+	# deixa o ArcheryController disparar flechas; ver scripts/ArcheryController.gd.
+	aiming = not is_attacking and death_timer <= 0.0 and interact_timer <= 0.0 \
+		and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+
 	var input_dir := Vector2(
 		Input.get_action_strength("move_right") - Input.get_action_strength("move_left"),
 		Input.get_action_strength("move_down") - Input.get_action_strength("move_up")
@@ -275,6 +285,10 @@ func _physics_process(delta: float) -> void:
 		_target_rig_scale = Vector3.ONE
 	else:
 		_target_rig_scale = Vector3.ONE
+
+	# Mirando, o heroi anda devagar para a flecha nao sair em corrida.
+	if aiming and input_dir.length() > 0.1:
+		move_speed = minf(move_speed, walk_speed * 0.55)
 
 	if not wants_sprint:
 		GameState.player_stamina = minf(GameState.player_max_stamina, GameState.player_stamina + 16.0 * delta)
@@ -305,7 +319,7 @@ func _physics_process(delta: float) -> void:
 	visual_rig.scale = visual_rig.scale.lerp(_target_rig_scale, delta * 14.0)
 	_update_locomotion(input_dir.length() > 0.1, wants_sprint, move_speed)
 
-	if Input.is_action_just_pressed("attack") and attack_cooldown <= 0.0 and not is_attacking:
+	if Input.is_action_just_pressed("attack") and attack_cooldown <= 0.0 and not is_attacking and not aiming:
 		_perform_attack()
 		if not is_inside_tree():
 			return

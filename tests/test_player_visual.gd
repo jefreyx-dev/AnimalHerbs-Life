@@ -118,6 +118,25 @@ func _run() -> void:
 		_check(anim.current_animation == "Walk", "toca Walk ao andar")
 		_check(anim.is_playing(), "AnimationPlayer está tocando")
 
+	# Mira: pose procedural no esqueleto, arco vertical e aljava pequena.
+	_check(visual.skeleton().get_node_or_null("AimPose") != null,
+		"esqueleto tem modificador de mira")
+	_check(visual.bow_node() != null, "expõe o nó do arco")
+	var quiver := visual.find_child("Quiver", true, false) as Node3D
+	_check(quiver != null and quiver.get_node_or_null("Tube") != null,
+		"aljava tem tubo")
+	visual.play_idle()
+	visual.set_aiming(true)
+	await create_timer(0.45).timeout
+	_check(visual.aim_weight() > 0.8, "peso da pose de mira sobe (%.2f)" % visual.aim_weight())
+	if visual.bow_node() != null:
+		var bow_axis := visual.bow_node().global_transform.basis.y.normalized()
+		_check(absf(bow_axis.dot(Vector3.UP)) > 0.9,
+			"arco fica vertical durante a mira (%.2f)" % bow_axis.dot(Vector3.UP))
+	visual.set_aiming(false)
+	await create_timer(0.3).timeout
+	_check(visual.aim_weight() < 0.2, "peso da pose de mira desce ao soltar")
+
 	var tinted := PlayerVisualScript.new()
 	root.add_child(tinted)
 	var red_hair := Color(0.62, 0.24, 0.12)
