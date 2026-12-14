@@ -140,3 +140,21 @@
   runtime exige duplicar a biblioteca. O `_process` roda antes do
   `SkeletonModifier3D`, entao posicao de osso posado precisa ser publicada pelo
   modificador.
+
+## 2026-12-14 (sessao 3, frente do ombro)
+
+- Fez: o humano circulou a parte anterior do ombro (entre a ombreira e o peito)
+  dizendo que estava encolhida ou ausente. Em jogo a causa era o excesso de
+  correcao: 42 de twist + 9 de inclinacao levantavam a aba da ombreira e abriam a
+  frente do ombro. O twist caiu para 24 e a inclinacao do `ArmPose` para 3,
+  mantendo a abducao de 4 para tirar o braco de tras da capa. O teste do
+  `ArmPose` passou a checar tambem a abducao (a frente nao pode ser trocada por
+  uma inclinacao exagerada).
+- Resultado: `test_player_visual`, `test_archery`, `test_character_creation` e
+  `test_player_states` com 0 falhas; previews e capturas do jogo regenerados.
+  Persistiu a dobra funda da malha na pose de bind (sem animacao), que e do asset
+  e nao da pose.
+- Commit(s): `b1bb9a7`.
+- Aprendizado: a correcao do roll e sensivel; passar do ponto abre a frente do
+  ombro em vez de so abrir o peito. Pose procedural tambem pode esconder a
+  anatomia (inclinar o braco para frente levanta a aba da ombreira).

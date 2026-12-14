@@ -27,8 +27,10 @@ raças e sem gênero). Colisão, câmera, ataque e game feel existentes não mud
 5. **Expressões:** atlas de 5 linhas (neutra, ataque, corrida, dano, morte)
    escolhidas pelo estado do Player; o penteado é preservado por composição.
 6. **Braços:** o retarget por direção perdia o roll do braço; todos os clipes
-   recebem +42°/-42° em torno do eixo do braço (D015). Sem isso as ombreiras
-   caíam para dentro do peito e o personagem parecia sem peitoral.
+   recebem +24°/-24° em torno do eixo do braço (D015). Sem isso as ombreiras
+   caíam para dentro do peito e o personagem parecia sem peitoral. O ângulo
+   começou em 42° e caiu para 24°: 42° levantava a aba da ombreira e abria uma
+   fresta na frente do ombro.
 7. **Mira e flechas:** mirar é segurar o botão direito; a pose de puxar a corda
    é procedural (`AimPoseModifier`), o arco passa a ser orientado em mundo e a
    flecha sai do punho. O alvo trava no inimigo do `locked_target` ou no mais
@@ -158,8 +160,10 @@ raças e sem gênero). Colisão, câmera, ataque e game feel existentes não mud
   cada setup duplica a biblioteca pristina (`_anim_source_cache`) antes de
   editar.
 - A capa cobre o braço direito no Idle (o braço fica atrás do tecido). O
-  `ArmPoseModifier` inclina os braços ~9° para frente e 4° para fora; na mira
-  ele zera o peso para o `AimPoseModifier` posar os braços por inteiro.
+  `ArmPoseModifier` inclina os braços ~3° para frente e 4° para fora; na mira
+  ele zera o peso para o `AimPoseModifier` posar os braços por inteiro. A
+  inclinação era 9°, mas ela descolava a aba da ombreira e abria a frente do
+  ombro; a abdução é que tira o braço de trás da capa.
 - O arco na mira era posicionado com a mão do Idle: `_update_bow_aim` roda no
   `_process`, antes de o `SkeletonModifier3D` posar o esqueleto. O modificador
   agora guarda `aim_hand_world` e o `PlayerVisual` prende o arco nessa mão.

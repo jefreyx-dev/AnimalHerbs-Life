@@ -99,17 +99,19 @@
 ## Mira, trava e flecha (2026-12-14, sessão 3)
 
 - **Roll dos braços:** `PlayerVisual._apply_arm_twist()` pós-multiplica cada key
-  por `Quaternion(Vector3.UP, ±42°)` (`ARM_TWIST_LEFT/RIGHT_DEG`) no braço e
+  por `Quaternion(Vector3.UP, ±24°)` (`ARM_TWIST_LEFT/RIGHT_DEG`) no braço e
   pré-multiplica o inverso no antebraço. Preserva a direção do osso; sem o
   inverso, a mão era puxada para dentro. Sem o twist, as ombreiras caem para o
-  peito.
+  peito. 42° deixava a aba da ombreira alta e abria a frente do ombro (a parte
+  anterior do braço parecia faltar); 24° abre sem descolar a aba.
 - **Twist não pode acumular:** o `PackedScene` do GLB é cacheado e a biblioteca
   de animações é compartilhada entre instâncias. `setup` duplica a biblioteca
   pristina (`_anim_source_cache`) antes de editar; sem isso, a prévia da criação
   + `apply_appearance` aplicavam 84° em jogo.
 - **Braço atrás da capa:** no Idle o braço direito fica atrás do tecido e o arco
-  some. `ArmPoseModifier` (nó `ArmPose`) inclina os braços ~9° para frente e 4°
+  some. `ArmPoseModifier` (nó `ArmPose`) inclina os braços ~3° para frente e 4°
   para fora; com mira, `influence = 1 - aim_weight` cede a vez ao `AimPose`.
+  A inclinação era 9° e descolava a aba da ombreira; a abdução resolve a capa.
 - **Aljava:** tubo 0,26 m, r≈0,03, penas escuras, ~0,06 m mais baixa. Penas
   claras junto à cabeça pareciam uma mão levantada.
 - **Mira:** segurar o **botão direito** (`Input.is_mouse_button_pressed`), sem
