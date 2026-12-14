@@ -19,7 +19,7 @@ mundo, retarget por delta (mundo no tronco, swing nos membros), bake/export do
 GLB, atlas 2D de 4 vistas com color bleed e máscara de cabelo, `PlayerVisual`
 novo e previews. Corrigiu os 312 vértices sem peso (esticões) e 1.705 vértices
 da capa que seguiam o antebraço/mão nas costas. Cabeça 2D valida em Idle, Walk
-e Sword_Attack. Commit: a5a8e2\.
+e Sword_Attack. Commit: `2a5a8e2`.
 
 ## Próximo passo
 

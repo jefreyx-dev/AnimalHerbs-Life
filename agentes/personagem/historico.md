@@ -83,7 +83,7 @@
 - Resultado: cabeça acompanha o osso Head em Idle/Walk/Sword_Attack; vistas
   trocam com a câmera; cabelo tinge por máscara; `test_player_visual` e
   `test_character_creation` com 0 falhas. Previews em `docs/personagens/`.
-- Commit(s): a5a8e2\.
+- Commit(s): `2a5a8e2`.
 - Aprendizado: rig Mixamo fica em cm e +Y local é a frente; `BoneAttachment3D`
   herda a escala; billboard nativo não vale com `material_override`; a capa
   tinha 1.705 vértices no antebraço/mão.
