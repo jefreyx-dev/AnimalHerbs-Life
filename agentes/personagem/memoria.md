@@ -2,83 +2,76 @@
 
 ## Padrões do projeto que uso
 
-- `Player.gd` monta o visual em código: cápsula (torso), esfera (cabeça), caixa (espada). A lógica de movimento/combate fica no mesmo `CharacterBody3D` — trocar só o visual.
-- Câmera top-down em 55°, FOV 48; personagem precisa ler bem de cima.
-- Base A-pose em `Projeto Game AI\AnimalsHerblife\human_apose` (forge2D).
+- `Player.gd` monta o visual em código; a lógica de movimento/combate fica no
+  `CharacterBody3D` e o visual só é trocado pelo `PlayerVisual`.
+- O projeto usa **+Z como frente** (hitbox de ataque em z = +1.15).
+- Câmera em terceira pessoa (FOV ~55, olhando de cima/atrás); o personagem
+  precisa ler bem em 1280×720, não só em close.
+- Personagem **único**, sem raças e sem gênero: altura, porte e cor de cabelo.
 
 ## Armadilhas
 
-- Escala em metros: conferir antes de exportar, senão o modelo entra gigante/pequeno.
-- Retarget exige esqueleto Humanoid compatível; rig próprio inventado quebra a Universal Animation Library.
-- Pixel art: filtro nearest; mipmap pode borrar a textura.
+- O rig Mixamo importa em **centímetros** (Armature com escala ~0,0075) e girado
+  90° em X. O eixo "para frente" dos ossos é **+Y local**.
+- `BoneAttachment3D` herda a escala do esqueleto: a arma precisa de compensação
+  (`1/escala`) no pivot.
+- O billboard nativo do `Sprite3D` não funciona com `material_override`; girar
+  o sprite no eixo Y em código.
+- O material do glTF vem com uma superfície só; o toon shader usa o albedo e
+  ignora normal/roughness.
+- `class_name PlayerVisual` não é confiável em headless com cache velho; usar
+  `preload` no `Player.gd`.
+- Blender 5.3: `action.fcurves` não existe mais; assar com `keyframe_insert` e
+  exportar com `export_animation_mode='ACTIONS'`.
 
 ## Caminhos e comandos úteis
 
-- Universal Animation Library: `Projeto Game AI\Universal Animation Library[Standard]`
-- Universal Base Characters: `Projeto Game AI\Universal Base Characters[Standard]`
-- GDD: `Projeto Game AI\GDD - Fase 1 As 9 Raças (v4).docx`
+- Pacote do corpo/cabeça: `Projeto Game AI\AnimalsHerblife\personagens\1`
+  (`modelos/`, `imagens/`, `animacoes/`); build em `personagens\1\build`.
+- Corpo no jogo: `assets/characters/archer/archer.glb` (corpo + 48 clipes).
+- Cabeça: `assets/characters/archer/head/head_atlas.png` + `head_hair_mask.png`.
+- UAL para retarget: `assets/animations/UAL1_Standard.glb`.
+- Build do rig: `blender --background --python tools/blender/build_archer.py --
+  --src ... --out ...`.
+- Bake: `blender --background --python tools/blender/bake_animations.py --
+  --src ... --blend ... --out ... [--clips Idle,Walk]`.
+- Atlas: `python tools/build_head_atlas.py <pasta>`.
+- Teste: `godot --headless --path . --script res://tests/test_player_visual.gd`.
+- Previews: `preview_player_visual.gd`, `preview_hand.gd`,
+  `preview_archer_anim.gd`, `preview_hair_colors.gd`, `preview_game.gd`.
 
 ## Decisões que me afetam
 
-- D005 — UI final vem de assets, não de código
-- D006 — pixel art alta densidade, sem dithering
-- D007 — personagem único, base Quaternius 65 ossos, Plano B aprovado
-- D011 — Bíblia de Arte é a referência visual master (cel shading/flat)
-- D012 — Cel shading no personagem (flat + contorno)
+- D007 — substituída: base Quaternius/UAL saiu de cena.
+- D011 — Bíblia de Arte é a referência visual master (cel shading/flat).
+- D012 — Cel shading no personagem (flat + contorno).
+- D013 — corpo do arqueiro (Mixamo) + cabeça 2D em billboard.
 
-## Pipeline do personagem (2026-12-06)
+## Pipeline do personagem (2026-12-14)
 
-- Corpo: `assets/characters/Superhero_Male_FullBody.gltf` e
-  `Superhero_Female_FullBody.gltf` (Quaternius, 65 ossos).
-- Animações: `assets/animations/UAL1_Standard.glb`. No Godot os clipes perdem o
-  sufixo `_Loop` (`Idle`, `Walk`, `Sprint`, `Sword_Attack`, `Hit_Chest`...).
-- UAL toca direto, sem retarget/Humanoid/BoneMap. Remover trilhas de posição e
-  escala para não ter root motion.
-- O projeto usa **+Z como frente** (hitbox de ataque em z = +1.15); não girar o
-  glTF em `PI`.
-- `Player.gd` faz `preload("res://scripts/PlayerVisual.gd")`; não confiar no
-  `class_name` global em execução headless.
-- Customização: `PlayerVisual.setup(gender, height, build, hair_color)` e
-  `Player.apply_appearance(...)`.
-- Espada: `BoneAttachment3D` no osso `hand_r`; ajuste fino no `WeaponPivot`.
-- Textura provisória: `tools/generate_player_texture.py` (Pillow) gera
-  `T_Superhero_{Male,Female}_Survivor.png` a partir do albedo Quaternius. O
-  `PlayerVisual` troca só o albedo do material cujo caminho contém
-  "superhero"; normal/roughness ficam. Tecido é cinza neutro (53,53,53), então
-  a máscara é "escuro + dessaturado", não "azul > vermelho".
-- Passo natural medido pelos ossos `foot_l`/`foot_r`: Walk 1,02 m/s, Sprint
-  3,51 m/s, Crouch_Fwd 0,82 m/s. `PlayerVisual.play_move(..., move_speed)`
-  acelera o clipe com teto (`MAX_SPEED_SCALE`) para reduzir deslize sem virar
-  blur; o Sprint fica praticamente casado.
-- `tests/calibrate_locomotion.gd` refaz a medição; `tests/test_player_visual.gd`
-  valida o passo e a aceleração.
-- Grip da espada: o osso `hand_r` tem origem no punho e +Y aponta para os dedos.
-  Cabo em y=0,06, guarda em y=0,15, lâmina de 0,15 a 0,93. Close em
-  `tests/preview_hand.gd` (`player_hand_idle.png` / `player_hand_attack.png`).
-- Ataque: `Sword_Attack` tem 1,53 s. Toca a 2,2x (~0,70 s) via
-  `ATTACK_ANIM_SPEED`; `PlayerVisual.attack_duration(speed)` devolve a duração
-  e o `Player` mantém `is_attacking` até o fim. Não cortar o clipe.
+- Corpo: `archer.glb` (42.937 verts, 1,135 m, PBR 1024²). A malha não tem
+  cabeça de propósito; o pescoço é coberto pela camada 2D.
+- Animações: retarget da UAL + 3 `.glb` espanhóis + 2 FBX Mixamo, assadas no
+  rig Mixamo e exportadas dentro do GLB (48 clipes, **só rotação**).
+  `PlayerVisual` remove trilhas de posição/escala em runtime para não ter root
+  motion.
+- Retarget: o tronco usa delta de mundo (preserva yaw/roll do quadril); os
+  membros usam swing (direção do osso), porque as rest poses T/A têm offsets.
+- Ossos no Godot: `mixamorig_Head`, `mixamorig_RightHand`,
+  `mixamorig_LeftFoot`... (o `:` do glTF vira `_`).
+- Cabeça: atlas de 4 vistas (frente/3-4/perfil/costas), `Sprite3D` com
+  `hframes=4`, posicionado no osso Head mas sem herdar a rotação/escala dele.
+  A vista sai do ângulo câmera↔personagem; o perfil/3-4 espelham no lado oposto.
+- Cabelo: o shader `head_billboard.gdshader` tinge pela máscara, multiplicando
+  a luminância do pixel. `Color.WHITE` = manter a pintura original.
+- Cabelo/olhos: a máscara inclui sobrancelhas e íris (a íris escurece junto);
+  evita tingir pele e olhos claros.
+- Espada provisória: `BoneAttachment3D` no `mixamorig_RightHand`; o pivot
+  compensa a escala do esqueleto. Lâmina de 0,60 m (a anterior, 0,78, tocava o
+  chão no personagem menor).
+- Ataque: `Sword_Attack` 1,53 s a 2,2x (~0,70 s); `attack_duration()` mantém o
+  ataque ativo até o fim.
+- Passo natural medido (pés): Walk 0,77 m/s, Sprint 2,65 m/s, Crouch_Fwd
+  0,62 m/s. Os tetos `MAX_SPEED_SCALE` (2,0/2,8/2,0) limitam o blur.
 - `Interact` e `Death01` têm clipe, mas ainda não estão ligados ao gameplay.
-- Teste: `godot --headless --path . --script res://tests/test_player_visual.gd`.
-- Previews: `godot --path . --script res://tests/preview_player_visual.gd` e
-  `preview_game.gd` (geram PNGs em `docs/personagens/`).
-
-## Cel shading (2026-12-09)
-
-- Shader: `assets/shaders/player_toon.gdshader` (`PlayerVisual.TOON_SHADER`).
-- Flat shading por derivadas no fragment (`cross(dFdx(VERTEX), dFdy(VERTEX))`);
-  não precisa reimportar o glTF nem quebrar as normais.
-- Contorno: `next_pass` `StandardMaterial3D` unshaded, `cull_front`, `grow`
-  0,011 m. Olhos/sobrancelhas ficam sem contorno.
-- `light()` usa bandas com piso (`shadow_floor`) + fill colorido; `ATTENUATION`
-  zera em sombra projetada, por isso o fill separado.
-- Rim e fill frontal são multiplicados pelo `ALBEDO`; somar branco deixa o
-  cabelo ruivo rosa.
-- Cabelo: calota + volume da nuca + franja/laterais presos ao `Head`; a sombra
-  projetada do cabelo fica desligada para não marcar o rosto.
-- Criação: `OmniLight3D` de prévia (energia 1,0, alcance 6 m, sem sombra) para o
-  spawn na sombra da copa; removida ao confirmar.
-- Textura pintada e cabelo placeholder continuam provisórios; a bíblia pede
-  blocos de cor e malha facetada.
-- Capturas: `Desktop\AnimalHerbs\prints\cel_flat_female.png` (ruivo) e
-  `cel_flat_00_character_creation.png`.
+- O clipe `A_TPose` é removido da biblioteca em runtime.

@@ -1,62 +1,57 @@
 # Handoff — personagem
 
-_Atualizado: 2026-12-09_
+_Atualizado: 2026-12-14_
 
 ## Estado atual
 
-Plano B executado: base Superhero Quaternius (M/F), 65 ossos, UAL tocando sem
-retarget. O `Player.gd` usa `PlayerVisual`; a espada fica no osso `hand_r`.
-A textura realista foi trocada por uma **provisória de naufrágio**, gerada por
-`tools/generate_player_texture.py` e aplicada em runtime (só o albedo; normal e
-roughness originais continuam). Colisão, câmera, ataque e game feel mantidos.
-O player agora usa **cel shading** (flat shading, bandas duras, sombra colorida
-e contorno) alinhado à Bíblia de Arte (D011/D012); mundo e mobs ainda não.
-Testes headless verdes e screenshots em `docs/personagens/` e
-`Desktop\AnimalHerbs\prints\`.
+O corpo Quaternius foi **substituído pelo arqueiro** do pacote `personagens/1`
+(rig Mixamo, 65 ossos) e a cabeça agora é **2D em camadas**, presa ao osso
+`mixamorig_Head`. As 48 animações (UAL + 3 clipes espanhóis + 2 FBX Mixamo)
+foram retargetadas e assadas dentro de `assets/characters/archer/archer.glb`;
+não há mais UAL em runtime. A criação de personagem oferece altura, porte e
+cabelo (o seletor de gênero saiu). Colisão, câmera, ataque e game feel
+continuam iguais. Testes headless verdes; previews em `docs/personagens/`.
 
 ## Última sessão
 
-Integrou o modelo, as animações da UAL, filtro nearest, o hook de customização
-física e a textura provisória de sobrevivente; registrou a decisão D007. Nas
-sessões seguintes, casou a velocidade da animação com o passo real, corrigiu o
-encaixe da espada e fez o ataque durar o clipe inteiro (2,2x, ~0,70 s). Em
-09/12, a pedido do humano, o player recebeu o shader de cel shading
-(`assets/shaders/player_toon.gdshader`), cabelo placeholder com franja/laterais
-e luz de prévia na criação. Commit: `76c537f art(player): adiciona cel shading
-flat com contorno`.
+Montou o pipeline completo: rig por proxy de voxel, A-pose em coordenadas de
+mundo, retarget por delta (mundo no tronco, swing nos membros), bake/export do
+GLB, atlas 2D de 4 vistas com color bleed e máscara de cabelo, `PlayerVisual`
+novo e previews. Corrigiu os 312 vértices sem peso (esticões) e 1.705 vértices
+da capa que seguiam o antebraço/mão nas costas. Cabeça 2D valida em Idle, Walk
+e Sword_Attack. Commit: a5a8e2\.
 
 ## Próximo passo
 
-1. Estender o cel shading a mobs, itens e cenário (hoje só o player). Reutilizar
-   `player_toon.gdshader` ou uma variante com sombra por material.
-2. Quando o `human_apose` do forge2D chegar, trocar a malha/textura mantendo o
-   esqueleto de 65 ossos e a UAL. A textura pintada atual e o cabelo procedural
-   não seguem a bíblia (blocos de cor + malha facetada).
-3. Passar `Player.apply_appearance(...)` para a tela de criação (agente UI).
-   Já implementado em `CharacterCreation.gd`.
-4. Se o deslize dos pés ainda incomodar, rever `walk_speed`/`sprint_speed`
-   (6,2/9,6 m/s) contra o passo natural (1,02/3,51 m/s).
+1. Revisar os pesos de tecido nos clipes de giro/two-hand
+   (`Charged_Spinning_Attack`, `Idle_2hand`): a capa ainda abre em triângulos
+   em alguns quadros. Ver `tools/blender/build_archer.py` (`fix_back_cloth`,
+   `fix_cloth_weights`).
+2. Decidir a arma do arqueiro: manter a espada provisória ou modelar um arco
+   simples; o arco dourado do pacote tem 542.993 verts.
+3. Usar as expressões faciais da folha (25 rostos) por evento: dano, ataque,
+   morte. Hoje só a neutra está no atlas.
+4. Reavaliar a escala do herói (1,37 m com cabeça) contra mobs e cenário.
 5. Ligar `Interact` e `Death01` quando fizer sentido no gameplay.
 
 ## Bloqueios e dúvidas
 
-- `human_apose` continua vazio; o Quaternius é placeholder.
-- Limites da customização (altura, porte, cabelo, pele) ainda em aberto.
-- A textura pintada e o cabelo procedural são provisórios; a Bíblia de Arte pede
-  blocos de cor e malha facetada.
-- Mundo/mobs ainda não usam o cel shading; a mistura é visível em jogo.
+- Tecido em poses extremas ainda estica; não bloqueia o gameplay atual.
+- O corpo é bem menor que o antigo (1,8 m). Decidir se escala o modelo ou o
+  mundo.
+- A cabeça 2D é uma vista por ângulo (4 no total); não há expressões nem
+  transição suave entre vistas.
 
 ## Onde parei
 
-`docs/planos/em-execucao/2026-12-06-personagem-forge2d.md`, passos 1–8 concluídos;
-9 (malha final) pendente. A UI de criação foi concluída em
-`docs/planos/concluidos/2026-12-09-criacao-personagem.md` e o cel shading em
-`docs/planos/concluidos/2026-12-09-cel-shading-personagem.md`. O grip da espada
-foi validado em close e está correto.
+Plano ativo: `docs/planos/em-execucao/2026-12-14-personagem-arqueiro-cabeca-2d.md`,
+passos 1–9 concluídos; 10–13 pendentes. O plano do Quaternius
+(`2026-12-06-personagem-forge2d.md`) foi movido para `concluidos/` com nota de
+substituição. Decisão nova: D013; D007 substituída.
 
 ## Pendências de repositório
 
-- `project.godot` tem alteração externa (remoção de MSAA) ainda não commitada.
-- A biblioteca externa em `assets/animals`, `assets/enemies`, `assets/items`,
-  `assets/characters/racas` e `UAL1_Standard_RM.glb` está untracked; não faz
-  parte desta frente.
+- Trabalho concorrente não commitado: `project.godot`, `GiantMob.gd`, `HUD.gd`,
+  `InteractableItem.gd`, `MainWorld.gd`, `Player.gd`, `SmallMob.gd`, `Dungeon*`
+  e assets untracked. Não faz parte desta frente; não commitar junto.
+- `tools/blender/__pycache__` é lixo local, não versionar.

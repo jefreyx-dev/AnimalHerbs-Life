@@ -71,3 +71,19 @@
 - Resultado: player alinhado à Bíblia de Arte (D011/D012), validado em 1600×900 e 1280×720; `test_player_visual` e `test_character_creation` com 0 falhas.
 - Commit(s): `76c537f`.
 - Aprendizado: rim/fill somados em branco lavam o cabelo ruivo; multiplicar pelo `ALBEDO` preserva a cor. Sombra projetada do cabelo marcava o rosto — desligar `cast_shadow` do cabelo resolveu. Textura pintada e cabelo procedural ainda não seguem a bíblia.
+
+## 2026-12-14 — arqueiro + cabeça 2D
+
+- Fez: substituiu o Quaternius pelo corpo do arqueiro (`personagens/1`), rig
+  Mixamo de 65 ossos. Ajustou A-pose em coordenadas de mundo, bind por proxy de
+  voxel, correção de pesos (dedos, pernas, tecido das costas). Retarget por
+  delta (mundo no tronco, swing nos membros) e bake de 48 clipes dentro de
+  `archer.glb`. Montou atlas 2D de 4 vistas + máscara de cabelo e integrou no
+  `PlayerVisual`; removeu o gênero da criação; atualizou testes e previews.
+- Resultado: cabeça acompanha o osso Head em Idle/Walk/Sword_Attack; vistas
+  trocam com a câmera; cabelo tinge por máscara; `test_player_visual` e
+  `test_character_creation` com 0 falhas. Previews em `docs/personagens/`.
+- Commit(s): a5a8e2\.
+- Aprendizado: rig Mixamo fica em cm e +Y local é a frente; `BoneAttachment3D`
+  herda a escala; billboard nativo não vale com `material_override`; a capa
+  tinha 1.705 vértices no antebraço/mão.
