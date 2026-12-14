@@ -137,6 +137,29 @@ func _run() -> void:
 	await create_timer(0.3).timeout
 	_check(visual.aim_weight() < 0.2, "peso da pose de mira desce ao soltar")
 
+	# O twist dos braços é aplicado uma vez por setup: a prévia da criação e o
+	# apply_appearance chamam setup duas vezes e não podem acumular o giro.
+	var twist_before = _arm_key(visual.animation_player(), "mixamorig_LeftArm")
+	_check(visual.setup("male"), "segundo setup recarrega o modelo")
+	var twist_after = _arm_key(visual.animation_player(), "mixamorig_LeftArm")
+	_check(twist_before != null and twist_after != null
+		and (twist_before as Quaternion).angle_to(twist_after as Quaternion) < 0.001,
+		"setup repetido não acumula o twist dos braços")
+
+	# Leitura dos braços: o modificador inclina o braço para frente da capa.
+	var arm_mod := visual.skeleton().get_node_or_null("ArmPose")
+	_check(arm_mod != null, "esqueleto tem modificador de leitura dos braços")
+	if arm_mod != null:
+		visual.play_idle()
+		await process_frame
+		var sk := visual.skeleton()
+		var hand_i := sk.find_bone("mixamorig_RightHand")
+		var before := (sk.global_transform * sk.get_bone_global_pose(hand_i).origin).z
+		arm_mod.call("_process_modification")
+		var after := (sk.global_transform * sk.get_bone_global_pose(hand_i).origin).z
+		_check(after > before + 0.03,
+			"braço direito vem para a frente da capa (%.3f -> %.3f)" % [before, after])
+
 	var tinted := PlayerVisualScript.new()
 	root.add_child(tinted)
 	var red_hair := Color(0.62, 0.24, 0.12)
@@ -179,6 +202,20 @@ func _check(condition: bool, label: String) -> void:
 	else:
 		failures += 1
 		printerr("FALHA: " + label)
+
+
+func _arm_key(anim: AnimationPlayer, bone: String):
+	if anim == null:
+		return null
+	var clip := anim.get_animation("Idle")
+	if clip == null:
+		return null
+	for i in clip.get_track_count():
+		if clip.track_get_type(i) != Animation.TYPE_ROTATION_3D:
+			continue
+		if str(clip.track_get_path(i)).ends_with(":" + bone):
+			return clip.track_get_key_value(i, 0)
+	return null
 
 
 func _shader_texture(node: Node, parameter: String) -> Texture2D:

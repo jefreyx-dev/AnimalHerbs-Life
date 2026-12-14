@@ -12,6 +12,13 @@ extends SkeletonModifier3D
 ## Quem define a frente do personagem (o PlayerVisual).
 var character: Node3D
 
+## Posição de mundo da mão do arco depois da pose aplicada. O PlayerVisual lê
+## isto para prender o arco: no `_process` dele o esqueleto ainda está na pose
+## do AnimationPlayer (o modificador roda depois), então ler o osso ali daria a
+## mão do Idle e o arco ficaria flutuando no quadril.
+var aim_hand_world := Vector3.ZERO
+var has_aim_hand := false
+
 ## Direções-alvo do eixo Y de cada osso (o osso aponta para os dedos).
 const POSE := [
 	["mixamorig_RightArm", Vector3(0.20, 0.16, 1.0)],
@@ -56,3 +63,8 @@ func _process_modification() -> void:
 		sk.set_bone_global_pose(index, Transform3D(Basis(q) * pose.basis, pose.origin))
 		# Os filhos (antebraço/mão) precisam enxergar o pai já girado neste quadro.
 		sk.force_update_bone_child_transform(index)
+	# Guarda a mão do arco já na pose final para o PlayerVisual prender o arco.
+	var hand_index := sk.find_bone("mixamorig_RightHand")
+	if hand_index >= 0:
+		aim_hand_world = sk.global_transform * sk.get_bone_global_pose(hand_index).origin
+		has_aim_hand = true

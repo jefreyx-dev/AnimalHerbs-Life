@@ -66,6 +66,14 @@ func _run() -> void:
 	var hand_world := skeleton.global_transform * skeleton.get_bone_global_pose(hand_index).origin
 	_check(hand_world.y > 1.3, "mão da corda sobe até o rosto (y=%.2f)" % hand_world.y)
 
+	# O arco precisa ficar na mão do arco (a pose de mira roda depois do _process).
+	var aim_hand: Vector3 = modifier.get("aim_hand_world")
+	visual.set("_aim_weight", 1.0)
+	visual.call("_update_bow_aim")
+	var bow_pos: Vector3 = visual.bow_node().global_position
+	_check(bow_pos.distance_to(aim_hand) < 0.25,
+		"arco acompanha a mão na mira (%.2f m)" % bow_pos.distance_to(aim_hand))
+
 	# Disparo contra um alvo falso com colisão.
 	var target := _make_target(Vector3(0.0, 0.0, 7.0))
 	main.add_child(target)

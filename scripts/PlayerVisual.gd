@@ -18,6 +18,7 @@ const HEAD_MASK := "res://assets/characters/archer/head/head_hair_mask.png"
 const HEAD_SHADER := preload("res://assets/shaders/head_billboard.gdshader")
 const WeaponBuilderScript = preload("res://scripts/WeaponBuilder.gd")
 const AimPoseModifierScript = preload("res://scripts/AimPoseModifier.gd")
+const ArmPoseModifierScript = preload("res://scripts/ArmPoseModifier.gd")
 
 const TOON_SHADER := preload("res://assets/shaders/player_toon.gdshader")
 const OUTLINE_COLOR := Color(0.07, 0.02, 0.04)
@@ -46,7 +47,7 @@ const BOW_SCALE := 0.94
 # Correção de rotação (roll) nos braços para todos os clipes. O retarget por
 # "swing" (só direção) perdia o giro do braço em torno do próprio eixo: as
 # ombreiras e a parte de cima do braço giravam para dentro do peito e parecia
-# faltar o peitoral. +30° no braço esquerdo e -30° no direito abrem os ombros.
+# faltar o peitoral. +42° no braço esquerdo e -42° no direito abrem os ombros.
 const ARM_TWIST_LEFT_DEG := 42.0
 const ARM_TWIST_RIGHT_DEG := -42.0
 
@@ -100,6 +101,10 @@ const VIEW_SIDE := 2
 const VIEW_BACK := 3
 
 static var _model_cache: Dictionary = {}
+# Biblioteca de animações intacta do GLB. O PackedScene é cacheado e o
+# AnimationPlayer compartilha os recursos entre instâncias; sem esta cópia,
+# cada setup (criação + apply_appearance) reaplicaria o twist dos braços.
+static var _anim_source_cache: Dictionary = {}
 
 var _model: Node3D
 var _anim: AnimationPlayer
@@ -114,6 +119,7 @@ var _bow: Node3D
 var _bow_rest := Transform3D.IDENTITY
 var _bow_aiming := false
 var _aim_modifier: SkeletonModifier3D
+var _arm_modifier: SkeletonModifier3D
 var _aim_target := 0.0
 var _aim_weight := 0.0
 var _current := ""
@@ -158,6 +164,7 @@ func setup(_gender: String = "male", height: float = 1.0, build: float = 1.0,
 
 	_height = (raw_body + 0.24) * _model.scale.y
 	_setup_animations()
+	_setup_arm_modifier()
 	_setup_aim_modifier()
 	_setup_hand_socket()
 	_setup_head(hair_color)
@@ -179,6 +186,7 @@ func _clear() -> void:
 	_quiver_bone = -1
 	_bow = null
 	_aim_modifier = null
+	_arm_modifier = null
 	_aim_target = 0.0
 	_aim_weight = 0.0
 	_current = ""
@@ -207,8 +215,20 @@ func _setup_animations() -> void:
 		return
 	_anim = source
 	_anim.playback_default_blend_time = 0.12
-	# A pose de referência T não é um clipe de gameplay.
+	# Cada instância/setup recebe uma cópia própria das animações: os recursos do
+	# GLB são compartilhados, e as edições abaixo (remover trilhas, girar braços)
+	# se acumulariam entre a prévia da criação e o player.
 	var library := _anim.get_animation_library("")
+	if library != null:
+		var pristine := _anim_source_cache.get(MODEL_PATH) as AnimationLibrary
+		if pristine == null:
+			pristine = library.duplicate(true) as AnimationLibrary
+			_anim_source_cache[MODEL_PATH] = pristine
+		var copy := pristine.duplicate(true) as AnimationLibrary
+		_anim.remove_animation_library("")
+		_anim.add_animation_library("", copy)
+		library = copy
+	# A pose de referência T não é um clipe de gameplay.
 	if library != null and library.has_animation("A_TPose"):
 		library.remove_animation("A_TPose")
 	for name in _anim.get_animation_list():
@@ -223,21 +243,34 @@ func _setup_animations() -> void:
 # O retarget por direção não carrega o roll; sem isto as ombreiras caíam para
 # dentro do peito em Idle/Walk. O giro é multiplicado à direita do key, o que
 # preserva a direção do osso (ver AimPoseModifier para a mesma ideia em runtime).
+# O antebraço recebe o giro inverso: assim o twist fica só no braço (ombreira e
+# manga) e não gira o antebraço/mão, que continuam com o roll original do clipe.
 func _apply_arm_twist(anim: Animation) -> void:
 	for i in anim.get_track_count():
 		if anim.track_get_type(i) != Animation.TYPE_ROTATION_3D:
 			continue
 		var path := str(anim.track_get_path(i))
 		var twist := Quaternion.IDENTITY
+		var counter := false
 		if path.ends_with(":mixamorig_LeftArm"):
 			twist = Quaternion(Vector3.UP, deg_to_rad(ARM_TWIST_LEFT_DEG))
 		elif path.ends_with(":mixamorig_RightArm"):
 			twist = Quaternion(Vector3.UP, deg_to_rad(ARM_TWIST_RIGHT_DEG))
+		elif path.ends_with(":mixamorig_LeftForeArm"):
+			twist = Quaternion(Vector3.UP, deg_to_rad(ARM_TWIST_LEFT_DEG))
+			counter = true
+		elif path.ends_with(":mixamorig_RightForeArm"):
+			twist = Quaternion(Vector3.UP, deg_to_rad(ARM_TWIST_RIGHT_DEG))
+			counter = true
 		else:
 			continue
 		for k in anim.track_get_key_count(i):
 			var q: Quaternion = anim.track_get_key_value(i, k)
-			anim.track_set_key_value(i, k, (q * twist).normalized())
+			if counter:
+				q = twist.inverse() * q
+			else:
+				q = q * twist
+			anim.track_set_key_value(i, k, q.normalized())
 
 
 # Os clipes vêm do Blender com trilhas de posição em todos os ossos (o GLB
@@ -507,6 +540,8 @@ func _process(delta: float) -> void:
 	_aim_weight = move_toward(_aim_weight, _aim_target, delta * AIM_BLEND_SPEED)
 	if _aim_modifier != null:
 		_aim_modifier.influence = _aim_weight
+	if _arm_modifier != null:
+		_arm_modifier.influence = 1.0 - _aim_weight
 	_update_bow_aim()
 	_update_head_transform()
 	_update_head_view()
@@ -535,7 +570,9 @@ func _update_bow_aim() -> void:
 	var z_axis := aim_dir.cross(up).normalized()
 	var aim_basis := Basis(aim_dir, up, z_axis)
 	var hand_world := _bow.global_position
-	if hand_index >= 0:
+	if _aim_modifier != null and bool(_aim_modifier.get("has_aim_hand")):
+		hand_world = _aim_modifier.get("aim_hand_world") as Vector3
+	elif hand_index >= 0:
 		hand_world = _skeleton.global_transform * _skeleton.get_bone_global_pose(hand_index).origin
 	# O arco encostado na palma, meio passo à frente do punho.
 	var aim_pos := hand_world + aim_dir * (0.045 * _model.scale.y) + up * (0.01 * _model.scale.y)
@@ -587,6 +624,18 @@ func _update_head_view() -> void:
 		_view = view
 		_apply_head_frame()
 	_head.flip_h = angle < -0.01 and view != VIEW_BACK
+
+
+## Braços: afasta/inclina um pouco para a capa não cobrir o braço e o arco.
+## Na mira o peso vai a zero, porque o AimPoseModifier posa os braços por inteiro.
+func _setup_arm_modifier() -> void:
+	if _skeleton == null:
+		return
+	_arm_modifier = ArmPoseModifierScript.new()
+	_arm_modifier.name = "ArmPose"
+	_arm_modifier.set("character", self)
+	_arm_modifier.influence = 1.0
+	_skeleton.add_child(_arm_modifier)
 
 
 ## Posa de mira: modificador preso ao esqueleto, desligado até o Player mirar.
