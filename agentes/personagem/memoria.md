@@ -66,12 +66,32 @@
   a luminância do pixel. `Color.WHITE` = manter a pintura original.
 - Cabelo/olhos: a máscara inclui sobrancelhas e íris (a íris escurece junto);
   evita tingir pele e olhos claros.
-- Espada provisória: `BoneAttachment3D` no `mixamorig_RightHand`; o pivot
-  compensa a escala do esqueleto. Lâmina de 0,60 m (a anterior, 0,78, tocava o
-  chão no personagem menor).
-- Ataque: `Sword_Attack` 1,53 s a 2,2x (~0,70 s); `attack_duration()` mantém o
-  ataque ativo até o fim.
-- Passo natural medido (pés): Walk 0,77 m/s, Sprint 2,65 m/s, Crouch_Fwd
-  0,62 m/s. Os tetos `MAX_SPEED_SCALE` (2,0/2,8/2,0) limitam o blur.
-- `Interact` e `Death01` têm clipe, mas ainda não estão ligados ao gameplay.
+- **Texturas externas:** o `archer.glb` depende dos PNGs
+  `assets/characters/archer/archer_texture_pbr_*.png` extraídos pelo importador.
+  Apagar esses arquivos deixa o corpo sem textura em runtime. Se sumirem,
+  apagar `archer.glb.import` e rodar `--import` recria os três.
+- **Escala:** o corpo cru mede ~1,13 m; `PlayerVisual.setup` normaliza para
+  `TARGET_HEIGHT = 1.78` (multiplicado por altura/porte da criação). Cabeça,
+  arco, aljava e `natural_speed` escalam junto (o `unit` do esqueleto inclui o
+  scale do modelo).
+- **Arco e aljava:** `scripts/WeaponBuilder.gd` (procedural). Arco no
+  `mixamorig_RightHand` via `WeaponPivot` compensado; `BOW_ROTATION=(0,0,90)`
+  deixa os limbos verticais, `BOW_POSITION.y = 0.075` põe o punho na palma.
+  Aljava em posição de mundo a partir do `mixamorig_Spine2`, orientada pelo yaw
+  do `PlayerVisual`.
+- **Ataque:** `Sword_Attack` 1,53 s a 2,2x (~0,70 s); hoje é uma bordoada com
+  o arco (não há combate a distância).
+- **Expressões:** atlas 4 vistas × 5 linhas (`hframes=4`, `vframes=5`,
+  `frame = expressao*4 + vista`). Linhas: 0 neutra, 1 ataque, 2 corrida,
+  3 dano, 4 morte. `set_expression(indice, hold)`; dano segura 0,45 s, morte
+  segura a duração do clipe + 0,2 s. Fontes: folha de penteados (base com
+  cabelo) + prancha de expressões (rosto careca), compostas por registro de
+  máscara de pele do queixo para baixo e recolagem do cabelo da base.
+- **Estados do Player:** `interact_timer` (0,6 s, toca `Interact` a 2,2x);
+  `death_timer` (duração do `Death01` a 1x; bloqueia input e renasce em
+  (0, 0.5, 4) com HP/stamina cheios). `play_idle` força expressão neutra.
+- Passo natural medido (pés, com a escala nova): Walk 0,99 m/s, Sprint
+  3,44 m/s, Crouch_Fwd 0,80 m/s. Tetos `MAX_SPEED_SCALE` (2,0/2,8/2,0).
+- Hitboxes de depuração iniciam **desligados** (`GameState.debug_hitboxes_visible
+  = false`); F3 alterna.
 - O clipe `A_TPose` é removido da biblioteca em runtime.

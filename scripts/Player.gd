@@ -24,6 +24,8 @@ var is_attacking: bool = false
 var attack_cooldown: float = 0.0
 var hitstop_timer: float = 0.0
 var camera_shake: float = 0.0
+var death_timer: float = 0.0
+var interact_timer: float = 0.0
 
 var visual_rig: Node3D
 var player_visual
@@ -234,6 +236,16 @@ func _physics_process(delta: float) -> void:
 		hitstop_timer -= delta
 		return
 
+	# Morte: fica no clipe Death01 sem controlar o personagem e depois renasce.
+	if death_timer > 0.0:
+		death_timer = maxf(0.0, death_timer - delta)
+		velocity = Vector3.ZERO
+		if death_timer <= 0.0:
+			_respawn()
+		stats_changed.emit(GameState.player_hp, GameState.player_max_hp, GameState.player_stamina, GameState.player_max_stamina, noise_radius, is_stealth)
+		return
+
+	interact_timer = maxf(0.0, interact_timer - delta)
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	camera_shake = maxf(0.0, camera_shake - delta * 3.5)
 
@@ -319,7 +331,7 @@ func _physics_process(delta: float) -> void:
 	stats_changed.emit(GameState.player_hp, GameState.player_max_hp, GameState.player_stamina, GameState.player_max_stamina, noise_radius, is_stealth)
 
 func _update_locomotion(moving: bool, sprinting: bool, move_speed: float) -> void:
-	if player_visual == null or is_attacking:
+	if player_visual == null or is_attacking or interact_timer > 0.0:
 		return
 	player_visual.play_move(sprinting, is_stealth, moving, move_speed)
 
@@ -384,14 +396,33 @@ func _perform_attack() -> void:
 		attack_hitbox_debug.visible = false
 
 func take_damage(amount: float) -> void:
+	if death_timer > 0.0:
+		return
 	GameState.player_hp = maxf(0.0, GameState.player_hp - amount)
 	if player_visual:
 		player_visual.play_hit()
 	visual_rig.scale = Vector3(1.35, 0.65, 1.35)
 	camera_shake = 0.35
 	if GameState.player_hp <= 0.0:
-		GameState.player_hp = GameState.player_max_hp
-		global_position = Vector3(0, 0.5, 4)
+		_die()
+
+
+func _die() -> void:
+	is_attacking = false
+	interact_timer = 0.0
+	velocity = Vector3.ZERO
+	death_timer = player_visual.death_duration() if player_visual else 2.2
+	if player_visual:
+		player_visual.play_death()
+
+
+func _respawn() -> void:
+	GameState.player_hp = GameState.player_max_hp
+	GameState.player_stamina = GameState.player_max_stamina
+	global_position = Vector3(0, 0.5, 4)
+	visual_rig.scale = Vector3.ONE
+	if player_visual:
+		player_visual.play_idle()
 
 func _on_interact_entered(node: Node) -> void:
 	if node.has_method("interact") and not _nearby_interactables.has(node):
@@ -423,4 +454,7 @@ func _trigger_interact() -> void:
 	var target := _nearby_interactables[0]
 	if is_instance_valid(target) and target.has_method("interact"):
 		target.interact(self)
+		if player_visual:
+			player_visual.play_interact()
+		interact_timer = 0.6
 		_refresh_prompt()

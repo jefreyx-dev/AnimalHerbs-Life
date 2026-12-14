@@ -47,7 +47,7 @@ Detalhe em `docs/desenvolvimento/arte/direcao-de-arte-fase-1.md`.
 |---|---|---|
 | Estado global, inventário, cultivo, HerbBeasts, contexto de batalha | `scripts/GameState.gd` | autoload; emite sinais (`inventory_changed`, etc.) |
 | Mundo, zonas, iluminação, spawn | `scripts/MainWorld.gd` | constrói o blockout em runtime |
-| Player (movimento, sprint, stealth, ataque, interação) | `scripts/Player.gd` | lógica no `CharacterBody3D`; visual em `scripts/PlayerVisual.gd` (arqueiro Mixamo 65 ossos + cabeça 2D), com cel shading flat e contorno |
+| Player (movimento, sprint, stealth, ataque, interação) | `scripts/Player.gd` | lógica no `CharacterBody3D`; visual em `scripts/PlayerVisual.gd` (arqueiro Mixamo 65 ossos + cabeça 2D com 5 expressões), com cel shading flat e contorno |
 | HUD, hotbar, inventário | `scripts/HUD.gd`, `assets/ui/ui_theme.tres` | 100% assets do forge2D + fontes pixel OFL; sem `StyleBoxFlat`; UI em resolução nativa |
 | Criação de personagem | `scripts/CharacterCreation.gd` | overlay da primeira partida; prévia no pawn; altura, porte e cabelo |
 | Combate por turnos | `scripts/TurnBattle.gd`, `scenes/TurnBattle.tscn` | cena 3D construída em código; ranks E→S |

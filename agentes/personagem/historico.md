@@ -87,3 +87,20 @@
 - Aprendizado: rig Mixamo fica em cm e +Y local é a frente; `BoneAttachment3D`
   herda a escala; billboard nativo não vale com `material_override`; a capa
   tinha 1.705 vértices no antebraço/mão.
+
+## 2026-12-14 (sessao 2) — arco, expressoes, escala e morte/interacao
+
+- Fez: restaurou as texturas externas do GLB (apagadas por engano; o corpo
+  ficava sem textura no jogo). Normalizou o heroi para 1,78 m. Modelou arco
+  recurvo e aljava procedurais (`WeaponBuilder.gd`), tirou a espada. Ref
+  `build_head_atlas.py` para 4 vistas x 5 expressoes (neutra, ataque, corrida,
+  dano, morte) compostas sobre o penteado. Ligou Interact e Death01 no
+  `Player.gd` (timer de interacao, morte e renascimento). Hitboxes de debug
+  passam a iniciar desligados.
+- Resultado: `test_player_visual`, `test_character_creation`,
+  `test_player_states` e `calibrate_locomotion` com 0 falhas; previews
+  atualizados (`player_in_game.png`, `player_expressions.png`, `player_hand_*`).
+- Commit(s): _(preencher)_.
+- Aprendizado: o GLB depende dos PNGs `archer_texture_pbr_*.png` extraidos no
+  import; apagar o `.import` do GLB e reimportar recria. O arco precisa girar
+  90 graus em Z no punho (osso +Y = dedos).

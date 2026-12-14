@@ -10,7 +10,7 @@ signal debug_hitbox_toggled(visible: bool)
 const RANKS: Array[String] = ["E", "D", "C", "B", "A", "S"]
 
 var time_scale_multiplier: float = 60.0 # Prototype: 10 real-world minutes = 10 seconds
-var debug_hitboxes_visible: bool = true
+var debug_hitboxes_visible: bool = false
 
 var player_hp: float = 100.0
 var player_max_hp: float = 100.0

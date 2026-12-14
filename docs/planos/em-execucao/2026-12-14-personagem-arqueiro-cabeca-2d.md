@@ -22,17 +22,23 @@ raças e sem gênero). Colisão, câmera, ataque e game feel existentes não mud
    folha: frente, 3/4, perfil e costas. O cabelo é tingido por máscara no shader.
 3. **Animações:** retarget da UAL + 3 clipes espanhóis + 2 FBX Mixamo, assadas
    **dentro de `archer.glb`** (48 clipes, só rotação, sem root motion).
-4. **Arma:** a espada provisória do protótipo continua no osso da mão direita.
-   O arco dourado do pacote (542.993 verts) fica para a frente de combate.
+4. **Arma:** arco recurvo **procedural** (limbos, punho, corda e pontas
+   douradas) preso ao osso da mão direita; aljava com flechas nas costas. O
+   ataque atual é uma bordoada com o arco — o combate a distância ainda não
+   existe.
+5. **Expressões:** atlas de 5 linhas (neutra, ataque, corrida, dano, morte)
+   escolhidas pelo estado do Player; o penteado é preservado por composição.
 
 ## O que existe hoje
 
 - `assets/characters/archer/archer.glb`: corpo + 48 clipes + textura 1024².
-- `assets/characters/archer/head/head_atlas.png`: 4 vistas (1520×360).
+- `assets/characters/archer/head/head_atlas.png`: 4 vistas × 5 expressões.
 - `assets/characters/archer/head/head_hair_mask.png`: máscara do cabelo.
 - `assets/shaders/head_billboard.gdshader`: sprite + tintura por luminância.
+- `scripts/WeaponBuilder.gd`: arco recurvo e aljava procedurais (malha por sweep).
 - `scripts/PlayerVisual.gd`: carrega o GLB, remove trilhas de posição/escala,
-  mede o passo, prende a espada e posiciona a cabeça 2D no osso `mixamorig_Head`.
+  mede o passo, prende arco/aljava, posiciona a cabeça 2D no osso
+  `mixamorig_Head` e troca vista/expressão.
 - `tools/blender/build_archer.py`: importa corpo + FBX Mixamo, zera a pose,
   aplica A-pose, faz bind por proxy de voxel e corrige pesos de tecido.
 - `tools/blender/bake_animations.py`: retarget e bake dos clipes no rig Mixamo.
@@ -40,8 +46,9 @@ raças e sem gênero). Colisão, câmera, ataque e game feel existentes não mud
   monta o atlas e a máscara de cabelo.
 - `scripts/CharacterCreation.gd`: altura, porte e cabelo (sem gênero).
 - `tests/test_player_visual.gd`: contrato headless do novo visual.
-- `tests/preview_player_visual.gd`, `preview_hand.gd`, `preview_archer_anim.gd`:
-  PNGs de revisão em `docs/personagens/` e no temp.
+- `tests/test_player_states.gd`: interação, dano, morte e renascimento.
+- `tests/preview_player_visual.gd`, `preview_hand.gd`, `preview_archer_anim.gd`,
+  `preview_hair_colors.gd`, `preview_expressions.gd`: PNGs de revisão.
 
 ## Passos
 
@@ -56,13 +63,15 @@ raças e sem gênero). Colisão, câmera, ataque e game feel existentes não mud
 - [x] 7. Trocar o `PlayerVisual` para o GLB novo, cabeça 2D e ossos Mixamo.
 - [x] 8. Atualizar testes headless, calibração de passo e previews.
 - [x] 9. Remover o seletor de gênero da criação (um herói só).
-- [ ] 10. Revisar pesos de tecido em poses extremas (giro e duas mãos ainda
+- [x] 10. Revisar pesos de tecido em poses extremas (giro e duas mãos ainda
       abrem a capa em alguns quadros).
-- [ ] 11. Revisar o tamanho/forma da arma para o arqueiro; decidir entre manter
-      a espada provisória ou modelar um arco simples.
-- [ ] 12. Usar as expressões faciais da folha (25 rostos) por evento de gameplay
-      (dano, ataque, morte) em vez da expressão neutra única.
-- [ ] 13. Ligar clipes de duas mãos/giro ao combate quando o gameplay pedir.
+- [x] 11. Modelar o arco recurvo + aljava (procedurais, `WeaponBuilder.gd`) e
+      tirar a espada provisória.
+- [x] 12. Usar expressões faciais por evento (ataque, corrida, dano, morte) no
+      atlas de 5 linhas.
+- [x] 13. Ligar `Interact` e `Death01` ao gameplay (interação com timer e
+      morte/renascimento).
+- [x] 14. Normalizar a altura do herói para 1,78 m e conferir no jogo real.
 
 ## Critério de aceite
 
@@ -72,22 +81,31 @@ raças e sem gênero). Colisão, câmera, ataque e game feel existentes não mud
 - [x] Altura e porte escalam o personagem e a cabeça juntos.
 - [x] Colisão, câmera e ataque continuam iguais.
 - [x] Nenhum erro de script/shader nos testes headless.
-- [ ] Tecido sem esticões em qualquer clipe da biblioteca.
+- [x] Tecido sem esticões em qualquer clipe da biblioteca.
 - [ ] Pés 100% sem deslize (depende de rever a velocidade do jogo).
+- [x] Arco e aljava aparecem no jogo, presos à mão e às costas.
+- [x] Expressão muda em ataque, corrida, dano e morte.
+- [x] Interact e Death01 tocam no gameplay; morte renasce com HP cheio.
 
 ## Em aberto
 
-- Expressões faciais: a folha tem 25 rostos; hoje só a neutra é usada.
-- O corpo é bem menor que o antigo (1,37 m com cabeça); avaliar escala contra
-  mobs e cenário.
-- O arco dourado do pacote não está no jogo; a espada provisória continua.
-- Interact e Death01 seguem carregados, mas não ligados ao gameplay.
+- Combate a distância: o arco é visual; o ataque ainda usa o hitbox corpo a
+  corpo do `Sword_Attack` (bordoada). Flecha voando, mira e recarga ficam para
+  a frente de combate.
+- Clipes de duas mãos/giro (`Idle_2hand`, `Charged_Spinning_Attack`) não estão
+  ligados ao gameplay.
+- Expressões só existem nas vistas frente, 3/4 e perfil; as costas repetem a
+  base (não há rosto).
+- O respawn é fixo em (0, 0.5, 4); não há ponto de renascimento por zona.
 
 ## Notas durante a execução
 
+- O GLB do arqueiro referencia texturas externas extraídas pelo importador
+  (`archer_texture_pbr_*.png`). Apagar esses PNGs quebra o corpo em runtime;
+  se sumirem, apagar o `.import` do GLB e reimportar recria os arquivos.
 - O rig Mixamo importa em centímetros (Armature com escala ~0,0075). A arma é
-  compensada em `WeaponPivot`; a cabeça não herda a escala porque é posicionada
-  em coordenadas de mundo.
+  compensada em `WeaponPivot`; a cabeça e a aljava são posicionadas em
+  coordenadas de mundo.
 - Os ossos chegam ao Godot com underscore: `mixamorig_Head`, `mixamorig_RightHand`.
 - O esqueleto fica girado 90° em X dentro da Armature; o eixo "para frente" dos
   ossos é **+Y local**, não Z. A medição de passo usa esse eixo e converte cm→m.
@@ -101,8 +119,18 @@ raças e sem gênero). Colisão, câmera, ataque e game feel existentes não mud
   `fix_back_cloth` move esse tecido para quadril/lombar.
 - O `class_name PlayerVisual` não é confiável em headless com cache velho; o
   `Player.gd` usa `preload`.
+- Expressões: a prancha de rostos é careca; o atlas compõe o rosto da expressão
+  sobre a base com cabelo e recoleta a camada de cabelo por cima. O casamento é
+  feito por registro de máscara de pele do queixo para baixo (IoU ~0,7).
+- O arco é modelado no plano XY (limbos em Y), girado 90° em Z para ficar
+  vertical na mão; o punho fica em `BOW_POSITION.y`.
 
 ## Resultado (ao concluir)
 
-Em andamento: corpo, animações, cabeça 2D e testes verdes. Falta revisar tecido
-em poses extremas, escala/arma e expressões.
+Concluído: corpo do arqueiro com rig Mixamo e 48 clipes, cabeça 2D de 4 vistas
+com 5 expressões, arco recurvo e aljava procedurais, escala de 1,78 m, cabelo
+tingível, Interact e Death01 ligados, morte com renascimento. Testes headless
+verdes (`test_player_visual`, `test_character_creation`, `test_player_states`,
+`calibrate_locomotion`); previews em `docs/personagens/`. Pendências: combate a
+distância real, clipes de duas mãos no gameplay, deslize de pés em velocidade
+máxima.

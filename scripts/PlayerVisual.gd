@@ -16,6 +16,7 @@ const MODEL_PATH := "res://assets/characters/archer/archer.glb"
 const HEAD_ATLAS := "res://assets/characters/archer/head/head_atlas.png"
 const HEAD_MASK := "res://assets/characters/archer/head/head_hair_mask.png"
 const HEAD_SHADER := preload("res://assets/shaders/head_billboard.gdshader")
+const WeaponBuilderScript = preload("res://scripts/WeaponBuilder.gd")
 
 const TOON_SHADER := preload("res://assets/shaders/player_toon.gdshader")
 const OUTLINE_COLOR := Color(0.07, 0.02, 0.04)
@@ -27,8 +28,27 @@ const DEFAULT_HAIR_COLOR := Color(0.33, 0.20, 0.12)
 # Osso Mixamo no Godot: os dois-pontos do glTF viram underscore.
 const BONE_HEAD := "mixamorig_Head"
 const BONE_HAND := "mixamorig_RightHand"
+const BONE_SPINE2 := "mixamorig_Spine2"
 const BONE_FOOT_L := "mixamorig_LeftFoot"
 const BONE_FOOT_R := "mixamorig_RightFoot"
+
+# Altura final do herói em metros (com a cabeça 2D). O corpo cru mede ~1,13 m;
+# o fator é calculado no setup para caber no mundo e na cápsula de 1,45 m.
+const TARGET_HEIGHT := 1.78
+
+# O arco é modelado em metros e preso ao punho direito. O osso aponta para os
+# dedos (+Y), então o arco gira 90° para os limbos ficarem perpendiculares à mão.
+const BOW_ROTATION := Vector3(0.0, 0.0, 90.0)
+const BOW_POSITION := Vector3(0.0, 0.075, 0.0)
+const BOW_SCALE := 0.94
+
+# Linhas do atlas da cabeça (4 vistas por linha).
+const EXPR_NEUTRAL := 0
+const EXPR_ATTACK := 1
+const EXPR_RUN := 2
+const EXPR_HURT := 3
+const EXPR_DEAD := 4
+const EXPRESSION_COUNT := 5
 
 # A cabeça é desenhada em 300 px de altura útil; 0,00086 m/px deixa o crânio
 # com ~0,28 m, proporção de anime contra o corpo de 1,13 m.
@@ -77,10 +97,14 @@ var _weapon_pivot: Node3D
 var _head: Sprite3D
 var _head_material: ShaderMaterial
 var _head_bone := -1
+var _quiver: Node3D
+var _quiver_bone := -1
 var _current := ""
 var _height := 1.4
 var _stride_cache: Dictionary = {}
 var _view := VIEW_FRONT
+var _expression := EXPR_NEUTRAL
+var _expression_hold := 0.0
 
 
 ## Monta o modelo e o AnimationPlayer. O parâmetro "gender" é mantido por
@@ -100,7 +124,11 @@ func setup(_gender: String = "male", height: float = 1.0, build: float = 1.0,
 		return false
 
 	# O rig olha para +Z, a mesma frente que o Player.gd usa (hitbox em z=+1.15).
-	_model.scale = Vector3(maxf(0.1, build), maxf(0.1, height), maxf(0.1, build))
+	# O corpo cru mede ~1,13 m sem cabeça; normalizamos para TARGET_HEIGHT para
+	# o herói ler na mesma escala do mundo e dos mobs.
+	var raw_body := _measure_height(_model)
+	var norm := TARGET_HEIGHT / maxf(0.5, raw_body + 0.24)
+	_model.scale = Vector3(maxf(0.1, build), maxf(0.1, height), maxf(0.1, build)) * norm
 	add_child(_model)
 
 	_toonify(_model)
@@ -111,11 +139,12 @@ func setup(_gender: String = "male", height: float = 1.0, build: float = 1.0,
 		return false
 	_head_bone = _skeleton.find_bone(BONE_HEAD)
 
-	_height = (_measure_height(_model) + 0.24) * maxf(0.1, height)
+	_height = (raw_body + 0.24) * _model.scale.y
 	_setup_animations()
 	_setup_hand_socket()
 	_setup_head(hair_color)
-	_build_sword()
+	_setup_quiver()
+	_build_bow()
 	play_idle()
 	return true
 
@@ -128,8 +157,12 @@ func _clear() -> void:
 	_head = null
 	_head_material = null
 	_head_bone = -1
+	_quiver = null
+	_quiver_bone = -1
 	_current = ""
 	_view = VIEW_FRONT
+	_expression = EXPR_NEUTRAL
+	_expression_hold = 0.0
 	for child in get_children():
 		remove_child(child)
 		child.free()
@@ -239,6 +272,7 @@ func play(name: String, speed: float = 1.0, restart: bool = false) -> void:
 
 
 func play_idle() -> void:
+	set_expression(EXPR_NEUTRAL)
 	play(ANIM_IDLE)
 
 
@@ -249,6 +283,8 @@ func play_move(sprinting: bool, stealth: bool, moving: bool = true,
 		name = ANIM_CROUCH_WALK if moving else ANIM_CROUCH_IDLE
 	elif moving:
 		name = ANIM_SPRINT if sprinting else ANIM_WALK
+	if _expression_hold <= 0.0:
+		set_expression(EXPR_RUN if (moving and sprinting) else EXPR_NEUTRAL)
 	var speed := 1.0
 	if moving and move_speed > 0.0 and MAX_SPEED_SCALE.has(name):
 		var natural := natural_speed(name)
@@ -258,6 +294,7 @@ func play_move(sprinting: bool, stealth: bool, moving: bool = true,
 
 
 func play_attack(speed: float = 1.5) -> void:
+	set_expression(EXPR_ATTACK)
 	play(ANIM_ATTACK, speed, true)
 
 
@@ -271,14 +308,24 @@ func attack_duration(speed: float = 1.5) -> float:
 
 func play_hit() -> void:
 	play(ANIM_HIT, 1.0, true)
+	set_expression(EXPR_HURT, 0.45)
 
 
 func play_death() -> void:
 	play(ANIM_DEATH, 1.0, true)
+	set_expression(EXPR_DEAD, death_duration() + 0.2)
+
+
+## Duração do clipe de morte a 1x (o Player espera isso antes de renascer).
+func death_duration() -> float:
+	if _anim == null or not _anim.has_animation(ANIM_DEATH):
+		return 2.2
+	return _anim.get_animation(ANIM_DEATH).length
 
 
 func play_interact() -> void:
-	play(ANIM_INTERACT, 1.5, true)
+	set_expression(EXPR_NEUTRAL, 0.0)
+	play(ANIM_INTERACT, 2.2, true)
 
 
 func current_animation() -> String:
@@ -301,6 +348,23 @@ func weapon_pivot() -> Node3D:
 ## Vista atual da cabeça 2D (0 frente, 1 três quartos, 2 perfil, 3 costas).
 func head_view() -> int:
 	return _view
+
+
+## Expressão atual da cabeça 2D (linha do atlas; ver EXPR_*).
+func expression() -> int:
+	return _expression
+
+
+## Troca a expressão da cabeça. "hold" > 0 mantém a expressão por esse tempo
+## (dano, morte) mesmo que o Player esteja chamando play_move a cada quadro.
+func set_expression(index: int, hold: float = 0.0) -> void:
+	var clamped := clampi(index, 0, EXPRESSION_COUNT - 1)
+	if hold > _expression_hold:
+		_expression_hold = hold
+	if clamped == _expression and _head != null:
+		return
+	_expression = clamped
+	_apply_head_frame()
 
 
 # --- Esqueleto e encaixe ---------------------------------------------
@@ -359,6 +423,7 @@ func _setup_head(hair_color: Color) -> void:
 	_head.name = "HeadBillboard"
 	_head.texture = atlas
 	_head.hframes = 4
+	_head.vframes = EXPRESSION_COUNT
 	_head.frame = VIEW_FRONT
 	_head.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	_head.pixel_size = HEAD_PIXEL_SIZE * _model.scale.y
@@ -367,11 +432,21 @@ func _setup_head(hair_color: Color) -> void:
 	_head.material_override = _head_material
 	add_child(_head)
 	_update_head_transform()
+	_apply_head_frame()
 
 
-func _process(_delta: float) -> void:
+func _apply_head_frame() -> void:
+	if _head == null:
+		return
+	_head.frame = _expression * 4 + _view
+
+
+func _process(delta: float) -> void:
+	if _expression_hold > 0.0:
+		_expression_hold = maxf(0.0, _expression_hold - delta)
 	_update_head_transform()
 	_update_head_view()
+	_update_quiver_transform()
 
 
 func _update_head_transform() -> void:
@@ -411,47 +486,60 @@ func _update_head_view() -> void:
 		view = VIEW_SIDE
 	if view != _view:
 		_view = view
-		_head.frame = view
+		_apply_head_frame()
 	_head.flip_h = angle < -0.01 and view != VIEW_BACK
 
 
 # --- Arma -------------------------------------------------------------
 
-# Espada provisória do protótipo. O encaixe segue o osso da mão direita; o
-# ajuste fino de posição/rotação fica no WeaponPivot para não mexer no osso.
-func _build_sword() -> void:
+# Arco recurvo procedural preso ao punho direito. O arco é a arma do arqueiro;
+# o ataque atual (Sword_Attack) vira uma marretada com o arco até o combate a
+# distância existir. A aljava vai nas costas.
+func _build_bow() -> void:
 	if _weapon_pivot == null:
 		return
-	var steel := _toon_flat(Color(0.34, 0.37, 0.42))
-	var grip_material := _toon_flat(Color(0.24, 0.16, 0.10))
+	var bow := WeaponBuilderScript.build_bow({
+		"gold": _toon_flat(Color(0.86, 0.66, 0.24)),
+		"grip": _toon_flat(Color(0.23, 0.15, 0.10)),
+		"string": _toon_flat(Color(0.88, 0.86, 0.76), false),
+	})
+	bow.rotation_degrees = BOW_ROTATION
+	bow.position = BOW_POSITION
+	bow.scale = Vector3.ONE * BOW_SCALE
+	_weapon_pivot.add_child(bow)
 
-	# O osso da mão tem origem no punho e +Y aponta para os dedos. O cabo fica
-	# no meio da palma, a guarda logo após os dedos e a lâmina além da mão.
-	var blade := MeshInstance3D.new()
-	var blade_mesh := BoxMesh.new()
-	blade_mesh.size = Vector3(0.075, 0.60, 0.035)
-	blade.mesh = blade_mesh
-	blade.material_override = steel
-	blade.position = Vector3(0.0, 0.45, 0.0)
-	_weapon_pivot.add_child(blade)
 
-	var guard := MeshInstance3D.new()
-	var guard_mesh := BoxMesh.new()
-	guard_mesh.size = Vector3(0.26, 0.035, 0.06)
-	guard.mesh = guard_mesh
-	guard.material_override = steel
-	guard.position = Vector3(0.0, 0.15, 0.0)
-	_weapon_pivot.add_child(guard)
+func _setup_quiver() -> void:
+	if _skeleton == null:
+		return
+	_quiver_bone = _skeleton.find_bone(BONE_SPINE2)
+	if _quiver_bone < 0:
+		push_warning("PlayerVisual: osso %s não encontrado" % BONE_SPINE2)
+		return
+	_quiver = WeaponBuilderScript.build_quiver({
+		"leather": _toon_flat(Color(0.34, 0.23, 0.15)),
+		"gold": _toon_flat(Color(0.80, 0.60, 0.22)),
+		"wood": _toon_flat(Color(0.52, 0.36, 0.20)),
+		"fletch": _toon_flat(Color(0.80, 0.72, 0.55)),
+	})
+	add_child(_quiver)
+	_update_quiver_transform()
 
-	var grip := MeshInstance3D.new()
-	var grip_mesh := CylinderMesh.new()
-	grip_mesh.top_radius = 0.028
-	grip_mesh.bottom_radius = 0.028
-	grip_mesh.height = 0.16
-	grip.mesh = grip_mesh
-	grip.material_override = grip_material
-	grip.position = Vector3(0.0, 0.06, 0.0)
-	_weapon_pivot.add_child(grip)
+
+# A aljava acompanha o osso Spine2 em posição, mas mantém a orientação do corpo
+# (giro do PlayerVisual) para não girar junto com o tronco nos clipes.
+func _update_quiver_transform() -> void:
+	if _quiver == null or _skeleton == null or _quiver_bone < 0:
+		return
+	var bone := _skeleton.get_bone_global_pose(_quiver_bone)
+	var spine_world := _skeleton.global_transform * bone.origin
+	var body := global_transform.basis
+	var s := _model.scale.y
+	_quiver.global_position = spine_world - body.z * (0.17 * s) \
+		+ body.y * (0.02 * s) + body.x * (0.06 * s)
+	var tilt := Basis.from_euler(Vector3(deg_to_rad(14.0), 0.0, deg_to_rad(-20.0)))
+	_quiver.global_transform.basis = body * tilt
+	_quiver.scale = Vector3.ONE * s
 
 
 # --- Material e medida ------------------------------------------------

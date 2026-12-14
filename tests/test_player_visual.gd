@@ -19,6 +19,8 @@ func _run() -> void:
 	root.add_child(visual)
 	var ok := visual.setup("male")
 	_check(ok, "carrega o corpo do arqueiro")
+	_check(visual.expression() == PlayerVisualScript.EXPR_NEUTRAL,
+		"começa com expressão neutra")
 	await process_frame
 
 	var skeleton := visual.skeleton()
@@ -39,14 +41,20 @@ func _run() -> void:
 			_check(anim.has_animation(name), "tem o clipe %s" % name)
 		_check(not anim.has_animation("A_TPose"), "não expõe o clipe de referência A_TPose")
 
-	_check(visual.height() > 1.25 and visual.height() < 1.55,
+	_check(visual.height() > 1.65 and visual.height() < 1.90,
 		"altura total em metros (%.2f)" % visual.height())
 	_check(visual.weapon_pivot() != null, "tem ponto de encaixe da arma")
+	_check(visual.weapon_pivot() != null and visual.weapon_pivot().get_node_or_null("Bow") != null,
+		"arco modelado preso ao punho direito")
+	_check(visual.find_child("Quiver", true, false) != null,
+		"aljava com flechas nas costas")
 	var attack_time := visual.attack_duration(2.2)
 	_check(attack_time > 0.55 and attack_time < 0.85,
 		"duração do ataque a 2,2x (%.2fs)" % attack_time)
 	_check(visual.attack_duration(3.0) < attack_time,
 		"ataque mais rápido encurta a duração")
+	_check(visual.death_duration() > 1.8,
+		"duração da morte (%.2fs)" % visual.death_duration())
 
 	var walk_natural := visual.natural_speed("Walk")
 	_check(walk_natural > 0.6 and walk_natural < 2.0,
@@ -72,7 +80,25 @@ func _run() -> void:
 	_check(head != null, "cria a cabeça 2D")
 	if head != null:
 		_check(head.hframes == 4, "cabeça tem 4 vistas (achei %d)" % head.hframes)
+		_check(head.vframes == 5, "cabeça tem 5 expressões (achei %d)" % head.vframes)
 		_check(head.material_override is ShaderMaterial, "cabeça usa shader próprio")
+	visual.play_attack(2.2)
+	_check(visual.expression() == PlayerVisualScript.EXPR_ATTACK and head != null
+		and head.frame == PlayerVisualScript.EXPR_ATTACK * 4 + visual.head_view(),
+		"ataque usa a expressão de ataque")
+	visual.play_move(true, false, true, 9.6)
+	_check(visual.expression() == PlayerVisualScript.EXPR_RUN and head != null
+		and head.frame == PlayerVisualScript.EXPR_RUN * 4 + visual.head_view(),
+		"corrida usa a expressão de esforço")
+	visual.play_move(false, false, true, 6.2)
+	_check(visual.expression() == PlayerVisualScript.EXPR_NEUTRAL,
+		"andar volta à expressão neutra")
+	visual.play_hit()
+	_check(visual.expression() == PlayerVisualScript.EXPR_HURT,
+		"dano usa a expressão de dor")
+	visual.play_death()
+	_check(visual.expression() == PlayerVisualScript.EXPR_DEAD,
+		"morte usa a expressão de olhos fechados")
 	var head_mat := head.material_override as ShaderMaterial if head else null
 	_check(head_mat != null and head_mat.get_shader_parameter("hair_mask") != null,
 		"cabeça tem máscara de cabelo")

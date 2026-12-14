@@ -15,6 +15,14 @@ Formato:
 
 ---
 
+## D014 — Arco procedural, expressões por evento e herói em escala de mundo
+
+- **Data:** 2026-12-14
+- **Status:** aceita
+- **Contexto:** o arqueiro ainda empunhava a espada provisória, tinha uma única expressão neutra na cabeça 2D e media 1,37 m — bem menor que o antigo Quaternius (1,8 m) e que o cenário. Interact e Death01 existiam no GLB mas não estavam ligados.
+- **Decisão:** a espada sai; entra um **arco recurvo procedural** (`scripts/WeaponBuilder.gd`) preso ao `mixamorig_RightHand`, com aljava e flechas nas costas. O ataque atual (Sword_Attack) vira uma bordoada com o arco até existir combate a distância. A cabeça 2D passa a ter **5 expressões** (neutra, ataque, corrida, dano, morte) escolhidas pelo estado do Player, com o penteado preservado por composição das folhas. A altura do corpo é normalizada para **1,78 m** no `setup` e a cápsula de 1,45 m continua. Interact toca `Interact` por 0,6 s; HP zero toca `Death01` e renasce após o clipe. Os hitboxes de depuração passam a começar desligados.
+- **Consequências:** arma e aljava são código, não asset — mudar forma/cor é no `WeaponBuilder`/`PlayerVisual`. Clipe de expressão novo exige reconstruir o atlas (`tools/build_head_atlas.py`). O atlas agora tem 4 vistas x 5 linhas; `hframes=4`, `vframes=5`. A morte bloqueia input pelo `death_timer`; o respawn fica em (0, 0.5, 4) até existir ponto de renascimento. Combate a distância ainda não existe: o arco é visual.
+
 ## D013 — Corpo do arqueiro (rig Mixamo) + cabeça 2D em billboard
 
 - **Data:** 2026-12-14

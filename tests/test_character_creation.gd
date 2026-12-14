@@ -52,7 +52,7 @@ func _run() -> void:
 	var visual = player.get("player_visual") if player != null else null
 	_check(visual != null, "jogador tem PlayerVisual")
 	if visual != null:
-		_check(visual.height() > 1.3 and visual.height() < 1.55,
+		_check(visual.height() > 1.75 and visual.height() < 1.95,
 			"altura escolhida é aplicada (%.2f)" % visual.height())
 		var head := visual.find_child("HeadBillboard", true, false) as Sprite3D
 		var head_mat := head.material_override as ShaderMaterial if head else null
