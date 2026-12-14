@@ -47,9 +47,11 @@ const BOW_SCALE := 0.94
 # Correção de rotação (roll) nos braços para todos os clipes. O retarget por
 # "swing" (só direção) perdia o giro do braço em torno do próprio eixo: as
 # ombreiras e a parte de cima do braço giravam para dentro do peito e parecia
-# faltar o peitoral. +42° no braço esquerdo e -42° no direito abrem os ombros.
-const ARM_TWIST_LEFT_DEG := 42.0
-const ARM_TWIST_RIGHT_DEG := -42.0
+# faltar o peitoral. +24° no braço esquerdo e -24° no direito abrem os ombros
+# sem levantar a aba da ombreira (42° abria uma fresta na frente do ombro).
+# Ajustável só para diagnóstico (previews/testes podem mudar antes do setup).
+static var ARM_TWIST_LEFT_DEG := 24.0
+static var ARM_TWIST_RIGHT_DEG := -24.0
 
 # Velocidade com que a pose de mira entra/sai (peso 0..1 por segundo).
 const AIM_BLEND_SPEED := 7.0

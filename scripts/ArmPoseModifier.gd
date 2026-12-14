@@ -12,8 +12,10 @@ extends SkeletonModifier3D
 var character: Node3D
 
 ## Abdução (para fora do tronco) e inclinação para frente, em graus.
+## A inclinação fica baixa para a aba da ombreira não descolar da frente do
+## ombro; a abdução é o que tira o braço de trás da capa.
 var abduct_deg := 4.0
-var forward_deg := 9.0
+var forward_deg := 3.0
 
 const BONES := ["mixamorig_LeftArm", "mixamorig_RightArm"]
 

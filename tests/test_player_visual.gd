@@ -146,7 +146,9 @@ func _run() -> void:
 		and (twist_before as Quaternion).angle_to(twist_after as Quaternion) < 0.001,
 		"setup repetido não acumula o twist dos braços")
 
-	# Leitura dos braços: o modificador inclina o braço para frente da capa.
+	# Leitura dos braços: o modificador inclina um pouco o braço para frente e
+	# abre para fora. O ângulo frontal é pequeno de propósito (a aba da ombreira
+	# não pode descolar); a abdução é que tira o braço de trás da capa.
 	var arm_mod := visual.skeleton().get_node_or_null("ArmPose")
 	_check(arm_mod != null, "esqueleto tem modificador de leitura dos braços")
 	if arm_mod != null:
@@ -154,11 +156,13 @@ func _run() -> void:
 		await process_frame
 		var sk := visual.skeleton()
 		var hand_i := sk.find_bone("mixamorig_RightHand")
-		var before := (sk.global_transform * sk.get_bone_global_pose(hand_i).origin).z
+		var before := (sk.global_transform * sk.get_bone_global_pose(hand_i).origin)
 		arm_mod.call("_process_modification")
-		var after := (sk.global_transform * sk.get_bone_global_pose(hand_i).origin).z
-		_check(after > before + 0.03,
-			"braço direito vem para a frente da capa (%.3f -> %.3f)" % [before, after])
+		var after := (sk.global_transform * sk.get_bone_global_pose(hand_i).origin)
+		_check(after.z > before.z + 0.015,
+			"braço direito vem para a frente da capa (%.3f -> %.3f)" % [before.z, after.z])
+		_check(after.x < before.x - 0.005,
+			"braço direito abre para fora da capa (%.3f -> %.3f)" % [before.x, after.x])
 
 	var tinted := PlayerVisualScript.new()
 	root.add_child(tinted)
