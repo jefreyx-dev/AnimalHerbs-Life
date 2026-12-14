@@ -100,7 +100,7 @@
 - Resultado: `test_player_visual`, `test_character_creation`,
   `test_player_states` e `calibrate_locomotion` com 0 falhas; previews
   atualizados (`player_in_game.png`, `player_expressions.png`, `player_hand_*`).
-- Commit(s): _(preencher)_.
+- Commit(s): `717c119`.
 - Aprendizado: o GLB depende dos PNGs `archer_texture_pbr_*.png` extraidos no
   import; apagar o `.import` do GLB e reimportar recria. O arco precisa girar
   90 graus em Z no punho (osso +Y = dedos).

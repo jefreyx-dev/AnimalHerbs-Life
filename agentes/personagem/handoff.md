@@ -28,7 +28,7 @@ Testes verdes: `test_player_visual`, `test_character_creation`,
   (4 vistas × 5 linhas) composto por registro de máscara de pele do queixo.
 - **Interact/Death:** edições pequenas em `Player.gd` (`death_timer`,
   `interact_timer`, `_die`, `_respawn`).
-- Commit: `2a5a8e2` (sessão 1) e o commit desta sessão: _(preencher)_.
+- Commit: `2a5a8e2` (sessão 1) e o commit desta sessão: `717c119`.
 
 ## Próximo passo
 
