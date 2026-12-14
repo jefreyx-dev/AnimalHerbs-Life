@@ -6,8 +6,9 @@ _Atualizado: 2026-12-14 (sessão 3)_
 
 O herói é o **arqueiro Mixamo** (65 ossos) com **cabeça 2D em 4 vistas e 5
 expressões**, **arco recurvo, aljava e flecha procedurais** e altura de **1,78 m**.
-Novidades desta sessão: os **braços não caem mais para dentro do peito** e o
-arqueiro agora **mira**, **trava no inimigo** e **dispara flechas com dano**.
+Novidades desta sessão: os **braços não caem mais para dentro do peito nem somem
+atrás da capa** e o arqueiro agora **mira**, **trava no inimigo** e **dispara
+flechas com dano**.
 
 - Mirar = segurar o **botão direito**. A pose de puxar a corda é procedural
   (`AimPoseModifier`) e o arco é reorientado em mundo.
@@ -24,7 +25,16 @@ headless sem erro. Previews em `docs/personagens/`.
 
 - **Braços para dentro:** o retarget por swing perdia o roll; as ombreiras
   giravam para o peito. `PlayerVisual._apply_arm_twist()` pós-multiplica cada
-  key por `Quaternion(UP, ±42°)` (`ARM_TWIST_LEFT/RIGHT_DEG`) em todos os clipes.
+  key por `Quaternion(UP, ±42°)` (`ARM_TWIST_LEFT/RIGHT_DEG`) no braço e pelo
+  giro inverso no antebraço, então a mão não é puxada para dentro.
+- **Twist acumulado:** o `PackedScene` do GLB é cacheado e a biblioteca de
+  animações é compartilhada. A prévia da criação + `apply_appearance` chamavam
+  `setup` duas vezes e o twist ia a 84° em jogo (as prévias pareciam certas).
+  Agora cada setup duplica a biblioteca pristina (`_anim_source_cache`) antes de
+  editar; o teste cobre o setup repetido.
+- **Braço atrás da capa:** no Idle o braço direito ficava atrás do tecido e o
+  arco sumia. `ArmPoseModifier` inclina os braços ~9° para frente e 4° para
+  fora; na mira o peso vai a zero para o `AimPoseModifier` mandar nos braços.
 - **Aljava:** reduzida (tubo 0,26 m, r≈0,03), baixada ~0,06 m e com penas
   escuras. Antes as penas claras subiam atrás da cabeça e pareciam uma mão.
 - **Mira procedural:** `AimPoseModifier` gira os braços por direção; precisa de
@@ -32,13 +42,16 @@ headless sem erro. Previews em `docs/personagens/`.
   pose velha do pai. O teste chama `_process_modification()` na mão (headless
   não dispara o callback).
 - **Arco na mira:** `_update_bow_aim()` alinha o arco em mundo (Y=up, X=−aim),
-  com blend por `_aim_weight`, e volta ao encaixe da mão ao soltar.
+  com blend por `_aim_weight`, e usa `AimPoseModifier.aim_hand_world` (a mão já
+  posada); ler o osso no `_process` pegava a mão do Idle e o arco flutuava no
+  quadril. Volta ao encaixe da mão ao soltar.
 - **Flecha/retículo/trava:** `Arrow.gd`, `AimReticle.gd`, `ArcheryController.gd`.
   `Player.gd` ganhou `aiming`, `archery`, gate `and not aiming` no ataque e
   velocidade reduzida mirando.
-- **Testes novos:** `tests/test_archery.gd` (pose, arco, stamina, flecha e
-  `take_hit`) e `tests/preview_aim.gd` / `preview_archery_game.gd`.
-- Commit desta sessão: ver `git log` (plano do arqueiro concluído).
+- **Testes novos:** `tests/test_archery.gd` (pose, arco na mão, stamina, flecha
+  e `take_hit`) e `tests/preview_aim.gd` / `preview_archery_game.gd`.
+- Commits: `5be0428` (mira/flecha), `c234da9` (docs) e o commit de correção
+  desta rodada (ver `git log`).
 
 ## Próximo passo
 

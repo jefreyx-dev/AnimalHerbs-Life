@@ -99,8 +99,17 @@
 ## Mira, trava e flecha (2026-12-14, sessão 3)
 
 - **Roll dos braços:** `PlayerVisual._apply_arm_twist()` pós-multiplica cada key
-  por `Quaternion(Vector3.UP, ±42°)` (`ARM_TWIST_LEFT/RIGHT_DEG`). Preserva a
-  direção do osso e muda só o roll; sem isso as ombreiras caem para o peito.
+  por `Quaternion(Vector3.UP, ±42°)` (`ARM_TWIST_LEFT/RIGHT_DEG`) no braço e
+  pré-multiplica o inverso no antebraço. Preserva a direção do osso; sem o
+  inverso, a mão era puxada para dentro. Sem o twist, as ombreiras caem para o
+  peito.
+- **Twist não pode acumular:** o `PackedScene` do GLB é cacheado e a biblioteca
+  de animações é compartilhada entre instâncias. `setup` duplica a biblioteca
+  pristina (`_anim_source_cache`) antes de editar; sem isso, a prévia da criação
+  + `apply_appearance` aplicavam 84° em jogo.
+- **Braço atrás da capa:** no Idle o braço direito fica atrás do tecido e o arco
+  some. `ArmPoseModifier` (nó `ArmPose`) inclina os braços ~9° para frente e 4°
+  para fora; com mira, `influence = 1 - aim_weight` cede a vez ao `AimPose`.
 - **Aljava:** tubo 0,26 m, r≈0,03, penas escuras, ~0,06 m mais baixa. Penas
   claras junto à cabeça pareciam uma mão levantada.
 - **Mira:** segurar o **botão direito** (`Input.is_mouse_button_pressed`), sem
@@ -110,7 +119,9 @@
   `sk.force_update_bone_child_transform(index)` após cada `set_bone_global_pose`.
   Em headless o callback não roda: o teste chama `_process_modification()`.
 - **Arco na mira:** `_update_bow_aim()` alinha o arco em mundo (Y=up, X=−aim)
-  com blend por `_aim_weight`; fora da mira volta ao encaixe da mão.
+  com blend por `_aim_weight`; usa `AimPoseModifier.aim_hand_world` (a mão já
+  posada). Ler o osso no `_process` pegava a mão do Idle e o arco flutuava no
+  quadril. Fora da mira volta ao encaixe da mão.
 - **Trava:** `ArcheryController.locked_target` (se o Player tiver o campo do
   lock-on manual) ou auto-lock no inimigo mais centralizado (12°, 28 m, grupo
   `lockable_enemies`).

@@ -149,7 +149,20 @@ raças e sem gênero). Colisão, câmera, ataque e game feel existentes não mud
 - O arco é modelado no plano XY (limbos em Y), girado 90° em Z para ficar
   vertical na mão; o punho fica em `BOW_POSITION.y`.
 - Roll dos braços: multiplicar o key de rotação por `Quaternion(UP, ângulo)` à
-  direita preserva a direção do osso e gira só a malha em torno dele.
+  direita preserva a direção do osso e gira só a malha em torno dele. O
+  antebraço recebe o giro inverso para a mão não ser puxada para dentro.
+- **Setup repetido acumulava o twist:** o `PackedScene` do GLB é cacheado e o
+  `AnimationPlayer` compartilha a biblioteca de animações. A prévia da criação e
+  o `apply_appearance` chamam `setup` duas vezes; sem duplicar a biblioteca, o
+  twist ia a 84° em jogo (as prévias, com um setup só, pareciam certas). Agora
+  cada setup duplica a biblioteca pristina (`_anim_source_cache`) antes de
+  editar.
+- A capa cobre o braço direito no Idle (o braço fica atrás do tecido). O
+  `ArmPoseModifier` inclina os braços ~9° para frente e 4° para fora; na mira
+  ele zera o peso para o `AimPoseModifier` posar os braços por inteiro.
+- O arco na mira era posicionado com a mão do Idle: `_update_bow_aim` roda no
+  `_process`, antes de o `SkeletonModifier3D` posar o esqueleto. O modificador
+  agora guarda `aim_hand_world` e o `PlayerVisual` prende o arco nessa mão.
 - `SkeletonModifier3D` roda depois do `AnimationPlayer`; no headless o callback
   não é chamado, então os testes chamam `_process_modification()` na mão.
 - A flecha usa `intersect_ray` por quadro (não atravessa alvo rápido) e sobe a
@@ -160,8 +173,9 @@ raças e sem gênero). Colisão, câmera, ataque e game feel existentes não mud
 Concluído: corpo do arqueiro com rig Mixamo e 48 clipes, cabeça 2D de 4 vistas
 com 5 expressões, arco recurvo e aljava procedurais, escala de 1,78 m, cabelo
 tingível, Interact e Death01 ligados, morte com renascimento, roll dos braços
-corrigido (peito/ombreiras), mira com puxada procedural, trava de alvo e
-flechas com dano. Testes headless verdes (`test_player_visual`,
-`test_character_creation`, `test_player_states`, `test_archery`,
-`calibrate_locomotion`); previews em `docs/personagens/`. Pendências: clipe de
-arco próprio, deslize de pés em velocidade máxima, respawn fixo e munição.
+corrigido (peito/ombreiras) sem acumular entre setups, braços à frente da capa,
+mira com puxada procedural, trava de alvo e flechas com dano. Testes headless
+verdes (`test_player_visual`, `test_character_creation`, `test_player_states`,
+`test_archery`, `calibrate_locomotion`); previews em `docs/personagens/`.
+Pendências: clipe de arco próprio, deslize de pés em velocidade máxima, respawn
+fixo e munição.

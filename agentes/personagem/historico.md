@@ -122,3 +122,21 @@
   poses procedurais), mas o callback nao roda em headless; `set_bone_global_pose`
   do pai exige `force_update_bone_child_transform` para o filho ler a pose nova.
   O retarget por swing descartava o roll — ombros precisam do twist local.
+
+## 2026-12-14 (sessao 3, correcao dos bracos)
+
+- Fez: o humano apontou que os bracos continuavam com falhas. O twist era
+  aplicado de novo a cada `setup` porque a biblioteca de animacoes do GLB
+  cacheado e compartilhada (previa da criacao + `apply_appearance` davam 84 em
+  jogo). Cada setup agora duplica a biblioteca pristina. O twist passou a
+  compensar o antebraco (mao nao vem para dentro) e um `ArmPoseModifier` inclina
+  os bracos para frente/fora para a capa nao cobri-los. O arco na mira passou a
+  usar a mao ja posada pelo `AimPoseModifier` (antes flutuava no quadril).
+- Resultado: `test_player_visual`, `test_character_creation`,
+  `test_player_states`, `test_archery` e `calibrate_locomotion` com 0 falhas;
+  bracos visiveis em Idle/Walk/Sprint/Attack/Aim e arco na mao em jogo.
+- Commit(s): `b59b689`.
+- Aprendizado: recursos de cena instanciada sao compartilhados; editar clipes em
+  runtime exige duplicar a biblioteca. O `_process` roda antes do
+  `SkeletonModifier3D`, entao posicao de osso posado precisa ser publicada pelo
+  modificador.
