@@ -25,7 +25,7 @@
 
 - Fez: rigou o javali estático com a armadura do Bull no Blender headless, criou pesos por distância, reduziu texturas 4096→1024, exportou GLB com seis clipes e integrou como `GiantMob`/`JavaliVisual`; adicionou drop `dna_javali`.
 - Resultado: chefe de 2,1 m no mundo em `(-20, 0, 17)`, 420 HP, 26 ATK, cabeçada antes da batalha; `javali.glb` caiu de 41,6 MB para 6,3 MB.
-- Commit(s): pendente nesta sessão.
+- Commit(s): `c6f34e6` feat(mobs): adiciona chefe Javali Cogumelo rigado
 - Aprendizado: `ARMATURE_AUTO` falhou silenciosamente na malha Meshy (peso zero); pesos manuais resolvem. `image.scale()` não afeta o export glTF enquanto a imagem estiver packed — recarregar do disco antes de exportar.
 
 
