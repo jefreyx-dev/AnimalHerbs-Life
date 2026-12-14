@@ -1,9 +1,9 @@
 # Personagem: arqueiro 3D + cabeça 2D em camadas
 
-- **Status:** em execução
+- **Status:** concluído
 - **Dono:** `agentes/personagem`
 - **Criado:** 2026-12-14
-- **Atualizado:** 2026-12-14
+- **Concluído:** 2026-12-14
 - **Área:** player
 
 ## Objetivo
@@ -23,11 +23,18 @@ raças e sem gênero). Colisão, câmera, ataque e game feel existentes não mud
 3. **Animações:** retarget da UAL + 3 clipes espanhóis + 2 FBX Mixamo, assadas
    **dentro de `archer.glb`** (48 clipes, só rotação, sem root motion).
 4. **Arma:** arco recurvo **procedural** (limbos, punho, corda e pontas
-   douradas) preso ao osso da mão direita; aljava com flechas nas costas. O
-   ataque atual é uma bordoada com o arco — o combate a distância ainda não
-   existe.
+   douradas) preso ao osso da mão direita; aljava com flechas nas costas.
 5. **Expressões:** atlas de 5 linhas (neutra, ataque, corrida, dano, morte)
    escolhidas pelo estado do Player; o penteado é preservado por composição.
+6. **Braços:** o retarget por direção perdia o roll do braço; todos os clipes
+   recebem +42°/-42° em torno do eixo do braço (D015). Sem isso as ombreiras
+   caíam para dentro do peito e o personagem parecia sem peitoral.
+7. **Mira e flechas:** mirar é segurar o botão direito; a pose de puxar a corda
+   é procedural (`AimPoseModifier`), o arco passa a ser orientado em mundo e a
+   flecha sai do punho. O alvo trava no inimigo do `locked_target` ou no mais
+   próximo do centro da mira. Ver D015.
+8. **Aljava:** menor e no meio das costas, penas escuras. Antes as penas claras
+   subiam atrás da cabeça e pareciam uma mão levantada.
 
 ## O que existe hoje
 
@@ -35,20 +42,27 @@ raças e sem gênero). Colisão, câmera, ataque e game feel existentes não mud
 - `assets/characters/archer/head/head_atlas.png`: 4 vistas × 5 expressões.
 - `assets/characters/archer/head/head_hair_mask.png`: máscara do cabelo.
 - `assets/shaders/head_billboard.gdshader`: sprite + tintura por luminância.
-- `scripts/WeaponBuilder.gd`: arco recurvo e aljava procedurais (malha por sweep).
+- `scripts/WeaponBuilder.gd`: arco, aljava e flecha procedurais (malha por sweep).
 - `scripts/PlayerVisual.gd`: carrega o GLB, remove trilhas de posição/escala,
-  mede o passo, prende arco/aljava, posiciona a cabeça 2D no osso
-  `mixamorig_Head` e troca vista/expressão.
+  aplica o roll dos braços, mede o passo, prende arco/aljava, posiciona a
+  cabeça 2D no osso `mixamorig_Head`, troca vista/expressão e mistura a pose de
+  mira.
+- `scripts/AimPoseModifier.gd`: `SkeletonModifier3D` com a pose de puxar a corda.
+- `scripts/ArcheryController.gd`: mira, trava de alvo, disparo e retículo.
+- `scripts/Arrow.gd`: flecha com raycast e `take_hit` no alvo.
+- `scripts/AimReticle.gd`: cruz/anel desenhados em código.
 - `tools/blender/build_archer.py`: importa corpo + FBX Mixamo, zera a pose,
   aplica A-pose, faz bind por proxy de voxel e corrige pesos de tecido.
 - `tools/blender/bake_animations.py`: retarget e bake dos clipes no rig Mixamo.
 - `tools/build_head_atlas.py`: recorta as 4 vistas, bleeda a cor sob o alfa,
   monta o atlas e a máscara de cabelo.
 - `scripts/CharacterCreation.gd`: altura, porte e cabelo (sem gênero).
-- `tests/test_player_visual.gd`: contrato headless do novo visual.
+- `tests/test_player_visual.gd`: contrato headless do visual (inclui mira).
 - `tests/test_player_states.gd`: interação, dano, morte e renascimento.
+- `tests/test_archery.gd`: pose de mira, flecha voando e `take_hit`.
 - `tests/preview_player_visual.gd`, `preview_hand.gd`, `preview_archer_anim.gd`,
-  `preview_hair_colors.gd`, `preview_expressions.gd`: PNGs de revisão.
+  `preview_hair_colors.gd`, `preview_expressions.gd`, `preview_aim.gd`,
+  `preview_archery_game.gd`: PNGs de revisão.
 
 ## Passos
 
@@ -72,6 +86,11 @@ raças e sem gênero). Colisão, câmera, ataque e game feel existentes não mud
 - [x] 13. Ligar `Interact` e `Death01` ao gameplay (interação com timer e
       morte/renascimento).
 - [x] 14. Normalizar a altura do herói para 1,78 m e conferir no jogo real.
+- [x] 15. Corrigir o roll dos braços em todos os clipes (ombreiras dentro do
+      peito) e reduzir/baixar a aljava.
+- [x] 16. Pose de mira procedural, retículo e trava no inimigo.
+- [x] 17. Disparar flechas com dano, stamina e cooldown; mirar bloqueia o golpe
+      corpo a corpo.
 
 ## Critério de aceite
 
@@ -86,17 +105,22 @@ raças e sem gênero). Colisão, câmera, ataque e game feel existentes não mud
 - [x] Arco e aljava aparecem no jogo, presos à mão e às costas.
 - [x] Expressão muda em ataque, corrida, dano e morte.
 - [x] Interact e Death01 tocam no gameplay; morte renasce com HP cheio.
+- [x] Ombros abrem na pose parada; o peito não parece oco.
+- [x] Segurar o botão direito puxa a corda, mostra a mira e trava no inimigo.
+- [x] O clique esquerdo mirando dispara uma flecha que causa dano.
+- [x] A aljava não aparece mais como uma mão atrás da cabeça.
 
 ## Em aberto
 
-- Combate a distância: o arco é visual; o ataque ainda usa o hitbox corpo a
-  corpo do `Sword_Attack` (bordoada). Flecha voando, mira e recarga ficam para
-  a frente de combate.
+- Não existe clipe de arco na biblioteca: a puxada é procedural e some quando
+  houver um clipe próprio.
+- O respawn é fixo em (0, 0.5, 4); não há ponto de renascimento por zona.
+- O lock-on manual e a câmera de terceira pessoa vivem em trabalho concorrente
+  (Q/mouse do meio + `MainWorld.gd`); a mira automática do arqueiro funciona
+  sem eles.
 - Clipes de duas mãos/giro (`Idle_2hand`, `Charged_Spinning_Attack`) não estão
   ligados ao gameplay.
-- Expressões só existem nas vistas frente, 3/4 e perfil; as costas repetem a
-  base (não há rosto).
-- O respawn é fixo em (0, 0.5, 4); não há ponto de renascimento por zona.
+- A flecha é reta e infinita (sem gravidade nem munição); a aljava é visual.
 
 ## Notas durante a execução
 
@@ -124,13 +148,20 @@ raças e sem gênero). Colisão, câmera, ataque e game feel existentes não mud
   feito por registro de máscara de pele do queixo para baixo (IoU ~0,7).
 - O arco é modelado no plano XY (limbos em Y), girado 90° em Z para ficar
   vertical na mão; o punho fica em `BOW_POSITION.y`.
+- Roll dos braços: multiplicar o key de rotação por `Quaternion(UP, ângulo)` à
+  direita preserva a direção do osso e gira só a malha em torno dele.
+- `SkeletonModifier3D` roda depois do `AnimationPlayer`; no headless o callback
+  não é chamado, então os testes chamam `_process_modification()` na mão.
+- A flecha usa `intersect_ray` por quadro (não atravessa alvo rápido) e sobe a
+  árvore de pais até achar `take_hit`.
 
 ## Resultado (ao concluir)
 
 Concluído: corpo do arqueiro com rig Mixamo e 48 clipes, cabeça 2D de 4 vistas
 com 5 expressões, arco recurvo e aljava procedurais, escala de 1,78 m, cabelo
-tingível, Interact e Death01 ligados, morte com renascimento. Testes headless
-verdes (`test_player_visual`, `test_character_creation`, `test_player_states`,
-`calibrate_locomotion`); previews em `docs/personagens/`. Pendências: combate a
-distância real, clipes de duas mãos no gameplay, deslize de pés em velocidade
-máxima.
+tingível, Interact e Death01 ligados, morte com renascimento, roll dos braços
+corrigido (peito/ombreiras), mira com puxada procedural, trava de alvo e
+flechas com dano. Testes headless verdes (`test_player_visual`,
+`test_character_creation`, `test_player_states`, `test_archery`,
+`calibrate_locomotion`); previews em `docs/personagens/`. Pendências: clipe de
+arco próprio, deslize de pés em velocidade máxima, respawn fixo e munição.

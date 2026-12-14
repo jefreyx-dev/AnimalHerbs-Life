@@ -104,3 +104,21 @@
 - Aprendizado: o GLB depende dos PNGs `archer_texture_pbr_*.png` extraidos no
   import; apagar o `.import` do GLB e reimportar recria. O arco precisa girar
   90 graus em Z no punho (osso +Y = dedos).
+
+## 2026-12-14 (sessao 3) — bracos, mira, trava de alvo e flecha
+
+- Fez: corrigiu o roll dos bracos (as ombreiras caíam para dentro do peito)
+  pos-multiplicando as keys por `Quaternion(UP, ±42°)`. Reduziu/baixou a aljava
+  e escureceu as penas. Criou a mira procedural (`AimPoseModifier`), o arco
+  orientado em mundo, a trava automatica/manual de alvo, o reticulo desenhado em
+  codigo e a flecha com raycast e dano (`Arrow.gd`). `Player.gd` ganhou
+  `aiming`/`archery`, bloqueio do golpe corpo a corpo e velocidade reduzida.
+- Resultado: `test_player_visual`, `test_character_creation`,
+  `test_player_states`, `test_archery` e `calibrate_locomotion` com 0 falhas;
+  mirar/disparar validado em jogo e em previews (`player_aim.png`,
+  `player_aim_in_game.png`, `player_arrow_in_game.png`).
+- Commit(s): `5be0428`.
+- Aprendizado: `SkeletonModifier3D` roda depois do `AnimationPlayer` (bom para
+  poses procedurais), mas o callback nao roda em headless; `set_bone_global_pose`
+  do pai exige `force_update_bone_child_transform` para o filho ler a pose nova.
+  O retarget por swing descartava o roll — ombros precisam do twist local.

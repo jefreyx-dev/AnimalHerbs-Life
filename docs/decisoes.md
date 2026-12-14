@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D015 — Mira procedural, trava de alvo e flecha real
+- **Data:** 2026-12-14
+- **Status:** aceita
+- **Contexto:** o arco era só visual: o clique atacava corpo a corpo com o arco e não havia como mirar nem atirar. Além disso, os braços caíam para dentro do peito em todos os clipes: o retarget por *swing* (só direção do osso) descartava o roll, então as ombreiras giravam para o esterno.
+- **Decisão:** segurar o **botão direito** entra em mira, sem ação nova no `project.godot` (o input concorrente não é tocado). A pose de puxar a corda é procedural (`scripts/AimPoseModifier.gd`, um `SkeletonModifier3D` que roda depois do `AnimationPlayer`) e mistura por `influence` com Idle/Walk. Mirando, o arco é reorientado em **mundo** (limbos verticais, flecha para a frente) em vez de seguir o roll da mão. O alvo vem do `locked_target` manual quando existe; senão a mira trava no inimigo mais centralizado dentro de 12° e 28 m. O clique esquerdo dispara `scripts/Arrow.gd` (raycast por quadro, 44 m/s, dano 26, 8 de stamina, 0,6 s de recarga) e chama `take_hit`. O retículo é desenhado em código (`scripts/AimReticle.gd`) num `CanvasLayer` do `ArcheryController`, sem tocar no `HUD.gd` concorrente. O roll dos braços é corrigido pós-multiplicando cada key por `Quaternion(UP, ±42°)` em `PlayerVisual._apply_arm_twist()`.
+- **Consequências:** mirar bloqueia o golpe corpo a corpo e reduz a velocidade; atirar exige mira. Sem clipe de arco na biblioteca, a pose é procedural e some quando houver clipe próprio. O retículo não usa a fonte do HUD. O lock-on/câmera manuais continuam trabalho concorrente: o arqueiro funciona sem eles (auto-lock), e usa `locked_target` quando o campo existir.
+
 ## D014 — Arco procedural, expressões por evento e herói em escala de mundo
 
 - **Data:** 2026-12-14

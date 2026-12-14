@@ -95,3 +95,28 @@
 - Hitboxes de depuração iniciam **desligados** (`GameState.debug_hitboxes_visible
   = false`); F3 alterna.
 - O clipe `A_TPose` é removido da biblioteca em runtime.
+
+## Mira, trava e flecha (2026-12-14, sessão 3)
+
+- **Roll dos braços:** `PlayerVisual._apply_arm_twist()` pós-multiplica cada key
+  por `Quaternion(Vector3.UP, ±42°)` (`ARM_TWIST_LEFT/RIGHT_DEG`). Preserva a
+  direção do osso e muda só o roll; sem isso as ombreiras caem para o peito.
+- **Aljava:** tubo 0,26 m, r≈0,03, penas escuras, ~0,06 m mais baixa. Penas
+  claras junto à cabeça pareciam uma mão levantada.
+- **Mira:** segurar o **botão direito** (`Input.is_mouse_button_pressed`), sem
+  ação no `project.godot`. `Player.aiming` bloqueia o ataque corpo a corpo.
+- **Pose de mira:** `AimPoseModifier` (`SkeletonModifier3D`, nó `AimPose` no
+  esqueleto) gira os braços por direção com blend via `influence`. Chame
+  `sk.force_update_bone_child_transform(index)` após cada `set_bone_global_pose`.
+  Em headless o callback não roda: o teste chama `_process_modification()`.
+- **Arco na mira:** `_update_bow_aim()` alinha o arco em mundo (Y=up, X=−aim)
+  com blend por `_aim_weight`; fora da mira volta ao encaixe da mão.
+- **Trava:** `ArcheryController.locked_target` (se o Player tiver o campo do
+  lock-on manual) ou auto-lock no inimigo mais centralizado (12°, 28 m, grupo
+  `lockable_enemies`).
+- **Flecha:** `Arrow.gd`, 44 m/s, raycast por quadro, dano 26, custo 8 de
+  stamina, cooldown 0,6 s, chama `take_hit(damage, from_pos, false)`.
+- **Retículo:** `AimReticle.gd` desenhado em código num `CanvasLayer` próprio;
+  não depende do `HUD.gd`.
+- **Testes/previews:** `tests/test_archery.gd`, `tests/preview_aim.gd`,
+  `tests/preview_archery_game.gd`.

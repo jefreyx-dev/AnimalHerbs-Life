@@ -1,60 +1,72 @@
 # Handoff — personagem
 
-_Atualizado: 2026-12-14 (sessão 2)_
+_Atualizado: 2026-12-14 (sessão 3)_
 
 ## Estado atual
 
 O herói é o **arqueiro Mixamo** (65 ossos) com **cabeça 2D em 4 vistas e 5
-expressões** (neutra, ataque, corrida, dano, morte), **arco recurvo e aljava
-procedurais** e altura normalizada em **1,78 m**. A espada provisória saiu. O
-`Player.gd` toca `Interact` (0,6 s) ao interagir e `Death01` + renascimento
-quando o HP zera. Hitboxes de depuração agora começam desligados (F3 liga).
+expressões**, **arco recurvo, aljava e flecha procedurais** e altura de **1,78 m**.
+Novidades desta sessão: os **braços não caem mais para dentro do peito** e o
+arqueiro agora **mira**, **trava no inimigo** e **dispara flechas com dano**.
+
+- Mirar = segurar o **botão direito**. A pose de puxar a corda é procedural
+  (`AimPoseModifier`) e o arco é reorientado em mundo.
+- A mira trava no `locked_target` manual ou no inimigo mais centralizado
+  (cone de 12°, 28 m). Retículo próprio no `ArcheryController`.
+- Clique esquerdo mirando dispara (`Arrow.gd`): raycast por quadro, 44 m/s,
+  dano 26, 8 de stamina, recarga de 0,6 s.
+
 Testes verdes: `test_player_visual`, `test_character_creation`,
-`test_player_states`, `calibrate_locomotion`. Previews em `docs/personagens/`.
+`test_player_states`, `test_archery`, `calibrate_locomotion`; `Main.tscn`
+headless sem erro. Previews em `docs/personagens/`.
 
 ## Última sessão
 
-- **Bug do teste do humano:** os PNGs `archer_texture_pbr_*.png` extraídos pelo
-  importador do GLB foram apagados por engano na sessão 1; o corpo carregava
-  sem textura. Restaurados reimportando o GLB (apagar `archer.glb.import` e
-  rodar `--import` recria os três PNGs). Eles precisam ficar versionados.
-- **Escala:** `TARGET_HEIGHT = 1.78` no `PlayerVisual.setup`; cabeça, arco,
-  aljava e velocidade natural dos clipes (Walk 0,99 / Sprint 3,44 / Crouch
-  0,80 m/s) escalam junto.
-- **Arco:** `scripts/WeaponBuilder.gd` (limbos por sweep de Catmull-Rom, punho,
-  corda, pontas douradas) preso ao `mixamorig_RightHand`; aljava com 3 flechas
-  atrás do Spine2. `BOW_ROTATION = (0,0,90)`, `BOW_POSITION.y = 0.075`.
-- **Expressões:** `tools/build_head_atlas.py` reescrito; atlas 1520×1800
-  (4 vistas × 5 linhas) composto por registro de máscara de pele do queixo.
-- **Interact/Death:** edições pequenas em `Player.gd` (`death_timer`,
-  `interact_timer`, `_die`, `_respawn`).
-- Commit: `2a5a8e2` (sessão 1) e o commit desta sessão: `717c119`.
+- **Braços para dentro:** o retarget por swing perdia o roll; as ombreiras
+  giravam para o peito. `PlayerVisual._apply_arm_twist()` pós-multiplica cada
+  key por `Quaternion(UP, ±42°)` (`ARM_TWIST_LEFT/RIGHT_DEG`) em todos os clipes.
+- **Aljava:** reduzida (tubo 0,26 m, r≈0,03), baixada ~0,06 m e com penas
+  escuras. Antes as penas claras subiam atrás da cabeça e pareciam uma mão.
+- **Mira procedural:** `AimPoseModifier` gira os braços por direção; precisa de
+  `force_update_bone_child_transform()` após cada osso, senão o antebraço lê a
+  pose velha do pai. O teste chama `_process_modification()` na mão (headless
+  não dispara o callback).
+- **Arco na mira:** `_update_bow_aim()` alinha o arco em mundo (Y=up, X=−aim),
+  com blend por `_aim_weight`, e volta ao encaixe da mão ao soltar.
+- **Flecha/retículo/trava:** `Arrow.gd`, `AimReticle.gd`, `ArcheryController.gd`.
+  `Player.gd` ganhou `aiming`, `archery`, gate `and not aiming` no ataque e
+  velocidade reduzida mirando.
+- **Testes novos:** `tests/test_archery.gd` (pose, arco, stamina, flecha e
+  `take_hit`) e `tests/preview_aim.gd` / `preview_archery_game.gd`.
+- Commit desta sessão: ver `git log` (plano do arqueiro concluído).
 
 ## Próximo passo
 
-1. Combate a distância de verdade: flecha, mira e recarga; hoje o ataque é uma
-   bordoada com o arco usando o hitbox corpo a corpo do `Sword_Attack`.
-2. Ligar `Idle_2hand` / `Charged_Spinning_Attack` quando o combate pedir.
-3. Reavaliar o respawn fixo em (0, 0.5, 4) — criar ponto por zona.
-4. Câmera/HUD: o herói fica no centro inferior, com as pernas atrás da hotbar
-   em 1280×720; quem mexe na câmera (MainWorld, trabalho concorrente) pode
-   subir o alvo do olhar.
-5. Tecido em giro/duas mãos: melhorou com `fix_back_cloth`, mas conferir de
-   novo se aqueles clipes entrarem no gameplay.
+1. Clipe de arco próprio quando a biblioteca tiver um; hoje a puxada é
+   procedural (e some ao trocar a pose base).
+2. Mira sem alvo: hoje o retículo fica livre; avaliar arco com queda/gravidade
+   e munição (a aljava é visual e as flechas são infinitas).
+3. Trava manual e câmera de 3ª pessoa: terminam no trabalho concorrente
+   (`MainWorld.gd`/`HUD.gd`/`project.godot`); revisar a integração quando forem
+   commitados.
+4. Reavaliar o respawn fixo em (0, 0.5, 4) — criar ponto por zona.
+5. Deslize de pés na velocidade máxima e tecido em giro/duas mãos.
 
 ## Bloqueios e dúvidas
 
 - `scripts/Player.gd`, `MainWorld.gd`, `project.godot`, `HUD.gd`, mobs e
-  `Dungeon*` têm trabalho concorrente não commitado. Nesta sessão o
-  `Player.gd` foi commitado **só com os hunks do personagem** (via
-  `git update-index`); os hunks de lock-on/câmera continuam no working tree
-  como modificação local.
+  `Dungeon*` têm trabalho concorrente não commitado. O `Player.gd` foi commitado
+  **só com os hunks do personagem** (via `git update-index`); lock-on/câmera
+  seguem como modificação local.
+- O `archer.glb.import` e `tools/blender/bake_animations.py` foram revertidos:
+  só tinham UID/ruído de reimport, fora do escopo.
 
 ## Onde parei
 
-Plano ativo: `docs/planos/em-execucao/2026-12-14-personagem-arqueiro-cabeca-2d.md`
-(passos 1–14 concluídos; só o deslize de pés segue aberto). Decisões: D013
-(arqueiro + cabeça 2D) e D014 (arco, expressões, escala, morte/interação).
+Plano concluído: `docs/planos/concluidos/2026-12-14-personagem-arqueiro-cabeca-2d.md`
+(passos 1–17; só o deslize de pés segue aberto). Decisões: D013 (arqueiro +
+cabeça 2D), D014 (arco, expressões, escala, morte/interação) e D015 (mira,
+trava e flecha).
 
 ## Pendências de repositório
 
