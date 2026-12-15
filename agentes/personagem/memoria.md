@@ -133,3 +133,29 @@
   não depende do `HUD.gd`.
 - **Testes/previews:** `tests/test_archery.gd`, `tests/preview_aim.gd`,
   `tests/preview_archery_game.gd`.
+- **Elenco:** `scripts/CharacterCatalog.gd` é a fonte única dos heróis (id,
+  retrato, modelo, atlas, arma, clipes e números do combo, altura-alvo,
+  trança/rabo). `GameState.appearance_character` guarda a escolha e
+  `PlayerVisual.setup(..., character)` monta o herói. Herói novo = catálogo +
+  GLB assado + retrato.
+- **Rig de corpo estático:** `tools/blender/build_character.py` (proxy voxel +
+  pesos + Mixamo, `--arm-angle/--tail/--fbx`) e `bake_animations.py`
+  (`--out-name/--anim-dir/--fbx-dir`). O rabo do esquilo é
+  `mixamorig:Tail`/`Tail2`.
+- **Osso da mão:** o `+Y` do `mixamorig:RightHand` aponta para os dedos. Armas
+  modeladas com o cabo/garras em `+Y` entram com rotação 0; 180° vira as garras
+  para o antebraço.
+- **Arma presa na mão:** `BoneAttachment3D` herda a escala do esqueleto (cm);
+  `WeaponPivot` compensa com `1/escala` e a arma é desenhada em metros.
+- **Combo:** `Player` guarda `_combo_step/_combo_window/_queued_attack`; a
+  janela é 0,55 s e a fila emenda o golpe apertado no meio do clipe. Dano,
+  stamina, velocidade e alcance vêm do catálogo (`attack_damage/stamina/speed/
+  range`).
+- **Malhas procedurais côncavas:** `_flat_prism` usa
+  `Geometry2D.triangulate_polygon` e a ordem dos triângulos invertida em
+  relação à regra da mão direita (é a frente que o Godot desenha); sem isso a
+  face sai preta e faltam triângulos.
+- **Balanço procedural:** `WindSwayModifier` (rabo) soma giro em espaço de
+  mundo depois do `AnimationPlayer` e precisa de
+  `force_update_bone_child_transform()`. A trança é 3D (`_build_braid`) presa ao
+  osso `Head`, com vento e inércia de velocidade.

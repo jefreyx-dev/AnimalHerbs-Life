@@ -328,9 +328,9 @@ func _open_character_creation() -> void:
 
 
 func _on_character_confirmed(gender: String, height: float, build: float,
-		hair_color: Color) -> void:
+		hair_color: Color, character: String) -> void:
 	if player and player.has_method("apply_appearance"):
-		player.apply_appearance(gender, height, build, hair_color)
+		player.apply_appearance(gender, height, build, hair_color, character)
 	_close_character_creation()
 
 

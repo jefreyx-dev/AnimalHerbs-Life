@@ -21,6 +21,7 @@ var player_return_pos: Vector3 = Vector3(0, 0.5, 4)
 # Aparência escolhida na criação. A flag evita reabrir a tela na mesma partida
 # (ex.: depois de voltar da batalha); ainda não há save entre processos.
 var character_created: bool = false
+var appearance_character: String = CharacterCatalog.default_id()
 var appearance_gender: String = "male"
 var appearance_height: float = 1.0
 var appearance_build: float = 1.0

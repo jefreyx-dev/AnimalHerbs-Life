@@ -17,7 +17,7 @@
 
 ## Fase atual
 
-**Fase 1 — protótipo.** Três frentes em paralelo. O projeto tem **um único personagem principal** (sem raças), com características físicas escolhidas pelo jogador:
+**Fase 1 — protótipo.** Três frentes em paralelo. O projeto tem **três heróis jogáveis** (sem raças), escolhidos na criação junto com as características físicas: a arqueira da floresta (arco, mira e flecha), a guerreira do machado (combo de três golpes) e o esquilo tekko (garra de antebraço).
 
 1. **Godot** — console limpo, render mais leve, protótipo jogável (`agentes/prototipo`)
 2. **Personagem** — humano do forge2D importado, rigado e animado (`agentes/personagem`)
@@ -28,7 +28,7 @@ Os assets do kit são gerados **fora do repo**, no asset forge2D, e chegam aqui 
 | Pacote | Caminho externo | Estado em 06/12/2026 |
 |---|---|---|
 | Ícones e UI | `C:\Users\User\Desktop\Projeto Game AI\AnimalsHerblife\game_icons\ui` | kit entregue; atlas + JSON prontos |
-| Base do personagem | `C:\Users\User\Desktop\Projeto Game AI\AnimalsHerblife\personagens\1` | corpo do arqueiro sem cabeça (rig Mixamo) integrado; cabeça 2D em camadas (D013) |
+| Base do personagem | `C:\Users\User\Desktop\Projeto Game AI\AnimalsHerblife\personagens\1` | corpo do arqueiro sem cabeça (rig Mixamo) integrado; cabeça 2D em camadas (D013). As pastas `personagens/2` (machado) e `personagens/3` (esquilo tekko) alimentam os outros dois heróis (D016/D017) |
 
 ## Direção de arte (fase 1)
 
@@ -47,9 +47,9 @@ Detalhe em `docs/desenvolvimento/arte/direcao-de-arte-fase-1.md`.
 |---|---|---|
 | Estado global, inventário, cultivo, HerbBeasts, contexto de batalha | `scripts/GameState.gd` | autoload; emite sinais (`inventory_changed`, etc.) |
 | Mundo, zonas, iluminação, spawn | `scripts/MainWorld.gd` | constrói o blockout em runtime |
-| Player (movimento, sprint, stealth, ataque, interação) | `scripts/Player.gd` | lógica no `CharacterBody3D`; visual em `scripts/PlayerVisual.gd` (arqueiro Mixamo 65 ossos + cabeça 2D com 5 expressões), com cel shading flat e contorno |
+| Player (movimento, sprint, stealth, ataque, interação) | `scripts/Player.gd` | lógica no `CharacterBody3D`; visual em `scripts/PlayerVisual.gd` (rig Mixamo 65 ossos + cabeça 2D com 5 expressões), com cel shading flat e contorno. Catálogo dos heróis em `scripts/CharacterCatalog.gd` (D016) |
 | HUD, hotbar, inventário | `scripts/HUD.gd`, `assets/ui/ui_theme.tres` | 100% assets do forge2D + fontes pixel OFL; sem `StyleBoxFlat`; UI em resolução nativa |
-| Criação de personagem | `scripts/CharacterCreation.gd` | overlay da primeira partida; prévia no pawn; altura, porte e cabelo |
+| Criação de personagem | `scripts/CharacterCreation.gd` | overlay da primeira partida; prévia no pawn; personagem, altura, porte e cabelo |
 | Combate por turnos | `scripts/TurnBattle.gd`, `scenes/TurnBattle.tscn` | cena 3D construída em código; ranks E→S |
 | Mobs pequenos / grandes | `scripts/SmallMob.gd`, `scripts/GiantMob.gd` | |
 | Zonas de encontro | `scripts/EncounterZone.gd` | |

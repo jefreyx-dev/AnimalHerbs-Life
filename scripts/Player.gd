@@ -15,9 +15,11 @@ const ArcheryControllerScript = preload("res://scripts/ArcheryController.gd")
 @export var sprint_speed: float = 9.6
 @export var stealth_speed: float = 3.1
 
-# O clipe Sword_Attack tem 1,53 s; a 2,2x o golpe dura ~0,70 s. A velocidade
-# antiga (1,5x) deixava o clipe longo demais para o ritmo do combate.
-const ATTACK_ANIM_SPEED := 2.2
+# Combo de três golpes (machado e tekko). O primeiro golpe abre o combo; os
+# seguintes encadeiam se o ataque for pedido dentro da janela, e o índice volta
+# ao primeiro quando a janela fecha. A arqueira tem um golpe só e nunca encadeia.
+const COMBO_WINDOW := 0.55
+const ATTACK_MIN_COOLDOWN := 0.26
 
 var noise_radius: float = 1.2
 var is_stealth: bool = false
@@ -43,6 +45,11 @@ var companion_pos: Vector3 = Vector3(-1.5, 0, 1.5)
 
 var _target_rig_scale: Vector3 = Vector3.ONE
 var _walk_bob_time: float = 0.0
+var _combo_step: int = 0
+var _combo_window: float = 0.0
+var _queued_attack: bool = false
+var _attack_damage: float = 28.0
+var _attack_range: float = 1.15
 var _nearby_interactables: Array[Node] = []
 var _companion_token: int = 0
 
@@ -81,11 +88,13 @@ func _build_visual_rig() -> void:
 			GameState.appearance_gender,
 			GameState.appearance_height,
 			GameState.appearance_build,
-			GameState.appearance_hair_color):
+			GameState.appearance_hair_color,
+			GameState.appearance_character):
 		_build_fallback_rig()
 		return
 
 	hand_pivot = player_visual.weapon_pivot()
+	_refresh_attack_profile()
 
 
 # Mantém o protótipo jogável se o modelo importado falhar.
@@ -191,6 +200,7 @@ func _build_areas() -> void:
 	attack_area.add_child(a_shape)
 	attack_area.position = Vector3(0, 0.8, 1.15)
 	visual_rig.add_child(attack_area)
+	_refresh_attack_profile()
 
 	interact_area = Area3D.new()
 	var i_shape := CollisionShape3D.new()
@@ -203,6 +213,25 @@ func _build_areas() -> void:
 	interact_area.body_exited.connect(_on_interact_exited)
 	interact_area.area_entered.connect(_on_interact_entered)
 	interact_area.area_exited.connect(_on_interact_exited)
+
+## Alcance do golpe por personagem: o machado chega mais longe que as garras
+## do esquilo. A caixa do ataque acompanha o alcance mantendo a mesma espessura.
+func _refresh_attack_profile() -> void:
+	_attack_range = 1.15
+	if player_visual != null and player_visual.has_method("attack_range"):
+		_attack_range = player_visual.attack_range()
+	if attack_area == null or attack_area.get_child_count() == 0:
+		return
+	var shape := attack_area.get_child(0) as CollisionShape3D
+	if shape == null or shape.shape == null:
+		return
+	var box := shape.shape as BoxShape3D
+	if box == null:
+		return
+	var stretch := _attack_range / 1.15
+	box.size = Vector3(1.8, 1.1, 1.6 * stretch)
+	attack_area.position = Vector3(0.0, 0.8, 1.15 * stretch)
+
 
 func _rebuild_companion() -> void:
 	_companion_token += 1
@@ -254,10 +283,20 @@ func _physics_process(delta: float) -> void:
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	camera_shake = maxf(0.0, camera_shake - delta * 3.5)
 
-	# Mirar com o arco (botao direito). A mira bloqueia o golpe corpo a corpo e
+	# Combo: a janela só fica aberta depois de um golpe; fora dela o próximo
+	# ataque volta ao primeiro passo.
+	_combo_window = maxf(0.0, _combo_window - delta)
+	if _combo_window <= 0.0 and not is_attacking:
+		_combo_step = 0
+		_queued_attack = false
+
+	# Mirar com o arco (botão direito). A mira bloqueia o golpe corpo a corpo e
 	# deixa o ArcheryController disparar flechas; ver scripts/ArcheryController.gd.
-	aiming = not is_attacking and death_timer <= 0.0 and interact_timer <= 0.0 \
-		and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+	# Só a arqueira tem arco: machado e tekko batem direto, sem retícula.
+	var can_aim: bool = player_visual != null \
+		and player_visual.has_method("has_bow") and player_visual.has_bow()
+	aiming = can_aim and not is_attacking and death_timer <= 0.0 \
+		and interact_timer <= 0.0 and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
 
 	var input_dir := Vector2(
 		Input.get_action_strength("move_right") - Input.get_action_strength("move_left"),
@@ -319,10 +358,15 @@ func _physics_process(delta: float) -> void:
 	visual_rig.scale = visual_rig.scale.lerp(_target_rig_scale, delta * 14.0)
 	_update_locomotion(input_dir.length() > 0.1, wants_sprint, move_speed)
 
-	if Input.is_action_just_pressed("attack") and attack_cooldown <= 0.0 and not is_attacking and not aiming:
-		_perform_attack()
-		if not is_inside_tree():
-			return
+	if Input.is_action_just_pressed("attack") and not aiming:
+		if is_attacking:
+			# Guarda o próximo golpe: ao terminar o clipe atual ele emenda,
+			# desde que ainda haja passo no combo e stamina.
+			_queued_attack = true
+		elif attack_cooldown <= 0.0:
+			_perform_attack()
+			if not is_inside_tree():
+				return
 
 	if Input.is_action_just_pressed("interact"):
 		_trigger_interact()
@@ -351,33 +395,54 @@ func _update_locomotion(moving: bool, sprinting: bool, move_speed: float) -> voi
 
 
 ## Reaplica a aparência escolhida na criação de personagem. O ponto da arma
-## é recriado junto com o modelo, então atualizamos a referência.
+## é recriado junto com o modelo, então atualizamos a referência e o perfil de
+## ataque (alcance, dano e combo mudam com o herói).
 func apply_appearance(gender: String, height: float = 1.0, build: float = 1.0,
-		hair_color: Color = Color.WHITE) -> void:
+		hair_color: Color = Color.WHITE, character: String = "") -> void:
 	if player_visual == null:
 		return
-	if player_visual.setup(gender, height, build, hair_color):
+	if player_visual.setup(gender, height, build, hair_color, character):
 		hand_pivot = player_visual.weapon_pivot()
+		_refresh_attack_profile()
+		_combo_step = 0
+		_combo_window = 0.0
+		_queued_attack = false
 
 
+## Um passo do combo. O passo, o dano, o custo de stamina e a velocidade saem
+## do catálogo do herói; a arqueira tem um passo só e cai sempre no índice 0.
 func _perform_attack() -> void:
-	if GameState.player_stamina < 10.0:
+	if player_visual == null:
 		return
-	GameState.player_stamina -= 10.0
+	var count: int = player_visual.attack_step_count()
+	var step := 0
+	if count > 1 and _combo_window > 0.0 and _combo_step + 1 < count:
+		step = _combo_step + 1
+	var cost: float = player_visual.attack_stamina(step)
+	if GameState.player_stamina < cost:
+		_combo_step = 0
+		_combo_window = 0.0
+		_queued_attack = false
+		return
+	_combo_step = step
+	_combo_window = 0.0
+	_queued_attack = false
+	GameState.player_stamina -= cost
+	_attack_damage = player_visual.attack_damage(step)
+	var speed: float = player_visual.attack_speed(step)
 	is_attacking = true
-	var attack_time := 0.7
-	if player_visual:
-		player_visual.play_attack(ATTACK_ANIM_SPEED)
-		attack_time = player_visual.attack_duration(ATTACK_ANIM_SPEED)
-	attack_cooldown = maxf(0.38, attack_time + 0.05)
+	player_visual.play_attack_step(step, speed)
+	var attack_time: float = player_visual.attack_step_duration(step, speed)
+	attack_cooldown = maxf(ATTACK_MIN_COOLDOWN, attack_time * 0.7)
 	visual_rig.scale = Vector3(1.25, 0.82, 1.32) # Squash & stretch lunge
 	if GameState.debug_hitboxes_visible:
 		attack_hitbox_debug.visible = true
 
 	if hand_pivot:
 		var tw := create_tween()
+		var swing := 85.0 if step < 2 else 120.0
 		hand_pivot.rotation_degrees.y = -75.0
-		tw.tween_property(hand_pivot, "rotation_degrees:y", 85.0, 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw.tween_property(hand_pivot, "rotation_degrees:y", swing, 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 		tw.tween_property(hand_pivot, "rotation_degrees:y", 0.0, 0.18)
 
 	var attack_origin := global_position
@@ -385,13 +450,13 @@ func _perform_attack() -> void:
 	var hit_anything := false
 	for body in attack_area.get_overlapping_bodies():
 		if body.has_method("take_hit"):
-			body.take_hit(28.0, attack_origin, is_stealth)
+			body.take_hit(_attack_damage, attack_origin, is_stealth)
 			hit_anything = true
 			if not is_inside_tree():
 				return
 	for area in attack_area.get_overlapping_areas():
 		if area.has_method("take_hit"):
-			area.take_hit(28.0, attack_origin, is_stealth)
+			area.take_hit(_attack_damage, attack_origin, is_stealth)
 			hit_anything = true
 			if not is_inside_tree():
 				return
@@ -408,6 +473,10 @@ func _perform_attack() -> void:
 	is_attacking = false
 	if attack_hitbox_debug:
 		attack_hitbox_debug.visible = false
+	# Janela para emendar o próximo golpe; no último passo ela não abre.
+	_combo_window = COMBO_WINDOW if step + 1 < count else 0.0
+	if _queued_attack and _combo_window > 0.0:
+		_perform_attack()
 
 func take_damage(amount: float) -> void:
 	if death_timer > 0.0:

@@ -158,3 +158,23 @@
 - Aprendizado: a correcao do roll e sensivel; passar do ponto abre a frente do
   ombro em vez de so abrir o peito. Pose procedural tambem pode esconder a
   anatomia (inclinar o braco para frente levanta a aba da ombreira).
+
+## 2026-12-14 (sessão 4, guerreira do machado e esquilo tekko)
+
+- Fez: rigou os dois corpos estáticos no Blender com o pipeline do arqueiro
+  (`build_character.py --arm-angle 12` no machado e `34 --tail` no esquilo, que
+  ganhou `mixamorig:Tail`/`Tail2`), assou 48 clipes em cada GLB com
+  `bake_animations.py --out-name/--anim-dir/--fbx-dir`, montou o atlas 2D da
+  guerreira a partir das artes dela, criou `CharacterCatalog.gd` +
+  `GameState.appearance_character` + linha PERSONAGEM na criação, armas
+  procedurais (`build_axe`, `build_tekko`), trança 3D com vento/inércia,
+  `WindSwayModifier` para o rabo e o combo de três golpes no Player.
+- Resultado: `test_character_roster` novo + `test_player_visual`,
+  `test_character_creation`, `test_player_states`, `test_archery` e
+  `calibrate_locomotion` com 0 falhas; `docs/personagens/roster.png` mostra os
+  três heróis de frente e de costas.
+- Aprendizado: o `+Y` do osso da mão do Mixamo aponta para os dedos (tekko e
+  machado entram sem rotação; 180° sobe as garras pelo peito). `_flat_prism`
+  precisa de `Geometry2D.triangulate_polygon` e winding invertido em relação à
+  convenção matemática, senão a lâmina sai preta. A arma herda a escala em
+  centímetros do esqueleto e o `WeaponPivot` compensa com `1/escala`.

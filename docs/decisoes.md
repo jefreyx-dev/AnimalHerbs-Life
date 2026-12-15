@@ -15,6 +15,20 @@ Formato:
 
 ---
 
+## D017 — Rig Blender reaproveitado e balanço procedural de rabo/trança
+- **Data:** 2026-12-14
+- **Status:** aceita
+- **Contexto:** os corpos das personagens 2 e 3 chegaram como GLB estáticos (sem esqueleto, sem clipes, sem cabeça no caso da 2). O arqueiro já tinha um pipeline Blender (proxy voxel + transferência de pesos + esqueleto Mixamo) que resolvia isso. O rabo do esquilo e a trança da guerreira são massas que precisam de movimento, mas nenhum clipe da biblioteca tem trilha para eles.
+- **Decisão:** `tools/blender/build_character.py` generaliza o rig do arqueiro com `--model`, `--name`, `--arm-angle`, `--tail` e `--fbx`; o esquilo ganha os ossos `mixamorig:Tail`/`Tail2` (9.305 verts) e `bake_animations.py` recebe `--out-name`, `--anim-dir` e `--fbx-dir` para assar qualquer corpo. O balanço é **procedural no Godot**: `scripts/WindSwayModifier.gd` soma um giro de vento em `Tail`/`Tail2` depois do `AnimationPlayer` (os clipes não têm trilha) e a trança é uma corrente de 12 gomos 3D presa ao osso `Head`, com vento e inércia de velocidade (`PlayerVisual._update_braid`).
+- **Consequências:** rigar outro modelo estático é um comando, sem retrabalho manual no Blender. O rabo e a trança não têm colisão e não seguem clipes de dano/morte (o modificador roda sempre); a trança não é a mesma malha do atlas 2D, então trocar o penteado no desenho exige trocar o atlas, não a trança.
+
+## D016 — Elenco de três heróis e combo de três golpes
+- **Data:** 2026-12-14
+- **Status:** aceita
+- **Contexto:** o jogo tinha um herói só (arqueira). O humano pediu dois selecionáveis com identidade própria: a guerreira do machado dourado (combo de três golpes e trança) e o esquilo tekko (garra de antebraço, golpes rápidos). Cada um tem arma, altura, cabeça (2D ou 3D) e clipes de ataque diferentes.
+- **Decisão:** `scripts/CharacterCatalog.gd` passa a ser a fonte única (id, nome, retrato, modelo, atlas de cabeça, arma, clipes do combo, dano/stamina/velocidade/alcance por passo, altura-alvo, trança/rabo). `GameState.appearance_character` guarda a escolha e a criação de personagem ganhou a linha **PERSONAGEM** com retratos. `PlayerVisual.setup(..., character)` monta modelo, cabeça, arma e acessórios do herói; o Player lê o perfil de ataque do catálogo e encadeia até três golpes com janela de 0,55 s e fila de input. A mira continua exclusiva de quem tem arco (`has_bow()`).
+- **Consequências:** herói novo = entrada no catálogo + GLB assado + retrato; não há `if` espalhado por personagem. O combo não usa ação de input nova. O `Player.gd`/`MainWorld.gd` commitaram **só os hunks do personagem** — lock-on, câmera, HUD e masmorra seguem como trabalho concorrente.
+
 ## D015 — Mira procedural, trava de alvo e flecha real
 - **Data:** 2026-12-14
 - **Status:** aceita

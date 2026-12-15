@@ -157,6 +157,9 @@ def parse_args():
     p.add_argument("--out", required=True)
     p.add_argument("--clips", default="")
     p.add_argument("--render", action="store_true")
+    p.add_argument("--out-name", default="archer")
+    p.add_argument("--anim-dir", default="")
+    p.add_argument("--fbx-dir", default="")
     return p.parse_args(argv)
 
 
@@ -310,20 +313,22 @@ def main():
 
     # --- fontes ---------------------------------------------------------
     src_dir = args.src
+    anim_dir = args.anim_dir or os.path.join(src_dir, "animacoes")
+    fbx_dir = args.fbx_dir or anim_dir
     repo = os.path.dirname(os.path.dirname(os.path.dirname(
         os.path.abspath(__file__))))
     sources = [
         ("ual", os.path.join(repo, "assets", "animations", "UAL1_Standard.glb"),
          UAL_MAP, UAL_RENAMES),
-        ("glb", os.path.join(src_dir, "animacoes", "charged-spinning-attack.glb"),
+        ("glb", os.path.join(anim_dir, "charged-spinning-attack.glb"),
          SPANISH_MAP, GLB_RENAMES),
-        ("glb", os.path.join(src_dir, "animacoes", "low-lunging-strike-2.glb"),
+        ("glb", os.path.join(anim_dir, "low-lunging-strike-2.glb"),
          SPANISH_MAP, GLB_RENAMES),
-        ("glb", os.path.join(src_dir, "animacoes", "stepping-diagonal-chop.glb"),
+        ("glb", os.path.join(anim_dir, "stepping-diagonal-chop.glb"),
          SPANISH_MAP, GLB_RENAMES),
-        ("fbx", os.path.join(src_dir, "animacoes", "2hand Idle.fbx"),
+        ("fbx", os.path.join(fbx_dir, "2hand Idle.fbx"),
          MIXAMO_MAP, FBX_RENAMES),
-        ("fbx", os.path.join(src_dir, "animacoes", "Unarmed Run Forward.fbx"),
+        ("fbx", os.path.join(fbx_dir, "Unarmed Run Forward.fbx"),
          MIXAMO_MAP, FBX_RENAMES),
     ]
 
@@ -382,7 +387,7 @@ def main():
     scene.frame_set(1)
     bpy.context.view_layer.update()
 
-    out_glb = os.path.join(args.out, "archer.glb")
+    out_glb = os.path.join(args.out, "%s.glb" % args.out_name)
     bpy.ops.export_scene.gltf(
         filepath=out_glb,
         export_format='GLB',

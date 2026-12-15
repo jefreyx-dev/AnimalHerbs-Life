@@ -319,6 +319,281 @@ static func build_quiver(materials: Dictionary) -> Node3D:
 	return root
 
 
+## Machado dourado de duas lâminas da guerreira: cabo comprido com enrolamentos
+## de couro, cabeça dupla, espigão central e penas. Modelado em metros com o
+## punho na origem e o cabo em +Y (o chamador gira no encaixe da mão).
+static func build_axe(materials: Dictionary) -> Node3D:
+	var gold: Material = materials["gold"]
+	var gold_dark: Material = materials["gold_dark"]
+	var leather: Material = materials["leather"]
+	var feather: Material = materials["feather"]
+
+	var root := Node3D.new()
+	root.name = "Axe"
+
+	var shaft := MeshInstance3D.new()
+	shaft.name = "Shaft"
+	var shaft_mesh := CylinderMesh.new()
+	shaft_mesh.top_radius = 0.021
+	shaft_mesh.bottom_radius = 0.023
+	shaft_mesh.height = 1.02
+	shaft_mesh.radial_segments = 8
+	shaft_mesh.rings = 1
+	shaft.mesh = shaft_mesh
+	shaft.material_override = gold_dark
+	shaft.position = Vector3(0.0, 0.22, 0.0)
+	root.add_child(shaft)
+
+	# Grip de couro em volta do cabo + faixas espaçadas.
+	var grip := MeshInstance3D.new()
+	grip.name = "Grip"
+	var grip_mesh := CylinderMesh.new()
+	grip_mesh.top_radius = 0.026
+	grip_mesh.bottom_radius = 0.027
+	grip_mesh.height = 0.30
+	grip_mesh.radial_segments = 8
+	grip.mesh = grip_mesh
+	grip.material_override = leather
+	grip.position = Vector3(0.0, 0.0, 0.0)
+	root.add_child(grip)
+	for i in 4:
+		var band := MeshInstance3D.new()
+		band.name = "Band%d" % i
+		var band_mesh := CylinderMesh.new()
+		band_mesh.top_radius = 0.0275
+		band_mesh.bottom_radius = 0.0275
+		band_mesh.height = 0.022
+		band_mesh.radial_segments = 8
+		band.mesh = band_mesh
+		band.material_override = leather
+		band.position = Vector3(0.0, 0.32 + i * 0.11, 0.0)
+		root.add_child(band)
+
+	var collar := MeshInstance3D.new()
+	collar.name = "Collar"
+	var collar_mesh := CylinderMesh.new()
+	collar_mesh.top_radius = 0.040
+	collar_mesh.bottom_radius = 0.030
+	collar_mesh.height = 0.10
+	collar_mesh.radial_segments = 8
+	collar.mesh = collar_mesh
+	collar.material_override = gold
+	collar.position = Vector3(0.0, 0.70, 0.0)
+	root.add_child(collar)
+
+	var butt := MeshInstance3D.new()
+	butt.name = "Butt"
+	var butt_mesh := CylinderMesh.new()
+	butt_mesh.top_radius = 0.028
+	butt_mesh.bottom_radius = 0.018
+	butt_mesh.height = 0.06
+	butt_mesh.radial_segments = 8
+	butt.mesh = butt_mesh
+	butt.material_override = gold
+	butt.position = Vector3(0.0, -0.30, 0.0)
+	root.add_child(butt)
+
+	# Lâminas simétricas em leque, como na arte (mais largas no topo, encontro
+	# com o cabo na parte de baixo). O polígono é côncavo-capaz: o prisma usa
+	# triangulação de polígono.
+	var blade_points: Array = [
+		Vector2(0.024, 0.900), Vector2(0.080, 0.902), Vector2(0.140, 0.890),
+		Vector2(0.190, 0.860), Vector2(0.216, 0.820), Vector2(0.222, 0.780),
+		Vector2(0.214, 0.742), Vector2(0.192, 0.712), Vector2(0.155, 0.690),
+		Vector2(0.105, 0.688), Vector2(0.048, 0.700), Vector2(0.024, 0.712),
+	]
+	for side in [-1.0, 1.0]:
+		var points: Array = []
+		for p in blade_points:
+			points.append(Vector2(p.x * side, p.y))
+		if side < 0.0:
+			points.reverse()
+		var blade := MeshInstance3D.new()
+		blade.name = "Blade%d" % (0 if side < 0.0 else 1)
+		blade.mesh = _flat_prism(points, 0.022)
+		blade.material_override = gold
+		blade.position = Vector3(0.0, 0.0, 0.0)
+		root.add_child(blade)
+
+	# Espigão central acima do cabo.
+	var spike := MeshInstance3D.new()
+	spike.name = "Spike"
+	var spike_mesh := CylinderMesh.new()
+	spike_mesh.top_radius = 0.0
+	spike_mesh.bottom_radius = 0.030
+	spike_mesh.height = 0.18
+	spike_mesh.radial_segments = 6
+	spike.mesh = spike_mesh
+	spike.material_override = gold
+	spike.position = Vector3(0.0, 0.90, 0.0)
+	root.add_child(spike)
+
+	# Penas penduradas na cabeça do machado.
+	for i in 3:
+		var plume := MeshInstance3D.new()
+		plume.name = "Feather%d" % i
+		var plume_mesh := BoxMesh.new()
+		plume_mesh.size = Vector3(0.016, 0.13, 0.005)
+		plume.mesh = plume_mesh
+		plume.material_override = feather
+		plume.position = Vector3(0.028 + 0.012 * i, 0.60 - 0.02 * i, 0.03)
+		plume.rotation_degrees = Vector3(0.0, 0.0, -18.0 + 18.0 * i)
+		root.add_child(plume)
+
+	return root
+
+
+## Tekko dourado da referência: manopla de antebraço com três garras. Garras em
+## +Y (direção dos dedos), punho na origem.
+static func build_tekko(materials: Dictionary) -> Node3D:
+	var gold: Material = materials["gold"]
+	var gold_dark: Material = materials["gold_dark"]
+	var leather: Material = materials["leather"]
+
+	var root := Node3D.new()
+	root.name = "Tekko"
+
+	# Manopla do antebraço: cano afunilado, mais largo no cotovelo (-Y) e justo
+	# no punho (+Y).
+	var cuff := MeshInstance3D.new()
+	cuff.name = "Cuff"
+	var cuff_mesh := CylinderMesh.new()
+	cuff_mesh.top_radius = 0.058
+	cuff_mesh.bottom_radius = 0.085
+	cuff_mesh.height = 0.26
+	cuff_mesh.radial_segments = 8
+	cuff_mesh.rings = 1
+	cuff.mesh = cuff_mesh
+	cuff.material_override = gold
+	cuff.position = Vector3(0.0, -0.11, 0.0)
+	root.add_child(cuff)
+
+	# Aro no punho, onde a mão entra na manopla.
+	var rim := MeshInstance3D.new()
+	rim.name = "Rim"
+	var rim_mesh := CylinderMesh.new()
+	rim_mesh.top_radius = 0.062
+	rim_mesh.bottom_radius = 0.062
+	rim_mesh.height = 0.030
+	rim_mesh.radial_segments = 8
+	rim.mesh = rim_mesh
+	rim.material_override = gold_dark
+	rim.position = Vector3(0.0, 0.005, 0.0)
+	root.add_child(rim)
+
+	# Correias de couro cruzadas no antebraço.
+	for i in 2:
+		var strap := MeshInstance3D.new()
+		strap.name = "Strap%d" % i
+		var strap_mesh := CylinderMesh.new()
+		strap_mesh.top_radius = 0.073 + i * 0.006
+		strap_mesh.bottom_radius = 0.079 + i * 0.006
+		strap_mesh.height = 0.030
+		strap_mesh.radial_segments = 8
+		strap.mesh = strap_mesh
+		strap.material_override = leather
+		strap.position = Vector3(0.0, -0.195 + i * 0.070, 0.0)
+		root.add_child(strap)
+
+	# Dorso da mão / base das garras.
+	var back := MeshInstance3D.new()
+	back.name = "HandPlate"
+	var back_mesh := BoxMesh.new()
+	back_mesh.size = Vector3(0.115, 0.105, 0.085)
+	back.mesh = back_mesh
+	back.material_override = gold_dark
+	back.position = Vector3(0.0, 0.045, 0.0)
+	root.add_child(back)
+
+	var ridge := MeshInstance3D.new()
+	ridge.name = "KnuckleRidge"
+	var ridge_mesh := BoxMesh.new()
+	ridge_mesh.size = Vector3(0.125, 0.032, 0.095)
+	ridge.mesh = ridge_mesh
+	ridge.material_override = gold
+	ridge.position = Vector3(0.0, 0.100, 0.004)
+	root.add_child(ridge)
+
+	# Três garras largas em prisma plano (silhueta da arte), curvando para fora.
+	var claw_points: Array = [
+		Vector2(-0.021, 0.000), Vector2(0.023, 0.004), Vector2(0.030, 0.070),
+		Vector2(0.026, 0.140), Vector2(0.013, 0.196), Vector2(0.002, 0.238),
+		Vector2(-0.015, 0.186), Vector2(-0.023, 0.120), Vector2(-0.025, 0.055),
+	]
+	for i in 3:
+		var x := (float(i) - 1.0) * 0.042
+		var claw := MeshInstance3D.new()
+		claw.name = "Claw%d" % i
+		claw.mesh = _flat_prism(claw_points, 0.016)
+		claw.material_override = gold
+		claw.position = Vector3(x, 0.095 + (0.006 if i == 1 else 0.0), 0.012)
+		claw.rotation_degrees = Vector3(-8.0, 0.0, -11.0 * (float(i) - 1.0))
+		claw.scale = Vector3.ONE * (1.0 if i == 1 else 0.94)
+		root.add_child(claw)
+
+		var knuckle := MeshInstance3D.new()
+		knuckle.name = "Knuckle%d" % i
+		var knuckle_mesh := SphereMesh.new()
+		knuckle_mesh.radius = 0.021
+		knuckle_mesh.height = 0.042
+		knuckle_mesh.radial_segments = 8
+		knuckle_mesh.rings = 4
+		knuckle.mesh = knuckle_mesh
+		knuckle.material_override = gold_dark
+		knuckle.position = Vector3(x, 0.098, 0.012)
+		root.add_child(knuckle)
+
+	return root
+
+
+## Prisma de um polígono em XY (que pode ser côncavo) extrudado em Z, centrado
+## na origem. Usado nas lâminas do machado.
+static func _flat_prism(points: Array, thickness: float) -> ArrayMesh:
+	var poly: Array = points.duplicate()
+	if _signed_area(poly) < 0.0:
+		poly.reverse()
+	var indices := Geometry2D.triangulate_polygon(PackedVector2Array(poly))
+	if indices.is_empty():
+		return ArrayMesh.new()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var z := thickness * 0.5
+	for i in range(0, indices.size(), 3):
+		var a: Vector2 = poly[indices[i]]
+		var b: Vector2 = poly[indices[i + 1]]
+		var c: Vector2 = poly[indices[i + 2]]
+		# Tampa da frente (+Z) e de trás (-Z), na orientação que o Godot
+		# desenha como frente (a mesma do resto do jogo).
+		_face(st, Vector3(a.x, a.y, z), Vector3(c.x, c.y, z), Vector3(b.x, b.y, z))
+		_face(st, Vector3(a.x, a.y, -z), Vector3(b.x, b.y, -z), Vector3(c.x, c.y, -z))
+	for i in poly.size():
+		var a: Vector2 = poly[i]
+		var b: Vector2 = poly[(i + 1) % poly.size()]
+		var af := Vector3(a.x, a.y, z)
+		var bf := Vector3(b.x, b.y, z)
+		var ab := Vector3(a.x, a.y, -z)
+		var bb := Vector3(b.x, b.y, -z)
+		_face(st, af, bf, bb)
+		_face(st, af, bb, ab)
+	st.generate_normals()
+	return st.commit()
+
+
+static func _signed_area(points: Array) -> float:
+	var area := 0.0
+	for i in points.size():
+		var a: Vector2 = points[i]
+		var b: Vector2 = points[(i + 1) % points.size()]
+		area += a.x * b.y - b.x * a.y
+	return area * 0.5
+
+
+static func _face(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
+	st.add_vertex(a)
+	st.add_vertex(b)
+	st.add_vertex(c)
+
+
 ## Flecha voando: aponta para -Z (o "para frente" do Node3D no look_at).
 ## O comprimento total é ~0,72 m; o chamador escala se precisar.
 static func build_arrow(materials: Dictionary) -> Node3D:

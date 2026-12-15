@@ -4,7 +4,8 @@ extends CanvasLayer
 ## O jogo tem um único personagem; a tela só monta nós e usa o tema/kit de UI,
 ## e a câmera e o pause ficam com o MainWorld.
 
-signal confirmed(gender: String, height: float, build: float, hair_color: Color)
+signal confirmed(gender: String, height: float, build: float, hair_color: Color,
+	character: String)
 
 const THEME_PATH := "res://assets/ui/ui_theme.tres"
 const UI_DIR := "res://assets/ui/"
@@ -39,15 +40,23 @@ var _hair_color := Color.WHITE
 var _height_index := 1
 var _build_index := 1
 var _hair_index := 0
+var _character := CharacterCatalog.default_id()
+var _character_index := 0
 var _confirmed := false
 
 var _height_buttons: Array[Button] = []
 var _build_buttons: Array[Button] = []
 var _hair_buttons: Array[Button] = []
+var _character_buttons: Array[Button] = []
+var _character_description: Label
 
 
 func setup(player: Node) -> void:
 	_player = player
+	_character = GameState.appearance_character
+	if not CharacterCatalog.has_character(_character):
+		_character = CharacterCatalog.default_id()
+	_character_index = maxi(0, CharacterCatalog.ORDER.find(_character))
 	_height = GameState.appearance_height
 	_build = GameState.appearance_build
 	_hair_color = GameState.appearance_hair_color
@@ -66,11 +75,12 @@ func confirm() -> void:
 		return
 	_confirmed = true
 	GameState.appearance_gender = _gender
+	GameState.appearance_character = _character
 	GameState.appearance_height = _height
 	GameState.appearance_build = _build
 	GameState.appearance_hair_color = _hair_color
 	GameState.character_created = true
-	confirmed.emit(_gender, _height, _build, _hair_color)
+	confirmed.emit(_gender, _height, _build, _hair_color, _character)
 
 
 func _build_ui() -> void:
@@ -111,11 +121,17 @@ func _build_ui() -> void:
 	var title := _label("CRIAÇÃO DE PERSONAGEM", &"HeaderLabel")
 	box.add_child(title)
 
-	var subtitle := _label("Ajuste o arqueiro antes de partir.", &"MutedLabel")
+	var subtitle := _label("Escolha o herói e ajuste o corpo antes de partir.", &"MutedLabel")
 	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(subtitle)
 
 	box.add_child(_make_divider())
+
+	box.add_child(_label("PERSONAGEM", &"TealLabel"))
+	_character_buttons = _build_character_row(box)
+	_character_description = _label("", &"TinyLabel")
+	_character_description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_character_description)
 
 	box.add_child(_label("ALTURA", &"TealLabel"))
 	_height_buttons = _build_row(box, HEIGHTS, "label", _select_height)
@@ -141,6 +157,31 @@ func _build_ui() -> void:
 	var hint := _label("A escolha vale para esta partida.", &"TinyLabel")
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(hint)
+
+
+func _build_character_row(parent: VBoxContainer) -> Array[Button]:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	parent.add_child(row)
+	var buttons: Array[Button] = []
+	for i in CharacterCatalog.ORDER.size():
+		var id: String = CharacterCatalog.ORDER[i]
+		var data := CharacterCatalog.get_character(id)
+		var button := Button.new()
+		button.text = str(data["short"])
+		button.tooltip_text = "%s — %s" % [str(data["name"]), str(data["description"])]
+		button.icon = load(str(data["portrait"])) as Texture2D
+		button.expand_icon = true
+		button.add_theme_constant_override("icon_max_width", 46)
+		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		button.custom_minimum_size = Vector2(0, 92)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.theme_type_variation = &"Button"
+		button.pressed.connect(_select_character.bind(i))
+		row.add_child(button)
+		buttons.append(button)
+	return buttons
 
 
 func _build_row(parent: VBoxContainer, options: Array, key: String,
@@ -208,6 +249,13 @@ func _select_height(index: int) -> void:
 	_apply_live()
 
 
+func _select_character(index: int) -> void:
+	_character_index = clampi(index, 0, CharacterCatalog.ORDER.size() - 1)
+	_character = CharacterCatalog.ORDER[_character_index]
+	_refresh_styles()
+	_apply_live()
+
+
 func _select_build(index: int) -> void:
 	_build_index = index
 	_build = float(BUILDS[index]["value"])
@@ -227,6 +275,11 @@ func _refresh_styles() -> void:
 	_update_styles(_height_buttons, _height_index)
 	_update_styles(_build_buttons, _build_index)
 	_update_styles(_hair_buttons, _hair_index)
+	_update_styles(_character_buttons, _character_index)
+	if _character_description != null:
+		var data := CharacterCatalog.get_character(_character)
+		_character_description.text = "%s — %s" % [
+			str(data["name"]), str(data["description"])]
 
 
 func _update_styles(buttons: Array[Button], selected: int) -> void:
@@ -236,7 +289,7 @@ func _update_styles(buttons: Array[Button], selected: int) -> void:
 
 func _apply_live() -> void:
 	if _player != null and _player.has_method("apply_appearance"):
-		_player.apply_appearance(_gender, _height, _build, _hair_color)
+		_player.apply_appearance(_gender, _height, _build, _hair_color, _character)
 
 
 func _find_hair_index(color: Color) -> int:
