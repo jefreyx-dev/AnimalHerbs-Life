@@ -75,4 +75,6 @@ O javali já tinha sido integrado antes e não foi refeito.
   cervo 1,12/3,66, elefante 1,49/3,92, iena 1,68/3,79 (walk/run).
 - O showcase de validação foi gerado em
   `C:\Users\User\AppData\Local\Temp\opencode\showcase_animals.png`.
+- Commit `3409343` publicado em `main`; falta só a aprovação visual do humano
+  para fechar o passo 7.
 - Scripts: `rig_quadrupedes.py`, `rig_aves_verme.py` e `rig_cao_raivoso.py`.

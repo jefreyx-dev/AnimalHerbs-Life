@@ -32,6 +32,7 @@
 
 - Fez: rigou os GLBs Meshy de cão raivoso, galo, rato, avestruz, cervo, elefante, iena e minhocoçu; criou armaduras bípedes customizadas para as aves e uma cadeia em S para o verme; organizou pastas, texturas 1024, previews e READMEs; integrou `SmallMob`/`GiantMob`, spawns, stats, drops de DNA e fusões data-driven.
 - Resultado: 9 visuais rigados no total (incluindo o javali existente), 11 fusões de DNA validadas e `Main.tscn` abrindo sem erro no Godot headless. Showcase em `C:\Users\User\AppData\Local\Temp\opencode\showcase_animals.png`.
+- Commit(s): `3409343` feat(mobs): adiciona lote de mobs e chefes rigados
 - Aprendizado: os FBX antigos eram de outras espécies e foram descartados; os GLBs novos batem com as referências. Aves não têm rig no pack, então a armadura bípede reutiliza os nomes de ossos do Fox/Deer para aplicar as ações. O minhocoçu precisa de máscara de peso para a base de terra não deformar.
 
 

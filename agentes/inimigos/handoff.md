@@ -46,6 +46,7 @@ O javali não foi refeito. A batalha por turnos continua sem modelo 3D.
 - Showcase renderizado em
   `C:\Users\User\AppData\Local\Temp\opencode\showcase_animals.png`.
 - Velocidades naturais medidas no Godot e gravadas nos scripts de visual.
+- Lote publicado em `main` no commit `3409343`.
 
 ## Próximo passo
 
