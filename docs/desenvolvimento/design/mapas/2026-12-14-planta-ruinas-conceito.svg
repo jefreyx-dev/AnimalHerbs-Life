@@ -1,0 +1,542 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="720" viewBox="0 0 1120 720"
+     font-family="'Segoe UI', Arial, sans-serif">
+  <rect width="1120" height="720" fill="#f4efe4"/>
+
+  <!-- ===== TÍTULO ===== -->
+  <text x="60" y="28" font-size="18" font-weight="700" fill="#2c2a26">PLANTA — RUÍNAS DO AQUEDUTO (conceito)</text>
+  <text x="60" y="46" font-size="11" fill="#5d554a">Vista de cima · cotas em metros · origem NO (x→L, y→S) · escala 1:200</text>
+
+  <!-- ===== PLANTA (1 unidade = 1 metro) ===== -->
+  <g id="plan" transform="translate(60,70) scale(12.5)" stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- terreno / níveis -->
+    <g id="terrain">
+      <rect x="0" y="0" width="64" height="12" fill="#d8c7a6"/>
+      <rect x="0" y="12" width="64" height="12" fill="#e8dcc0"/>
+      <rect x="0" y="24" width="64" height="12" fill="#dce8cf"/>
+      <!-- entalhe do córrego oeste no nível intermediário -->
+      <polygon points="18,18 28,18 30,24 18,24" fill="#dce8cf"/>
+      <rect x="0" y="0" width="64" height="36" fill="none" stroke="#5d554a" stroke-width="0.15"/>
+    </g>
+
+    <!-- caminhos -->
+    <g id="paths">
+      <path d="M0 8.5 L12 8.6 L24 8.0 L38 8.6 L52 8.0 L64 8.6" fill="none" stroke="#b89768" stroke-width="3.7"/>
+      <path d="M0 8.5 L12 8.6 L24 8.0 L38 8.6 L52 8.0 L64 8.6" fill="none" stroke="#c9a97a" stroke-width="3.3"/>
+      <path d="M0 21 L8 20 L13 16.5 L13 14" fill="none" stroke="#b89768" stroke-width="3.2"/>
+      <path d="M0 21 L8 20 L13 16.5 L13 14" fill="none" stroke="#c9a97a" stroke-width="2.8"/>
+      <circle cx="17" cy="14" r="4" fill="#b89768"/>
+      <circle cx="17" cy="14" r="3.7" fill="#c9a97a"/>
+      <circle cx="17" cy="14" r="2.25" fill="#dce8cf" stroke="#b89768" stroke-width="0.12"/>
+      <path d="M18.6 17.4 L22.75 21" fill="none" stroke="#c9a97a" stroke-width="2.5"/>
+      <path d="M27.25 21 L32 20 L36 19" fill="none" stroke="#c9a97a" stroke-width="2.5"/>
+      <path d="M36 13.6 L47 13.6" fill="none" stroke="#c9a97a" stroke-width="2.5"/>
+      <path d="M58 12 L60 16 L60 22" fill="none" stroke="#c9a97a" stroke-width="2.5"/>
+      <path d="M22.75 21.9 L20 28 L19 34.5" fill="none" stroke="#c9a97a" stroke-width="2.0"/>
+      <path d="M48 26 L54 26 L58 27.5" fill="none" stroke="#c9a97a" stroke-width="1.5" stroke-dasharray="0.6 0.4"/>
+    </g>
+
+    <!-- água -->
+    <g id="water">
+      <!-- ramo oeste (passa sob a ponte) -->
+      <path d="M28 18 L25 21 L22 26 L20 31 L19 36" fill="none" stroke="#6fa7b5" stroke-width="3.0"/>
+      <path d="M28 18 L25 21 L22 26 L20 31 L19 36" fill="none" stroke="#9ecbd6" stroke-width="2.4"/>
+
+      <!-- canal superior -->
+      <rect x="28" y="0" width="4" height="12" fill="#9ecbd6" stroke="#6fa7b5" stroke-width="0.12"/>
+      <!-- bacia central -->
+      <rect x="28" y="13" width="8" height="8" fill="#9ecbd6" stroke="#6fa7b5" stroke-width="0.12"/>
+      <!-- bacia leste 1 -->
+      <rect x="47" y="12" width="6" height="8" fill="#9ecbd6" stroke="#6fa7b5" stroke-width="0.12"/>
+      <!-- bacia leste 2 -->
+      <rect x="53" y="13" width="5" height="11" fill="#9ecbd6" stroke="#6fa7b5" stroke-width="0.12"/>
+      <!-- córrego inferior leste -->
+      <rect x="53" y="24" width="5" height="3" fill="#9ecbd6" stroke="#6fa7b5" stroke-width="0.12"/>
+      <!-- lagoa -->
+      <ellipse cx="54" cy="29" rx="5" ry="3.5" fill="#9ecbd6" stroke="#6fa7b5" stroke-width="0.12"/>
+
+      <!-- F1: canal superior -> bacia central -->
+      <rect x="28" y="12" width="4" height="1" fill="#d7eef3"/>
+      <line x1="28.5" y1="12.15" x2="28.5" y2="12.9" stroke="#fff" stroke-width="0.16"/>
+      <line x1="29.3" y1="12.15" x2="29.3" y2="12.9" stroke="#fff" stroke-width="0.16"/>
+      <line x1="30.1" y1="12.15" x2="30.1" y2="12.9" stroke="#fff" stroke-width="0.16"/>
+      <line x1="30.9" y1="12.15" x2="30.9" y2="12.9" stroke="#fff" stroke-width="0.16"/>
+      <line x1="31.7" y1="12.15" x2="31.7" y2="12.9" stroke="#fff" stroke-width="0.16"/>
+
+      <!-- F2: plataforma -> bacia leste 1 -->
+      <rect x="46.7" y="13" width="0.6" height="4" fill="#d7eef3"/>
+      <line x1="46.8" y1="13.3" x2="47.2" y2="13.3" stroke="#fff" stroke-width="0.16"/>
+      <line x1="46.8" y1="14.0" x2="47.2" y2="14.0" stroke="#fff" stroke-width="0.16"/>
+      <line x1="46.8" y1="14.7" x2="47.2" y2="14.7" stroke="#fff" stroke-width="0.16"/>
+      <line x1="46.8" y1="15.4" x2="47.2" y2="15.4" stroke="#fff" stroke-width="0.16"/>
+      <line x1="46.8" y1="16.1" x2="47.2" y2="16.1" stroke="#fff" stroke-width="0.16"/>
+      <line x1="46.8" y1="16.8" x2="47.2" y2="16.8" stroke="#fff" stroke-width="0.16"/>
+
+      <!-- F3: bacia leste 1 -> bacia leste 2 -->
+      <rect x="52.7" y="14" width="0.6" height="4" fill="#d7eef3"/>
+      <line x1="52.8" y1="14.3" x2="53.2" y2="14.3" stroke="#fff" stroke-width="0.16"/>
+      <line x1="52.8" y1="15.0" x2="53.2" y2="15.0" stroke="#fff" stroke-width="0.16"/>
+      <line x1="52.8" y1="15.7" x2="53.2" y2="15.7" stroke="#fff" stroke-width="0.16"/>
+      <line x1="52.8" y1="16.4" x2="53.2" y2="16.4" stroke="#fff" stroke-width="0.16"/>
+      <line x1="52.8" y1="17.1" x2="53.2" y2="17.1" stroke="#fff" stroke-width="0.16"/>
+      <line x1="52.8" y1="17.8" x2="53.2" y2="17.8" stroke="#fff" stroke-width="0.16"/>
+
+      <!-- F4: bacia leste 2 -> córrego inferior -->
+      <rect x="53" y="23.7" width="5" height="0.6" fill="#d7eef3"/>
+      <line x1="53.3" y1="23.8" x2="53.3" y2="24.2" stroke="#fff" stroke-width="0.16"/>
+      <line x1="54.1" y1="23.8" x2="54.1" y2="24.2" stroke="#fff" stroke-width="0.16"/>
+      <line x1="54.9" y1="23.8" x2="54.9" y2="24.2" stroke="#fff" stroke-width="0.16"/>
+      <line x1="55.7" y1="23.8" x2="55.7" y2="24.2" stroke="#fff" stroke-width="0.16"/>
+      <line x1="56.5" y1="23.8" x2="56.5" y2="24.2" stroke="#fff" stroke-width="0.16"/>
+      <line x1="57.3" y1="23.8" x2="57.3" y2="24.2" stroke="#fff" stroke-width="0.16"/>
+
+      <!-- soleira oeste (bacia -> ramo) -->
+      <line x1="24.2" y1="21.8" x2="26.0" y2="21.1" stroke="#fff" stroke-width="0.2"/>
+
+      <!-- ondas -->
+      <path d="M30 15 q0.8 -0.4 1.6 0 t1.6 0" fill="none" stroke="#e6f5f8" stroke-width="0.1"/>
+      <path d="M31 19 q0.8 -0.4 1.6 0 t1.6 0" fill="none" stroke="#e6f5f8" stroke-width="0.1"/>
+      <path d="M49 15 q0.8 -0.4 1.6 0 t1.6 0" fill="none" stroke="#e6f5f8" stroke-width="0.1"/>
+      <path d="M51 28 q0.8 -0.4 1.6 0 t1.6 0" fill="none" stroke="#e6f5f8" stroke-width="0.1"/>
+      <path d="M54 30.5 q0.8 -0.4 1.6 0 t1.6 0" fill="none" stroke="#e6f5f8" stroke-width="0.1"/>
+
+      <!-- vitórias-régias -->
+      <ellipse cx="52" cy="28.4" rx="0.45" ry="0.28" fill="#7fae6a"/>
+      <ellipse cx="55" cy="29.6" rx="0.4" ry="0.25" fill="#7fae6a"/>
+      <ellipse cx="53.2" cy="30.6" rx="0.5" ry="0.3" fill="#7fae6a"/>
+      <ellipse cx="57" cy="28.6" rx="0.35" ry="0.22" fill="#7fae6a"/>
+      <!-- juncos -->
+      <path d="M58.3 25.8 l0 -0.7 M58.7 26.0 l0 -0.9 M58.1 26.2 l0 -0.6" stroke="#5f8a4f" stroke-width="0.08"/>
+      <path d="M49.2 31.6 l0 -0.7 M49.6 31.8 l0 -0.9 M50.0 31.6 l0 -0.6" stroke="#5f8a4f" stroke-width="0.08"/>
+    </g>
+
+    <!-- muros -->
+    <g id="walls" stroke="#6f675c" fill="none">
+      <!-- W1: N2 / N1, h=1,60; vão da queda F1 em x=28..32 -->
+      <line x1="0" y1="12" x2="28" y2="12" stroke-width="0.4"/>
+      <line x1="32" y1="12" x2="64" y2="12" stroke-width="0.4"/>
+      <!-- W2: N1 / N0, h=1,20; vãos córrego oeste e canal leste -->
+      <line x1="0" y1="24" x2="18" y2="24" stroke-width="0.4"/>
+      <line x1="30" y1="24" x2="53" y2="24" stroke-width="0.4"/>
+      <line x1="58" y1="24" x2="64" y2="24" stroke-width="0.4"/>
+      <!-- canal superior -->
+      <line x1="28" y1="0" x2="28" y2="12" stroke-width="0.3"/>
+      <line x1="32" y1="0" x2="32" y2="12" stroke-width="0.3"/>
+      <!-- bacia central -->
+      <line x1="28" y1="13" x2="28" y2="21" stroke-width="0.3"/>
+      <line x1="36" y1="13" x2="36" y2="20" stroke-width="0.3"/>
+      <line x1="28" y1="21" x2="36" y2="21" stroke-width="0.3"/>
+      <!-- plataforma do ônibus -->
+      <rect x="36" y="13" width="11" height="7" stroke-width="0.3"/>
+      <!-- canal leste -->
+      <line x1="47" y1="12" x2="53" y2="12" stroke-width="0.3"/>
+      <line x1="53" y1="13" x2="58" y2="13" stroke-width="0.3"/>
+      <line x1="47" y1="13" x2="47" y2="20" stroke-width="0.3"/>
+      <line x1="53" y1="13" x2="53" y2="24" stroke-width="0.3"/>
+      <line x1="58" y1="13" x2="58" y2="24" stroke-width="0.3"/>
+      <line x1="47" y1="20" x2="53" y2="20" stroke-width="0.3"/>
+      <!-- vala oeste -->
+      <line x1="18" y1="18" x2="18" y2="24" stroke-width="0.4"/>
+      <line x1="18" y1="18" x2="28" y2="18" stroke-width="0.4"/>
+      <line x1="28" y1="18" x2="30" y2="24" stroke-width="0.4"/>
+    </g>
+
+    <!-- construções -->
+    <g id="buildings">
+      <!-- galpão -->
+      <rect x="14" y="1" width="6" height="5" fill="#b0a79a" stroke="#5d554a" stroke-width="0.15"/>
+      <line x1="14" y1="1" x2="20" y2="6" stroke="#7a7166" stroke-width="0.08"/>
+      <line x1="20" y1="1" x2="14" y2="6" stroke="#7a7166" stroke-width="0.08"/>
+      <rect x="16.2" y="5.6" width="1.2" height="0.4" fill="#5d554a"/>
+      <!-- ruínas -->
+      <rect x="49" y="1" width="8" height="6" fill="#b0a79a" stroke="#5d554a" stroke-width="0.15"/>
+      <line x1="53" y1="1" x2="53" y2="3.6" stroke="#5d554a" stroke-width="0.12"/>
+      <line x1="49" y1="4" x2="55" y2="4" stroke="#5d554a" stroke-width="0.12"/>
+      <line x1="55" y1="4" x2="55" y2="7" stroke="#5d554a" stroke-width="0.12"/>
+      <line x1="57" y1="1" x2="57" y2="2.5" stroke="#5d554a" stroke-width="0.12"/>
+      <!-- fragmento de muro -->
+      <line x1="44" y1="5.5" x2="48" y2="5.5" stroke="#6f675c" stroke-width="0.5"/>
+    </g>
+
+    <!-- elementos -->
+    <g id="elements">
+      <!-- ponte de madeira -->
+      <g transform="translate(25,21)">
+        <rect x="-2.25" y="-0.9" width="4.5" height="1.8" fill="#a9773f" stroke="#5d3f22" stroke-width="0.12"/>
+        <line x1="-1.8" y1="-0.9" x2="-1.8" y2="0.9" stroke="#7a5228" stroke-width="0.07"/>
+        <line x1="-1.2" y1="-0.9" x2="-1.2" y2="0.9" stroke="#7a5228" stroke-width="0.07"/>
+        <line x1="-0.6" y1="-0.9" x2="-0.6" y2="0.9" stroke="#7a5228" stroke-width="0.07"/>
+        <line x1="0" y1="-0.9" x2="0" y2="0.9" stroke="#7a5228" stroke-width="0.07"/>
+        <line x1="0.6" y1="-0.9" x2="0.6" y2="0.9" stroke="#7a5228" stroke-width="0.07"/>
+        <line x1="1.2" y1="-0.9" x2="1.2" y2="0.9" stroke="#7a5228" stroke-width="0.07"/>
+        <line x1="1.8" y1="-0.9" x2="1.8" y2="0.9" stroke="#7a5228" stroke-width="0.07"/>
+      </g>
+
+      <!-- ônibus escolar -->
+      <g transform="translate(41.5,16.5) rotate(-15)">
+        <rect x="-5.5" y="-1.3" width="11" height="2.6" rx="0.35" fill="#d9b13b" stroke="#5d554a" stroke-width="0.15"/>
+        <line x1="-4.8" y1="0" x2="4.4" y2="0" stroke="#a8862a" stroke-width="0.08"/>
+        <rect x="-4.4" y="-1.3" width="0.9" height="0.3" fill="#6c7f86"/>
+        <rect x="-3.2" y="-1.3" width="0.9" height="0.3" fill="#6c7f86"/>
+        <rect x="-2.0" y="-1.3" width="0.9" height="0.3" fill="#6c7f86"/>
+        <rect x="-0.8" y="-1.3" width="0.9" height="0.3" fill="#6c7f86"/>
+        <rect x="0.4" y="-1.3" width="0.9" height="0.3" fill="#6c7f86"/>
+        <rect x="1.6" y="-1.3" width="0.9" height="0.3" fill="#6c7f86"/>
+        <rect x="2.8" y="-1.3" width="0.9" height="0.3" fill="#6c7f86"/>
+        <rect x="-4.4" y="1.0" width="0.9" height="0.3" fill="#6c7f86"/>
+        <rect x="-3.2" y="1.0" width="0.9" height="0.3" fill="#6c7f86"/>
+        <rect x="-2.0" y="1.0" width="0.9" height="0.3" fill="#6c7f86"/>
+        <rect x="-0.8" y="1.0" width="0.9" height="0.3" fill="#6c7f86"/>
+        <rect x="0.4" y="1.0" width="0.9" height="0.3" fill="#6c7f86"/>
+        <rect x="1.6" y="1.0" width="0.9" height="0.3" fill="#6c7f86"/>
+        <rect x="2.8" y="1.0" width="0.9" height="0.3" fill="#6c7f86"/>
+        <rect x="4.7" y="-1.0" width="0.55" height="2.0" rx="0.15" fill="#6c7f86"/>
+      </g>
+
+      <!-- carro 1 (SUV) -->
+      <g transform="translate(24.5,7.5) rotate(25)">
+        <rect x="-2.3" y="-0.95" width="4.6" height="1.9" rx="0.4" fill="#5d6b70" stroke="#3f474b" stroke-width="0.12"/>
+        <rect x="-0.9" y="-0.72" width="1.8" height="1.44" rx="0.2" fill="#9fb4ba"/>
+        <line x1="0" y1="-0.95" x2="0" y2="0.95" stroke="#3f474b" stroke-width="0.08"/>
+      </g>
+
+      <!-- carro 2 -->
+      <g transform="translate(35.5,8) rotate(10)">
+        <rect x="-2.2" y="-0.9" width="4.4" height="1.8" rx="0.38" fill="#c9a54a" stroke="#5d554a" stroke-width="0.12"/>
+        <rect x="-0.85" y="-0.68" width="1.7" height="1.36" rx="0.2" fill="#9fb4ba"/>
+        <line x1="0" y1="-0.9" x2="0" y2="0.9" stroke="#5d554a" stroke-width="0.08"/>
+      </g>
+
+      <!-- culvert sob a estrada -->
+      <rect x="27.5" y="8.3" width="5" height="2.4" fill="#cfc4b0" stroke="#5d554a" stroke-width="0.12"/>
+      <line x1="27.5" y1="9.5" x2="32.5" y2="9.5" stroke="#7a7166" stroke-width="0.08"/>
+
+      <!-- barricada -->
+      <g transform="translate(6,21.5) rotate(-20)">
+        <rect x="-1.0" y="-0.25" width="2.0" height="0.5" fill="#e8e3d8" stroke="#5d554a" stroke-width="0.1"/>
+        <rect x="-0.7" y="-0.25" width="0.35" height="0.5" fill="#d9772e"/>
+        <rect x="0.0" y="-0.25" width="0.35" height="0.5" fill="#d9772e"/>
+        <rect x="0.7" y="-0.25" width="0.35" height="0.5" fill="#d9772e"/>
+      </g>
+
+      <!-- placas -->
+      <g transform="translate(17,9.6) rotate(45)">
+        <rect x="-0.45" y="-0.45" width="0.9" height="0.9" fill="#e2c13a" stroke="#5d554a" stroke-width="0.08"/>
+      </g>
+      <rect x="11.4" y="33.7" width="1.2" height="0.7" fill="#e2c13a" stroke="#5d554a" stroke-width="0.08"/>
+      <rect x="29.4" y="33.7" width="1.2" height="0.7" fill="#e2c13a" stroke="#5d554a" stroke-width="0.08"/>
+    </g>
+
+    <!-- vegetação -->
+    <g id="vegetation">
+      <!-- pinheiros -->
+      <g><circle cx="2" cy="1.5" r="2.0" fill="#6f9a5f" stroke="#4e7343" stroke-width="0.12"/><circle cx="2" cy="1.5" r="1.1" fill="#86ad72"/></g>
+      <g><circle cx="6" cy="2.5" r="1.7" fill="#6f9a5f" stroke="#4e7343" stroke-width="0.12"/><circle cx="6" cy="2.5" r="0.95" fill="#86ad72"/></g>
+      <g><circle cx="10" cy="1.2" r="1.8" fill="#6f9a5f" stroke="#4e7343" stroke-width="0.12"/><circle cx="10" cy="1.2" r="1.0" fill="#86ad72"/></g>
+      <g><circle cx="12.5" cy="4.6" r="1.4" fill="#6f9a5f" stroke="#4e7343" stroke-width="0.12"/><circle cx="12.5" cy="4.6" r="0.78" fill="#86ad72"/></g>
+      <g><circle cx="22" cy="2.0" r="2.0" fill="#6f9a5f" stroke="#4e7343" stroke-width="0.12"/><circle cx="22" cy="2.0" r="1.1" fill="#86ad72"/></g>
+      <g><circle cx="26" cy="1.2" r="1.6" fill="#6f9a5f" stroke="#4e7343" stroke-width="0.12"/><circle cx="26" cy="1.2" r="0.9" fill="#86ad72"/></g>
+      <g><circle cx="30" cy="2.8" r="1.4" fill="#6f9a5f" stroke="#4e7343" stroke-width="0.12"/><circle cx="30" cy="2.8" r="0.78" fill="#86ad72"/></g>
+      <g><circle cx="38" cy="1.8" r="1.9" fill="#6f9a5f" stroke="#4e7343" stroke-width="0.12"/><circle cx="38" cy="1.8" r="1.05" fill="#86ad72"/></g>
+      <g><circle cx="42" cy="1.2" r="1.6" fill="#6f9a5f" stroke="#4e7343" stroke-width="0.12"/><circle cx="42" cy="1.2" r="0.9" fill="#86ad72"/></g>
+      <g><circle cx="46" cy="2.4" r="1.9" fill="#6f9a5f" stroke="#4e7343" stroke-width="0.12"/><circle cx="46" cy="2.4" r="1.05" fill="#86ad72"/></g>
+      <g><circle cx="50" cy="1.4" r="1.5" fill="#6f9a5f" stroke="#4e7343" stroke-width="0.12"/><circle cx="50" cy="1.4" r="0.85" fill="#86ad72"/></g>
+      <g><circle cx="58" cy="2.0" r="2.0" fill="#6f9a5f" stroke="#4e7343" stroke-width="0.12"/><circle cx="58" cy="2.0" r="1.1" fill="#86ad72"/></g>
+      <g><circle cx="62" cy="3.0" r="1.7" fill="#6f9a5f" stroke="#4e7343" stroke-width="0.12"/><circle cx="62" cy="3.0" r="0.95" fill="#86ad72"/></g>
+
+      <!-- folhosas de outono -->
+      <g><circle cx="2" cy="6" r="2.2" fill="#c98a4b" stroke="#8a5a2b" stroke-width="0.12"/><circle cx="2" cy="6" r="1.2" fill="#d9a05e"/></g>
+      <g><circle cx="5" cy="9" r="1.9" fill="#c98a4b" stroke="#8a5a2b" stroke-width="0.12"/><circle cx="5" cy="9" r="1.05" fill="#d9a05e"/></g>
+      <g><circle cx="2" cy="10.5" r="1.7" fill="#c98a4b" stroke="#8a5a2b" stroke-width="0.12"/><circle cx="2" cy="10.5" r="0.95" fill="#d9a05e"/></g>
+      <g><circle cx="6" cy="11.5" r="1.3" fill="#c98a4b" stroke="#8a5a2b" stroke-width="0.12"/><circle cx="6" cy="11.5" r="0.72" fill="#d9a05e"/></g>
+
+      <!-- junto às ruínas -->
+      <g><circle cx="47" cy="6.5" r="1.5" fill="#6f9a5f" stroke="#4e7343" stroke-width="0.12"/><circle cx="47" cy="6.5" r="0.85" fill="#86ad72"/></g>
+      <g><circle cx="57" cy="7.5" r="1.7" fill="#6f9a5f" stroke="#4e7343" stroke-width="0.12"/><circle cx="57" cy="7.5" r="0.95" fill="#86ad72"/></g>
+      <g><circle cx="61" cy="9" r="1.4" fill="#6f9a5f" stroke="#4e7343" stroke-width="0.12"/><circle cx="61" cy="9" r="0.78" fill="#86ad72"/></g>
+
+      <!-- arbustos -->
+      <g><circle cx="11" cy="19" r="0.7" fill="#7ea36b" stroke="#557a48" stroke-width="0.1"/></g>
+      <g><circle cx="15" cy="10" r="0.6" fill="#7ea36b" stroke="#557a48" stroke-width="0.1"/></g>
+      <g><circle cx="32" cy="22" r="0.8" fill="#7ea36b" stroke="#557a48" stroke-width="0.1"/></g>
+      <g><circle cx="44" cy="22" r="0.7" fill="#7ea36b" stroke="#557a48" stroke-width="0.1"/></g>
+      <g><circle cx="48" cy="24.5" r="0.6" fill="#7ea36b" stroke="#557a48" stroke-width="0.1"/></g>
+      <g><circle cx="12" cy="30" r="0.7" fill="#7ea36b" stroke="#557a48" stroke-width="0.1"/></g>
+      <g><circle cx="28" cy="32" r="0.6" fill="#7ea36b" stroke="#557a48" stroke-width="0.1"/></g>
+      <g><circle cx="38" cy="30" r="0.7" fill="#7ea36b" stroke="#557a48" stroke-width="0.1"/></g>
+      <g><circle cx="10" cy="26" r="0.6" fill="#7ea36b" stroke="#557a48" stroke-width="0.1"/></g>
+
+      <!-- tufos de grama -->
+      <g stroke="#6f9a5f" stroke-width="0.07">
+        <path d="M9 17 l0 -0.5 M9.3 17 l0 -0.4 M8.7 17 l0 -0.45"/>
+        <path d="M21 12 l0 -0.5 M21.3 12 l0 -0.4 M20.7 12 l0 -0.45"/>
+        <path d="M33 7 l0 -0.5 M33.3 7 l0 -0.4 M32.7 7 l0 -0.45"/>
+        <path d="M45 11 l0 -0.5 M45.3 11 l0 -0.4 M44.7 11 l0 -0.45"/>
+        <path d="M14 27 l0 -0.5 M14.3 27 l0 -0.4 M13.7 27 l0 -0.45"/>
+        <path d="M31 29 l0 -0.5 M31.3 29 l0 -0.4 M30.7 29 l0 -0.45"/>
+        <path d="M47 33 l0 -0.5 M47.3 33 l0 -0.4 M46.7 33 l0 -0.45"/>
+        <path d="M60 20 l0 -0.5 M60.3 20 l0 -0.4 M59.7 20 l0 -0.45"/>
+      </g>
+    </g>
+
+    <!-- cercas -->
+    <g id="fences">
+      <!-- cerca de quarentena (tela) -->
+      <path d="M4 24 L4 34.5 L18 34.5 M22 34.5 L34 34.5" fill="none" stroke="#3f3f3f" stroke-width="0.16" stroke-dasharray="0.35 0.22"/>
+      <!-- fita amarela -->
+      <path d="M4 23.85 L4 34.35 L18 34.35 M22 34.35 L34 34.35" fill="none" stroke="#e2c13a" stroke-width="0.1" stroke-dasharray="0.5 0.35"/>
+      <!-- postes -->
+      <rect x="3.85" y="23.85" width="0.3" height="0.3" fill="#3f3f3f"/>
+      <rect x="3.85" y="26.8" width="0.3" height="0.3" fill="#3f3f3f"/>
+      <rect x="3.85" y="29.8" width="0.3" height="0.3" fill="#3f3f3f"/>
+      <rect x="3.85" y="32.8" width="0.3" height="0.3" fill="#3f3f3f"/>
+      <rect x="6.5" y="34.35" width="0.3" height="0.3" fill="#3f3f3f"/>
+      <rect x="9" y="34.35" width="0.3" height="0.3" fill="#3f3f3f"/>
+      <rect x="11.5" y="34.35" width="0.3" height="0.3" fill="#3f3f3f"/>
+      <rect x="14" y="34.35" width="0.3" height="0.3" fill="#3f3f3f"/>
+      <rect x="16.5" y="34.35" width="0.3" height="0.3" fill="#3f3f3f"/>
+      <rect x="24.5" y="34.35" width="0.3" height="0.3" fill="#3f3f3f"/>
+      <rect x="27" y="34.35" width="0.3" height="0.3" fill="#3f3f3f"/>
+      <rect x="29.5" y="34.35" width="0.3" height="0.3" fill="#3f3f3f"/>
+      <rect x="32" y="34.35" width="0.3" height="0.3" fill="#3f3f3f"/>
+      <!-- portão -->
+      <rect x="17.8" y="34.3" width="0.4" height="0.5" fill="#3f3f3f"/>
+      <rect x="21.8" y="34.3" width="0.4" height="0.5" fill="#3f3f3f"/>
+      <!-- cerca de madeira no caminho oeste -->
+      <path d="M5 20.5 L12 17.5" fill="none" stroke="#8a5a2b" stroke-width="0.12"/>
+      <rect x="4.9" y="20.4" width="0.25" height="0.25" fill="#6b431f"/>
+      <rect x="11.9" y="17.4" width="0.25" height="0.25" fill="#6b431f"/>
+    </g>
+
+    <!-- etiquetas -->
+    <g id="labels" font-family="'Segoe UI', Arial, sans-serif">
+      <g font-size="0.45" fill="#2c2a26" stroke="#fffdf8" stroke-width="0.09" paint-order="stroke">
+        <text x="33.4" y="2.2">NA +2,40</text>
+        <text x="29.2" y="14.3">NA +1,10</text>
+        <text x="48.2" y="12.9">NA +0,70</text>
+        <text x="54.0" y="14.8">NA +0,40</text>
+        <text x="54.0" y="25.1">NA +0,10</text>
+        <text x="54.0" y="30.3" text-anchor="middle">NA 0,00</text>
+        <text x="36.2" y="11.2">h 1,60</text>
+        <text x="34.0" y="23.2">h 1,20</text>
+        <text x="29.3" y="20.7">h 0,90</text>
+        <text x="44.0" y="20.8">h 0,60</text>
+        <text x="11.2" y="13.2">6 degraus</text>
+        <text x="5.2" y="31.5" transform="rotate(-90 5.2 31.5)">h 2,00</text>
+        <text x="20.0" y="35.7" text-anchor="middle">portão 4,00</text>
+        <text x="6.0" y="7.55">3,50</text>
+        <text x="41.5" y="20.4" text-anchor="middle">11,00 × 2,60 m</text>
+        <text x="25.0" y="23.9" text-anchor="middle">PONTE 4,50 × 1,80 m</text>
+        <text x="17.0" y="17.2" text-anchor="middle">Ø 8,00 / 4,50 m</text>
+        <text x="41.5" y="19.4" text-anchor="middle">ÔNIBUS</text>
+        <text x="17.0" y="14.4" text-anchor="middle" font-size="0.4">ROTATÓRIA</text>
+        <text x="54.0" y="28.2" text-anchor="middle" font-size="0.5">LAGOA</text>
+        <text x="54.0" y="29.8" text-anchor="middle" font-size="0.42">10,00 × 7,00 m</text>
+      </g>
+
+      <!-- marcadores de nível -->
+      <g font-size="0.55" font-weight="700" fill="#2c2a26" text-anchor="middle">
+        <g><circle cx="62.8" cy="6" r="1.0" fill="#fffdf8" opacity="0.85"/><text x="62.8" y="6.2">N2</text></g>
+        <g><circle cx="62.8" cy="18" r="1.0" fill="#fffdf8" opacity="0.85"/><text x="62.8" y="18.2">N1</text></g>
+        <g><circle cx="62.8" cy="30" r="1.0" fill="#fffdf8" opacity="0.85"/><text x="62.8" y="30.2">N0</text></g>
+      </g>
+
+      <!-- badges numerados -->
+      <g font-size="0.62" font-weight="700" fill="#fff" text-anchor="middle">
+        <g><circle cx="27.2" cy="22.8" r="0.72" fill="#2c2a26" stroke="#fff" stroke-width="0.08"/><text x="27.2" y="23.02">1</text></g>
+        <g><circle cx="41.5" cy="14.1" r="0.72" fill="#2c2a26" stroke="#fff" stroke-width="0.08"/><text x="41.5" y="14.32">2</text></g>
+        <g><circle cx="24.5" cy="5.7" r="0.72" fill="#2c2a26" stroke="#fff" stroke-width="0.08"/><text x="24.5" y="5.92">3</text></g>
+        <g><circle cx="35.5" cy="6.4" r="0.72" fill="#2c2a26" stroke="#fff" stroke-width="0.08"/><text x="35.5" y="6.62">4</text></g>
+        <g><circle cx="17.0" cy="3.4" r="0.72" fill="#2c2a26" stroke="#fff" stroke-width="0.08"/><text x="17.0" y="3.62">5</text></g>
+        <g><circle cx="53.0" cy="3.3" r="0.72" fill="#2c2a26" stroke="#fff" stroke-width="0.08"/><text x="53.0" y="3.52">6</text></g>
+        <g><circle cx="17.0" cy="14.0" r="0.72" fill="#2c2a26" stroke="#fff" stroke-width="0.08"/><text x="17.0" y="14.22">7</text></g>
+        <g><circle cx="7.2" cy="13.0" r="0.72" fill="#2c2a26" stroke="#fff" stroke-width="0.08"/><text x="7.2" y="13.22">8</text></g>
+        <g><circle cx="61.2" cy="13.8" r="0.72" fill="#2c2a26" stroke="#fff" stroke-width="0.08"/><text x="61.2" y="14.02">9</text></g>
+        <g><circle cx="10.0" cy="35.3" r="0.72" fill="#2c2a26" stroke="#fff" stroke-width="0.08"/><text x="10.0" y="35.52">10</text></g>
+        <g><circle cx="54.0" cy="33.2" r="0.72" fill="#2c2a26" stroke="#fff" stroke-width="0.08"/><text x="54.0" y="33.42">11</text></g>
+        <g><circle cx="34.0" cy="11.5" r="0.72" fill="#2c2a26" stroke="#fff" stroke-width="0.08"/><text x="34.0" y="11.72">12</text></g>
+        <g><circle cx="4.0" cy="9.9" r="0.72" fill="#2c2a26" stroke="#fff" stroke-width="0.08"/><text x="4.0" y="10.12">13</text></g>
+        <g><circle cx="20.0" cy="31.0" r="0.72" fill="#2c2a26" stroke="#fff" stroke-width="0.08"/><text x="20.0" y="31.22">14</text></g>
+        <g><circle cx="4.0" cy="4.5" r="0.72" fill="#2c2a26" stroke="#fff" stroke-width="0.08"/><text x="4.0" y="4.72">15</text></g>
+        <g><circle cx="6.0" cy="22.9" r="0.72" fill="#2c2a26" stroke="#fff" stroke-width="0.08"/><text x="6.0" y="23.12">16</text></g>
+      </g>
+    </g>
+
+    <!-- cotas gerais -->
+    <g id="dimensions" stroke="#5d554a" fill="none">
+      <!-- largura -->
+      <line x1="0" y1="37.2" x2="64" y2="37.2" stroke-width="0.08"/>
+      <line x1="0" y1="36.6" x2="0" y2="37.8" stroke-width="0.08"/>
+      <line x1="64" y1="36.6" x2="64" y2="37.8" stroke-width="0.08"/>
+      <!-- profundidade -->
+      <line x1="-1.3" y1="0" x2="-1.3" y2="36" stroke-width="0.08"/>
+      <line x1="-1.9" y1="0" x2="-0.7" y2="0" stroke-width="0.08"/>
+      <line x1="-1.9" y1="36" x2="-0.7" y2="36" stroke-width="0.08"/>
+    </g>
+    <g font-size="0.8" fill="#2c2a26" text-anchor="middle">
+      <text x="32" y="36.9">64,00 m</text>
+      <text x="-1.7" y="18" transform="rotate(-90 -1.7 18)">36,00 m</text>
+    </g>
+
+    <!-- sentido do fluxo -->
+    <g fill="#4f8fa0">
+      <path d="M29.6 3.6 L30.4 3.6 L30 4.4 Z"/>
+      <path d="M43.6 15.6 L43.6 16.4 L44.4 16 Z"/>
+      <path d="M55.1 21.6 L55.9 21.6 L55.5 22.4 Z"/>
+      <path d="M21.6 26.4 L22.4 26.4 L22 27.2 Z"/>
+    </g>
+
+    <!-- norte -->
+    <g transform="translate(61,-1.6)">
+      <circle r="1.3" fill="#fffdf8" stroke="#5d554a" stroke-width="0.12"/>
+      <path d="M0 -0.9 L0.45 0.7 L0 0.35 L-0.45 0.7 Z" fill="#2c2a26"/>
+      <text y="-1.55" text-anchor="middle" font-size="0.7" font-weight="700" fill="#2c2a26">N</text>
+    </g>
+  </g>
+  <!-- ===== FIM DA PLANTA ===== -->
+
+  <!-- ===== PAINEL LATERAL ===== -->
+  <g id="panel">
+    <rect x="880" y="70" width="220" height="520" rx="6" fill="#fffdf8" stroke="#d8cfc0"/>
+
+    <text x="892" y="92" font-size="11" font-weight="700" fill="#2c2a26" letter-spacing="0.6">NÍVEIS</text>
+
+    <rect x="892" y="102" width="14" height="14" fill="#d8c7a6" stroke="#5d554a" stroke-width="0.6"/>
+    <text x="912" y="111" font-size="10" font-weight="700" fill="#2c2a26">N2 · +2,80 m</text>
+    <text x="912" y="123" font-size="8.5" fill="#6b6358">faixa 12,00 m · ruínas/estrada</text>
+
+    <rect x="892" y="128" width="14" height="14" fill="#e8dcc0" stroke="#5d554a" stroke-width="0.6"/>
+    <text x="912" y="137" font-size="10" font-weight="700" fill="#2c2a26">N1 · +1,20 m</text>
+    <text x="912" y="149" font-size="8.5" fill="#6b6358">faixa 12,00 m · rotatória/ônibus</text>
+
+    <rect x="892" y="154" width="14" height="14" fill="#dce8cf" stroke="#5d554a" stroke-width="0.6"/>
+    <text x="912" y="163" font-size="10" font-weight="700" fill="#2c2a26">N0 · ±0,00 m</text>
+    <text x="912" y="175" font-size="8.5" fill="#6b6358">faixa 12,00 m · córrego/quarentena</text>
+
+    <line x1="892" y1="186" x2="1088" y2="186" stroke="#e0d7c7"/>
+
+    <text x="892" y="204" font-size="11" font-weight="700" fill="#2c2a26" letter-spacing="0.6">ÁGUA (NA)</text>
+    <g font-size="9" fill="#2c2a26">
+      <text x="892" y="220">+2,40</text><text x="930" y="220" fill="#6b6358">canal superior</text>
+      <text x="892" y="236">+1,10</text><text x="930" y="236" fill="#6b6358">bacia central</text>
+      <text x="892" y="252">+0,70</text><text x="930" y="252" fill="#6b6358">bacia leste 1</text>
+      <text x="892" y="268">+0,40</text><text x="930" y="268" fill="#6b6358">bacia leste 2</text>
+      <text x="892" y="284">+0,10</text><text x="930" y="284" fill="#6b6358">córrego inferior</text>
+      <text x="892" y="300"> 0,00</text><text x="930" y="300" fill="#6b6358">lagoa</text>
+    </g>
+
+    <line x1="892" y1="314" x2="1088" y2="314" stroke="#e0d7c7"/>
+
+    <text x="892" y="332" font-size="11" font-weight="700" fill="#2c2a26" letter-spacing="0.6">NOTAS</text>
+    <g font-size="8.5" fill="#6b6358">
+      <text x="892" y="350">Cotas em metros; N0 = ±0,00.</text>
+      <text x="892" y="366">N1 = +1,20 · N2 = +2,80.</text>
+      <text x="892" y="382">Área do sítio: 64,00 × 36,00</text>
+      <text x="892" y="398">= 2.304 m².</text>
+      <text x="892" y="414">Dimensões do conceito;</text>
+      <text x="892" y="430">ajustar no blockout.</text>
+    </g>
+
+    <line x1="892" y1="446" x2="1088" y2="446" stroke="#e0d7c7"/>
+
+    <text x="892" y="464" font-size="10" font-weight="700" fill="#2c2a26">ESCALA</text>
+    <g transform="translate(892,474)">
+      <rect x="0" y="0" width="125" height="8" fill="#fffdf8" stroke="#2c2a26" stroke-width="1"/>
+      <rect x="0" y="0" width="25" height="8" fill="#2c2a26"/>
+      <rect x="50" y="0" width="25" height="8" fill="#2c2a26"/>
+      <rect x="100" y="0" width="25" height="8" fill="#2c2a26"/>
+      <g font-size="8" fill="#5d554a" text-anchor="middle">
+        <text x="0" y="19">0</text>
+        <text x="25" y="19">2</text>
+        <text x="50" y="19">4</text>
+        <text x="75" y="19">6</text>
+        <text x="100" y="19">8</text>
+        <text x="125" y="19">10 m</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- ===== LEGENDA ===== -->
+  <g id="legend">
+    <text x="60" y="556" font-size="12" font-weight="700" fill="#2c2a26" letter-spacing="0.6">LEGENDA</text>
+
+    <!-- coluna 1 -->
+    <g>
+      <circle cx="68" cy="572" r="7" fill="#2c2a26"/><text x="68" y="575" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+      <text x="80" y="575" font-size="9" font-weight="600" fill="#2c2a26">Ponte de madeira</text>
+      <text x="80" y="586" font-size="7.5" fill="#6b6358">4,50 × 1,80 m · N0</text>
+
+      <circle cx="68" cy="600" r="7" fill="#2c2a26"/><text x="68" y="603" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+      <text x="80" y="603" font-size="9" font-weight="600" fill="#2c2a26">Ônibus escolar</text>
+      <text x="80" y="614" font-size="7.5" fill="#6b6358">11,00 × 2,60 m · N1</text>
+
+      <circle cx="68" cy="628" r="7" fill="#2c2a26"/><text x="68" y="631" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+      <text x="80" y="631" font-size="9" font-weight="600" fill="#2c2a26">Carro SUV</text>
+      <text x="80" y="642" font-size="7.5" fill="#6b6358">4,60 × 1,90 m · N2</text>
+
+      <circle cx="68" cy="656" r="7" fill="#2c2a26"/><text x="68" y="659" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+      <text x="80" y="659" font-size="9" font-weight="600" fill="#2c2a26">Carro amarelo</text>
+      <text x="80" y="670" font-size="7.5" fill="#6b6358">4,40 × 1,80 m · N2</text>
+    </g>
+
+    <!-- coluna 2 -->
+    <g>
+      <circle cx="268" cy="572" r="7" fill="#2c2a26"/><text x="268" y="575" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+      <text x="280" y="575" font-size="9" font-weight="600" fill="#2c2a26">Galpão arruinado</text>
+      <text x="280" y="586" font-size="7.5" fill="#6b6358">6,00 × 5,00 m · N2</text>
+
+      <circle cx="268" cy="600" r="7" fill="#2c2a26"/><text x="268" y="603" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+      <text x="280" y="603" font-size="9" font-weight="600" fill="#2c2a26">Ruínas</text>
+      <text x="280" y="614" font-size="7.5" fill="#6b6358">8,00 × 6,00 m · N2</text>
+
+      <circle cx="268" cy="628" r="7" fill="#2c2a26"/><text x="268" y="631" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle">7</text>
+      <text x="280" y="631" font-size="9" font-weight="600" fill="#2c2a26">Rotatória</text>
+      <text x="280" y="642" font-size="7.5" fill="#6b6358">Ø 8,00 / 4,50 m · N1</text>
+
+      <circle cx="268" cy="656" r="7" fill="#2c2a26"/><text x="268" y="659" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle">8</text>
+      <text x="280" y="659" font-size="9" font-weight="600" fill="#2c2a26">Escada oeste</text>
+      <text x="280" y="670" font-size="7.5" fill="#6b6358">2,00 m · 6 degraus · h 1,60</text>
+    </g>
+
+    <!-- coluna 3 -->
+    <g>
+      <circle cx="468" cy="572" r="7" fill="#2c2a26"/><text x="468" y="575" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle">9</text>
+      <text x="480" y="575" font-size="9" font-weight="600" fill="#2c2a26">Rampa leste</text>
+      <text x="480" y="586" font-size="7.5" fill="#6b6358">2,50 m · N2→N1</text>
+
+      <circle cx="468" cy="600" r="7" fill="#2c2a26"/><text x="468" y="603" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle">10</text>
+      <text x="480" y="603" font-size="9" font-weight="600" fill="#2c2a26">Cerca de quarentena</text>
+      <text x="480" y="614" font-size="7.5" fill="#6b6358">h 2,00 m · portão 4,00 m</text>
+
+      <circle cx="468" cy="628" r="7" fill="#2c2a26"/><text x="468" y="631" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle">11</text>
+      <text x="480" y="631" font-size="9" font-weight="600" fill="#2c2a26">Lagoa dos lírios</text>
+      <text x="480" y="642" font-size="7.5" fill="#6b6358">10,00 × 7,00 m · N0</text>
+
+      <circle cx="468" cy="656" r="7" fill="#2c2a26"/><text x="468" y="659" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle">12</text>
+      <text x="480" y="659" font-size="9" font-weight="600" fill="#2c2a26">Muros de contenção</text>
+      <text x="480" y="670" font-size="7.5" fill="#6b6358">h 1,60 / 1,20 / 0,90 m</text>
+    </g>
+
+    <!-- coluna 4 -->
+    <g>
+      <circle cx="668" cy="572" r="7" fill="#2c2a26"/><text x="668" y="575" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle">13</text>
+      <text x="680" y="575" font-size="9" font-weight="600" fill="#2c2a26">Caminho principal</text>
+      <text x="680" y="586" font-size="7.5" fill="#6b6358">3,50 m · N2</text>
+
+      <circle cx="668" cy="600" r="7" fill="#2c2a26"/><text x="668" y="603" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle">14</text>
+      <text x="680" y="603" font-size="9" font-weight="600" fill="#2c2a26">Trilha sul</text>
+      <text x="680" y="614" font-size="7.5" fill="#6b6358">2,00 m · N0</text>
+
+      <circle cx="668" cy="628" r="7" fill="#2c2a26"/><text x="668" y="631" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle">15</text>
+      <text x="680" y="631" font-size="9" font-weight="600" fill="#2c2a26">Árvores</text>
+      <text x="680" y="642" font-size="7.5" fill="#6b6358">pinheiros e folhosas</text>
+
+      <circle cx="668" cy="656" r="7" fill="#2c2a26"/><text x="668" y="659" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle">16</text>
+      <text x="680" y="659" font-size="9" font-weight="600" fill="#2c2a26">Placas e barricadas</text>
+      <text x="680" y="670" font-size="7.5" fill="#6b6358">quarentena / não entre</text>
+    </g>
+  </g>
+
+  <text x="60" y="704" font-size="8.5" fill="#6b6358">Planta esquemática a partir do concept; medidas de projeto, não levantamento de campo.</text>
+</svg>
