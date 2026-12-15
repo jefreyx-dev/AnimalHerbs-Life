@@ -295,7 +295,11 @@ func _try_extract_dna() -> void:
 	var e := enemies[target_idx]
 	var hp_ratio: float = e["hp"] / e["max_hp"]
 	if hp_ratio <= 0.45 or randf() < 0.35:
-		GameState.add_item(e.get("dna_drop", "dna_tiger"), e.get("dna_name", "DNA de Tigre"), "dna", 1, {"animal_id": "tiger", "rank": "A"})
+		var dna_drop: String = str(e.get("dna_drop", "dna_tiger"))
+		var animal_id: String = dna_drop.trim_prefix("dna_")
+		if animal_id == "coral":
+			animal_id = "cobra_coral"
+		GameState.add_item(dna_drop, e.get("dna_name", "DNA de Tigre"), "dna", 1, {"animal_id": animal_id, "rank": "A"})
 		enemies[target_idx]["hp"] = 0.0
 		log_label.text = "DNA extraído com sucesso de %s!" % e["name"]
 	else:
@@ -316,7 +320,11 @@ func _win_battle() -> void:
 	battle_over = true
 	actions_box.visible = false
 	for e in enemies:
-		GameState.add_item(e.get("dna_drop", "dna_tiger"), e.get("dna_name", "DNA Animal"), "dna", 1, {"animal_id": "tiger", "rank": "A"})
+		var dna_drop: String = str(e.get("dna_drop", "dna_tiger"))
+		var animal_id: String = dna_drop.trim_prefix("dna_")
+		if animal_id == "coral":
+			animal_id = "cobra_coral"
+		GameState.add_item(dna_drop, e.get("dna_name", "DNA Animal"), "dna", 1, {"animal_id": animal_id, "rank": "A"})
 	var mut_logs := GameState.try_trigger_mutant_rank_ups()
 	var msg := "Vitória! DNA coletado."
 	if not mut_logs.is_empty():

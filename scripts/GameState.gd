@@ -9,6 +9,89 @@ signal debug_hitbox_toggled(visible: bool)
 
 const RANKS: Array[String] = ["E", "D", "C", "B", "A", "S"]
 
+## Efeitos de fusão por DNA. Cada animal dropa um item `dna_<animal_id>` e a
+## fusão aplica nome, genes e uma skill temática. O fallback é a cobra coral.
+const DNA_FUSION_SPECS := {
+	"tiger": {
+		"suffix": "Tigre",
+		"skill": "Garra da Selva",
+		"power": 34,
+		"secondary": Color(0.95, 0.56, 0.16),
+		"genes": {"head_shape": "fanged", "limb_style": "claws"},
+	},
+	"cobra_coral": {
+		"suffix": "Coral",
+		"skill": "Presa Venenosa",
+		"power": 32,
+		"primary": Color(0.92, 0.18, 0.18),
+		"genes": {"body_shape": "serpent", "limb_style": "vines"},
+	},
+	"javali": {
+		"suffix": "Javali",
+		"skill": "Investida de Presas",
+		"power": 38,
+		"primary": Color(0.42, 0.26, 0.16),
+		"secondary": Color(0.72, 0.34, 0.20),
+		"genes": {"head_shape": "fanged"},
+	},
+	"cao": {
+		"suffix": "Cão",
+		"skill": "Mordida Raivosa",
+		"power": 30,
+		"primary": Color(0.34, 0.27, 0.22),
+		"genes": {"head_shape": "fanged", "limb_style": "claws"},
+	},
+	"galo": {
+		"suffix": "Galo",
+		"skill": "Bicada Sangrenta",
+		"power": 28,
+		"secondary": Color(0.82, 0.22, 0.16),
+		"genes": {"head_shape": "beaked"},
+	},
+	"rato": {
+		"suffix": "Rato",
+		"skill": "Roída Contagiante",
+		"power": 26,
+		"secondary": Color(0.72, 0.54, 0.50),
+		"genes": {"head_shape": "fanged", "limb_style": "claws"},
+	},
+	"avestruz": {
+		"suffix": "Avestruz",
+		"skill": "Chute Atordoante",
+		"power": 40,
+		"primary": Color(0.40, 0.58, 0.24),
+		"genes": {"limb_style": "long_legs"},
+	},
+	"cervo": {
+		"suffix": "Cervo",
+		"skill": "Galhada de Espinhos",
+		"power": 36,
+		"primary": Color(0.36, 0.48, 0.22),
+		"genes": {"head_shape": "antlers"},
+	},
+	"elefante": {
+		"suffix": "Elefante",
+		"skill": "Marreta de Presas",
+		"power": 44,
+		"primary": Color(0.24, 0.52, 0.62),
+		"genes": {"body_shape": "heavy"},
+	},
+	"iena": {
+		"suffix": "Hiena",
+		"skill": "Risada Carniceira",
+		"power": 34,
+		"secondary": Color(0.86, 0.66, 0.20),
+		"genes": {"head_shape": "fanged"},
+	},
+	"minhocucu": {
+		"suffix": "Minhocuçu",
+		"skill": "Engolir Podre",
+		"power": 42,
+		"primary": Color(0.34, 0.52, 0.20),
+		"genes": {"body_shape": "serpent", "limb_style": "vines"},
+	},
+}
+
 var time_scale_multiplier: float = 60.0 # Prototype: 10 real-world minutes = 10 seconds
 var debug_hitboxes_visible: bool = false
 
@@ -263,24 +346,22 @@ func fuse_herbbeast_with_dna(hb_index: int, dna_item_id: String, use_crystal: bo
 
 	hb["animal_dna"] = animal_id
 	hb["fusion_count"] += 1
-	if animal_id == "tiger":
-		hb["name"] = hb["name"] + "-Tigre"
-		hb["genes"]["head_shape"] = "fanged"
-		hb["genes"]["limb_style"] = "claws"
-		hb["genes"]["secondary_color"] = hb["genes"]["secondary_color"].lerp(Color(0.95, 0.56, 0.16), 0.55)
-		hb["skills"].append({"name": "Garra da Selva", "rank": dna_rank, "power": 34, "mutant_bonus": 0.0, "locked": use_crystal})
-	elif animal_id == "javali":
-		hb["name"] = hb["name"] + "-Javali"
-		hb["genes"]["head_shape"] = "fanged"
-		hb["genes"]["primary_color"] = hb["genes"]["primary_color"].lerp(Color(0.42, 0.26, 0.16), 0.5)
-		hb["genes"]["secondary_color"] = hb["genes"]["secondary_color"].lerp(Color(0.72, 0.34, 0.20), 0.5)
-		hb["skills"].append({"name": "Investida de Presas", "rank": dna_rank, "power": 38, "mutant_bonus": 0.0, "locked": use_crystal})
-	else:
-		hb["name"] = hb["name"] + "-Coral"
-		hb["genes"]["body_shape"] = "serpent"
-		hb["genes"]["limb_style"] = "vines"
-		hb["genes"]["primary_color"] = hb["genes"]["primary_color"].lerp(Color(0.92, 0.18, 0.18), 0.5)
-		hb["skills"].append({"name": "Presa Venenosa", "rank": dna_rank, "power": 32, "mutant_bonus": 0.0, "locked": use_crystal})
+	var spec: Dictionary = DNA_FUSION_SPECS.get(animal_id, DNA_FUSION_SPECS["cobra_coral"])
+	hb["name"] = hb["name"] + "-" + str(spec["suffix"])
+	var genes: Dictionary = hb["genes"]
+	for gene_key in spec.get("genes", {}):
+		genes[gene_key] = spec["genes"][gene_key]
+	if spec.has("primary"):
+		genes["primary_color"] = genes["primary_color"].lerp(spec["primary"], 0.5)
+	if spec.has("secondary"):
+		genes["secondary_color"] = genes["secondary_color"].lerp(spec["secondary"], 0.5)
+	hb["skills"].append({
+		"name": str(spec["skill"]),
+		"rank": dna_rank,
+		"power": int(spec["power"]),
+		"mutant_bonus": 0.0,
+		"locked": use_crystal,
+	})
 
 	if hb["skills"].size() > 2:
 		# Keep strongest/latest 2 combat skills per plant-beast spec

@@ -5,14 +5,26 @@ class_name GiantMob
 ## Hears footsteps and chases; on contact triggers Turn-Based Battle!
 ## Stealth behind its back deals 1/5 to 3/5 random max HP damage + Surprise Turn!
 ##
-## O id "javali_anciao" usa o GLB rigado do Javali Cogumelo (JavaliVisual) no
-## lugar do rig de caixas; os demais ids continuam no colosso primitivo.
+## O id de cada chefe usa um GLB rigado no Blender. Os ids sem GLB continuam
+## no colosso primitivo de caixas.
 
-const JavaliVisualScript = preload("res://scripts/JavaliVisual.gd")
+const RIGGED_VISUALS := {
+	"javali_anciao": preload("res://scripts/JavaliVisual.gd"),
+	"avestruz": preload("res://scripts/AvestruzVisual.gd"),
+	"cervo": preload("res://scripts/CervoVisual.gd"),
+	"elefante": preload("res://scripts/ElefanteVisual.gd"),
+	"iena": preload("res://scripts/IenaVisual.gd"),
+	"minhocucu": preload("res://scripts/MinhocucuVisual.gd"),
+}
 
 const GIANT_SPECS := {
 	"colosso_tigre": {"radius": 1.35, "height": 4.2, "marker": 4.4, "speed": 3.8, "contact": 2.35},
 	"javali_anciao": {"radius": 0.85, "height": 2.1, "marker": 2.8, "speed": 4.2, "contact": 2.0},
+	"avestruz": {"radius": 0.70, "height": 2.4, "marker": 3.0, "speed": 5.0, "contact": 1.9},
+	"cervo": {"radius": 0.85, "height": 2.5, "marker": 3.2, "speed": 4.5, "contact": 2.1},
+	"elefante": {"radius": 1.10, "height": 2.9, "marker": 3.8, "speed": 3.4, "contact": 2.4},
+	"iena": {"radius": 0.85, "height": 2.1, "marker": 2.8, "speed": 4.8, "contact": 2.0},
+	"minhocucu": {"radius": 1.00, "height": 2.2, "marker": 3.2, "speed": 2.2, "contact": 2.2},
 }
 
 @export var mob_id: String = "colosso_tigre"
@@ -25,7 +37,7 @@ const GIANT_SPECS := {
 var is_aggro: bool = false
 var _battle_triggered: bool = false
 var visual_rig: Node3D
-var javali_visual: JavaliVisual
+var rigged_visual: RiggedAnimalVisual
 var debug_hitbox: MeshInstance3D
 var aggro_marker: MeshInstance3D
 
@@ -50,14 +62,15 @@ func _build_rig() -> void:
 	visual_rig = Node3D.new()
 	add_child(visual_rig)
 
-	if mob_id == "javali_anciao":
-		javali_visual = JavaliVisualScript.new()
-		visual_rig.add_child(javali_visual)
-		if not javali_visual.setup():
-			visual_rig.remove_child(javali_visual)
-			javali_visual.free()
-			javali_visual = null
-	if javali_visual == null:
+	if RIGGED_VISUALS.has(mob_id):
+		var visual_script: GDScript = RIGGED_VISUALS[mob_id]
+		rigged_visual = visual_script.new() as RiggedAnimalVisual
+		visual_rig.add_child(rigged_visual)
+		if not rigged_visual.setup():
+			visual_rig.remove_child(rigged_visual)
+			rigged_visual.free()
+			rigged_visual = null
+	if rigged_visual == null:
 		_build_blockout_visual()
 
 	aggro_marker = MeshInstance3D.new()
@@ -150,14 +163,14 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	move_and_slide()
 
-	if javali_visual != null:
-		javali_visual.set_speed(Vector2(velocity.x, velocity.z).length())
+	if rigged_visual != null:
+		rigged_visual.set_speed(Vector2(velocity.x, velocity.z).length())
 
 func take_hit(_damage: float, from_pos: Vector3, is_stealth: bool) -> void:
 	if _battle_triggered:
 		return
-	if javali_visual != null:
-		javali_visual.play_hit()
+	if rigged_visual != null:
+		rigged_visual.play_hit()
 	# Check if player attacked from behind in stealth!
 	var forward := visual_rig.global_transform.basis.z.normalized()
 	var to_player := (from_pos - global_position).normalized()
@@ -170,9 +183,9 @@ func take_hit(_damage: float, from_pos: Vector3, is_stealth: bool) -> void:
 
 func _start_turn_battle(surprise: bool, surprise_dmg_ratio: float) -> void:
 	_battle_triggered = true
-	if javali_visual != null:
-		# Deixa a cabeçada aparecer antes da troca de cena.
-		javali_visual.play_attack()
+	if rigged_visual != null:
+		# Deixa o ataque aparecer antes da troca de cena.
+		rigged_visual.play_attack()
 		await get_tree().create_timer(0.85).timeout
 	GameState.battle_context = {
 		"active": true,

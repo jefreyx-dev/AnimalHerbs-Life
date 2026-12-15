@@ -6,12 +6,20 @@ class_name SmallMob
 ## If player leaves its spawn leash area, forgets player and returns to post.
 
 const ZombieVisualScript = preload("res://scripts/ZombieVisual.gd")
+const RIGGED_VISUALS := {
+	"cao_raivoso": preload("res://scripts/CaoRaivosoVisual.gd"),
+	"galo": preload("res://scripts/GaloVisual.gd"),
+	"rato": preload("res://scripts/RatoVisual.gd"),
+}
 
 const MOB_SPECS := {
 	"zombie_hound": {"radius": 0.40, "height": 1.00, "marker": 1.80},
 	"moss_wolf": {"radius": 0.45, "height": 1.20, "marker": 2.10},
 	"zombie_rabbit": {"radius": 0.26, "height": 0.70, "marker": 1.35},
 	"zombie_spider": {"radius": 0.35, "height": 0.70, "marker": 1.15},
+	"cao_raivoso": {"radius": 0.45, "height": 1.05, "marker": 1.95, "speed": 3.6},
+	"galo": {"radius": 0.38, "height": 1.05, "marker": 1.85, "speed": 3.2},
+	"rato": {"radius": 0.28, "height": 0.58, "marker": 1.25, "speed": 3.4},
 }
 
 @export var enemy_id: String = "moss_wolf"
@@ -19,6 +27,8 @@ const MOB_SPECS := {
 @export var max_hp: float = 80.0
 @export var leash_radius: float = 15.0
 @export var attack_damage: float = 12.0
+@export var dna_drop: String = "dna_tiger"
+@export var dna_name: String = "DNA de Tigre"
 
 var hp: float
 var spawn_pos: Vector3
@@ -26,6 +36,7 @@ var is_aggro: bool = false
 var attack_cd: float = 0.0
 var visual_rig: Node3D
 var zombie_visual: ZombieVisual
+var rigged_visual: RiggedAnimalVisual
 var debug_hitbox: MeshInstance3D
 var aggro_marker: MeshInstance3D
 
@@ -49,13 +60,23 @@ func _build_rig() -> void:
 	visual_rig = Node3D.new()
 	add_child(visual_rig)
 
-	zombie_visual = ZombieVisualScript.new()
-	if zombie_visual.setup(enemy_id):
-		visual_rig.add_child(zombie_visual)
+	if RIGGED_VISUALS.has(enemy_id):
+		var visual_script: GDScript = RIGGED_VISUALS[enemy_id]
+		rigged_visual = visual_script.new() as RiggedAnimalVisual
+		visual_rig.add_child(rigged_visual)
+		if not rigged_visual.setup():
+			visual_rig.remove_child(rigged_visual)
+			rigged_visual.free()
+			rigged_visual = null
+			_build_primitive_visual()
 	else:
-		zombie_visual.free()
-		zombie_visual = null
-		_build_primitive_visual()
+		zombie_visual = ZombieVisualScript.new()
+		if zombie_visual.setup(enemy_id):
+			visual_rig.add_child(zombie_visual)
+		else:
+			zombie_visual.free()
+			zombie_visual = null
+			_build_primitive_visual()
 
 	# Aggro "!" indicator sphere
 	aggro_marker = MeshInstance3D.new()
@@ -123,6 +144,7 @@ func _physics_process(delta: float) -> void:
 
 	var dist_to_player := global_position.distance_to(player.global_position)
 	var dist_from_spawn := global_position.distance_to(spawn_pos)
+	var spec := _mob_spec()
 
 	# Hears footsteps within player's noise_radius + mob hearing sensitivity
 	if not is_aggro and dist_to_player <= player.noise_radius + 2.2:
@@ -139,8 +161,9 @@ func _physics_process(delta: float) -> void:
 			dir.y = 0
 			if dir.length() > 1.55:
 				dir = dir.normalized()
-				velocity.x = dir.x * 4.4
-				velocity.z = dir.z * 4.4
+				var chase_speed := float(spec.get("speed", 4.4))
+				velocity.x = dir.x * chase_speed
+				velocity.z = dir.z * chase_speed
 				visual_rig.rotation.y = lerp_angle(visual_rig.rotation.y, atan2(dir.x, dir.z), delta * 8.0)
 			else:
 				velocity.x = 0
@@ -150,6 +173,8 @@ func _physics_process(delta: float) -> void:
 					visual_rig.scale = Vector3(1.25, 0.8, 1.25)
 					if zombie_visual != null:
 						zombie_visual.play_attack()
+					if rigged_visual != null:
+						rigged_visual.play_attack()
 					player.take_damage(attack_damage)
 	else:
 		var back := spawn_pos - global_position
@@ -171,6 +196,8 @@ func _physics_process(delta: float) -> void:
 
 	if zombie_visual != null:
 		zombie_visual.set_speed(Vector2(velocity.x, velocity.z).length())
+	if rigged_visual != null:
+		rigged_visual.set_speed(Vector2(velocity.x, velocity.z).length())
 
 func take_hit(damage: float, from_pos: Vector3, _is_stealth: bool) -> void:
 	hp -= damage
@@ -179,10 +206,12 @@ func take_hit(damage: float, from_pos: Vector3, _is_stealth: bool) -> void:
 	visual_rig.scale = Vector3(1.35, 0.68, 1.35)
 	if zombie_visual != null:
 		zombie_visual.play_hit()
+	if rigged_visual != null:
+		rigged_visual.play_hit()
 	var knock := (global_position - from_pos).normalized()
 	global_position += Vector3(knock.x, 0, knock.z) * 0.45
 
 	if hp <= 0.0:
-		GameState.add_item("dna_tiger", "DNA de Tigre", "dna", 1, {"animal_id": "tiger", "rank": "A"})
+		GameState.add_item(dna_drop, dna_name, "dna", 1, {"animal_id": dna_drop.trim_prefix("dna_"), "rank": "B"})
 		GameState.add_item("fertilizer", "Adubo Curtido", "fertilizer", 2)
 		queue_free()

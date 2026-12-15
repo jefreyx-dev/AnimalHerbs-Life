@@ -256,12 +256,26 @@ func _spawn_entities() -> void:
 		["zombie_rabbit", "Coelho Zumbi", Vector3(7.0, 0.0, -3.5)],
 		["moss_wolf", "Lobo de Musgo", Vector3(-8.0, 0.0, 12.0)],
 		["zombie_spider", "Aranha Zumbi", Vector3(12.0, 0.0, -8.0)],
+		["cao_raivoso", "Cão Raivoso", Vector3(2.0, 0.0, -6.0)],
+		["galo", "Galo Zumbi", Vector3(-6.0, 0.0, -9.0)],
+		["rato", "Rato Zumbi", Vector3(9.0, 0.0, 7.0)],
 	]
+	var mob_stats := {
+		"cao_raivoso": [110.0, 16.0, "dna_cao", "DNA de Cão Raivoso"],
+		"galo": [75.0, 11.0, "dna_galo", "DNA de Galo"],
+		"rato": [55.0, 8.0, "dna_rato", "DNA de Rato"],
+	}
 	for entry in small_mobs:
 		var smob := SmallMobScript.new()
 		smob.enemy_id = str(entry[0])
 		smob.mob_name = str(entry[1])
 		smob.position = entry[2]
+		if mob_stats.has(smob.enemy_id):
+			var stats: Array = mob_stats[smob.enemy_id]
+			smob.max_hp = float(stats[0])
+			smob.attack_damage = float(stats[1])
+			smob.dna_drop = str(stats[2])
+			smob.dna_name = str(stats[3])
 		add_child(smob)
 
 	# Giant Mob (Turn-Based > 2.5x)
@@ -269,16 +283,25 @@ func _spawn_entities() -> void:
 	gmob.position = Vector3(13.0, 0.0, 12.0)
 	add_child(gmob)
 
-	# Chefe Javali Cogumelo (GLB rigado no Blender, > 2.5x)
-	var javali := GiantMobScript.new()
-	javali.mob_id = "javali_anciao"
-	javali.mob_name = "Javali Cogumelo Ancião"
-	javali.max_hp = 420.0
-	javali.atk = 26.0
-	javali.dna_drop = "dna_javali"
-	javali.dna_name = "DNA de Javali"
-	javali.position = Vector3(-20.0, 0.0, 17.0)
-	add_child(javali)
+	# Chefes rigados no Blender (GLB com seis clipes cada).
+	var bosses := [
+		["javali_anciao", "Javali Cogumelo Ancião", 420.0, 26.0, "dna_javali", "DNA de Javali", Vector3(-20.0, 0.0, 17.0)],
+		["avestruz", "Avestruz Herbívoro", 260.0, 20.0, "dna_avestruz", "DNA de Avestruz", Vector3(18.0, 0.0, -16.0)],
+		["cervo", "Cervo-Ancião", 300.0, 22.0, "dna_cervo", "DNA de Cervo", Vector3(-16.0, 0.0, -18.0)],
+		["elefante", "Elefante do Pântano", 380.0, 28.0, "dna_elefante", "DNA de Elefante", Vector3(22.0, 0.0, 6.0)],
+		["iena", "Hiena Florida", 240.0, 21.0, "dna_iena", "DNA de Hiena", Vector3(-10.0, 0.0, 20.0)],
+		["minhocucu", "Minhocuçu Devorador", 320.0, 24.0, "dna_minhocucu", "DNA de Minhocuçu", Vector3(0.0, 0.0, 22.0)],
+	]
+	for data in bosses:
+		var boss := GiantMobScript.new()
+		boss.mob_id = str(data[0])
+		boss.mob_name = str(data[1])
+		boss.max_hp = float(data[2])
+		boss.atk = float(data[3])
+		boss.dna_drop = str(data[4])
+		boss.dna_name = str(data[5])
+		boss.position = data[6]
+		add_child(boss)
 
 func _attach_hud() -> void:
 	var hud_scene := load("res://scenes/HUD.tscn") as PackedScene

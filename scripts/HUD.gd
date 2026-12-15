@@ -423,11 +423,15 @@ func _refresh_side_panel() -> void:
 		fusion_box.add_child(lbl)
 
 		if hb["level"] >= 3:
-			var frow := HBoxContainer.new()
-			frow.add_theme_constant_override("separation", 6)
-			frow.add_child(_mini_btn("+ DNA Tigre", func() -> void: GameState.fuse_herbbeast_with_dna(i, "dna_tiger", use_crystal_check.button_pressed)))
-			frow.add_child(_mini_btn("+ DNA Coral", func() -> void: GameState.fuse_herbbeast_with_dna(i, "dna_coral", use_crystal_check.button_pressed)))
-			frow.add_child(_mini_btn("+ DNA Javali", func() -> void: GameState.fuse_herbbeast_with_dna(i, "dna_javali", use_crystal_check.button_pressed)))
+			var frow := HFlowContainer.new()
+			frow.add_theme_constant_override("h_separation", 6)
+			frow.add_theme_constant_override("v_separation", 4)
+			for item in GameState.inventory:
+				if item.get("type", "") != "dna" or int(item.get("count", 0)) <= 0:
+					continue
+				var dna_id: String = item["id"]
+				var short_name: String = str(item["name"]).replace("DNA de ", "").replace("DNA ", "")
+				frow.add_child(_dna_fuse_button(i, dna_id, short_name))
 			fusion_box.add_child(frow)
 
 	if GameState.active_herbbeasts.size() >= 2:
@@ -460,6 +464,10 @@ func _make_inventory_row(item: Dictionary) -> Control:
 	row.add_child(count_label)
 	return row
 
+
+func _dna_fuse_button(index: int, dna_id: String, short_name: String) -> Button:
+	return _mini_btn("+ DNA " + short_name, func() -> void:
+		GameState.fuse_herbbeast_with_dna(index, dna_id, use_crystal_check.button_pressed))
 
 func _mini_btn(txt: String, cb: Callable, accent: bool = false) -> Button:
 	var button := Button.new()
