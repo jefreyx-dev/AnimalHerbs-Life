@@ -173,6 +173,7 @@
   `test_character_creation`, `test_player_states`, `test_archery` e
   `calibrate_locomotion` com 0 falhas; `docs/personagens/roster.png` mostra os
   três heróis de frente e de costas.
+- Commit(s): `1218a47`.
 - Aprendizado: o `+Y` do osso da mão do Mixamo aponta para os dedos (tekko e
   machado entram sem rotação; 180° sobe as garras pelo peito). `_flat_prism`
   precisa de `Geometry2D.triangulate_polygon` e winding invertido em relação à

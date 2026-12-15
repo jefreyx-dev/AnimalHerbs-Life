@@ -82,3 +82,7 @@ Testes verdes: `test_character_roster` (novo), `test_player_visual`,
 
 Plano concluído: `docs/planos/concluidos/2026-12-14-personagens-machado-tekko.md`.
 Decisões: D016 (elenco e combo) e D017 (rig Blender + rabo/trança procedurais).
+Commit `1218a47` (feat(player): adiciona guerreira do machado e esquilo tekko),
+pushado em `main`. Os hunks do personagem em `Player.gd`/`MainWorld.gd` entraram
+nesse commit; lock-on, câmera e masmorra continuam no working tree de outra
+sessão.
