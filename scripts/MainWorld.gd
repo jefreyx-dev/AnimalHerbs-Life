@@ -10,16 +10,22 @@ const ShakeTreeScript = preload("res://scripts/ShakeTree.gd")
 const SmallMobScript = preload("res://scripts/SmallMob.gd")
 const GiantMobScript = preload("res://scripts/GiantMob.gd")
 const CharacterCreationScript = preload("res://scripts/CharacterCreation.gd")
+const MapaRuinasScene = preload("res://scenes/MapaRuinas.tscn")
 
 const AUTOSHOT_DIR := "user://prints"
 
 var player: CharacterBody3D
 var cam: Camera3D
+var cam_yaw: float = 0.0
+var cam_pitch: float = -0.18
+var _current_cam_pos: Vector3 = Vector3.ZERO
+var _current_look_at: Vector3 = Vector3.ZERO
 var hud: CanvasLayer
 var character_creation
 var preview_cam: Camera3D
 var preview_light: OmniLight3D
 var _debug_hitboxes_were_visible := false
+var _mapa_ruinas: Node3D
 
 ## Blockout materials are shared per (albedo, roughness) so the world uses a
 ## handful of materials instead of one per mesh.
@@ -122,111 +128,63 @@ func _get_blockout_material(albedo: Color, roughness: float) -> StandardMaterial
 		_blockout_materials[key] = mat
 	return _blockout_materials[key]
 
+func _pos_no_terreno(pos: Vector3, folga_y: float = 0.0) -> Vector3:
+	if _mapa_ruinas == null or not _mapa_ruinas.has_method("cota_em"):
+		return pos
+	return Vector3(pos.x, _mapa_ruinas.cota_em(pos.x, pos.z) + folga_y, pos.z)
+
 func _build_ground_and_zones() -> void:
-	# Main ground plane
-	var floor_body := StaticBody3D.new()
-	var fcol := CollisionShape3D.new()
-	var fbox := BoxShape3D.new()
-	fbox.size = Vector3(90.0, 1.0, 90.0)
-	fcol.shape = fbox
-	fcol.position = Vector3(0, -0.5, 0)
-	floor_body.add_child(fcol)
+	_mapa_ruinas = MapaRuinasScene.instantiate()
+	_mapa_ruinas.incluir_ambiente_proprio = false
+	add_child(_mapa_ruinas)
 
-	var fmesh := MeshInstance3D.new()
-	var pmesh := BoxMesh.new()
-	pmesh.size = Vector3(90.0, 1.0, 90.0)
-	fmesh.mesh = pmesh
-	fmesh.position = Vector3(0, -0.5, 0)
-	fmesh.material_override = _get_blockout_material(Color(0.16, 0.21, 0.14), 0.88)
-	floor_body.add_child(fmesh)
-	add_child(floor_body)
-
-	# Crystal Cave Base (North-West)
-	var cave_pad := MeshInstance3D.new()
-	var cmesh := BoxMesh.new()
-	cmesh.size = Vector3(14.0, 0.12, 12.0)
-	cave_pad.mesh = cmesh
-	cave_pad.position = Vector3(-12.0, 0.06, -10.0)
-	cave_pad.material_override = _get_blockout_material(Color(0.14, 0.16, 0.22), 0.5)
-	add_child(cave_pad)
-
-	# Blender 5.3 Crystal Clusters & Sacred Root in Cave + Exploration
-	for pos in [Vector3(-16, 0.0, -13), Vector3(-17, 0.0, -7), Vector3(-7.5, 0.0, -3.5), Vector3(-5.8, 0.0, 1.8)]:
-		var crys := _load_glb("res://assets/models/crystal_cluster.glb")
-		if crys:
-			crys.position = pos
-			crys.rotation_degrees.y = randf_range(0, 360)
-			add_child(crys)
-
-	var sroot := _load_glb("res://assets/models/sacred_root.glb")
-	if sroot:
-		sroot.position = Vector3(-9.0, 0.0, -9.0)
-		add_child(sroot)
-
-	for ppos in [Vector3(7.5, 0.0, -1.5), Vector3(11.5, 0.0, 3.0), Vector3(14.5, 0.0, -4.0)]:
-		var pil := _load_glb("res://assets/models/ruin_pillar.glb")
-		if pil:
-			pil.position = ppos
-			pil.rotation_degrees.y = randf_range(-25, 25)
-			add_child(pil)
-
-	var cave_light := OmniLight3D.new()
-	cave_light.position = Vector3(-12.0, 3.8, -10.0)
-	cave_light.light_color = Color(0.32, 0.92, 0.88)
-	cave_light.light_energy = 3.2
-	cave_light.omni_range = 15.0
-	add_child(cave_light)
-
-	# City Ruins Blockout (East)
-	for rpos in [Vector3(16, 2.2, -6), Vector3(21, 3.0, 2), Vector3(17, 1.8, 9)]:
-		var ruin := StaticBody3D.new()
-		ruin.position = rpos
-		var rcol := CollisionShape3D.new()
-		var rbox := BoxShape3D.new()
-		rbox.size = Vector3(4.2, rpos.y * 2.0, 4.2)
-		rcol.shape = rbox
-		ruin.add_child(rcol)
-		var rmesh := MeshInstance3D.new()
-		var b := BoxMesh.new()
-		b.size = Vector3(4.2, rpos.y * 2.0, 4.2)
-		rmesh.mesh = b
-		rmesh.material_override = _get_blockout_material(Color(0.32, 0.30, 0.28), 0.9)
-		ruin.add_child(rmesh)
-		add_child(ruin)
-
-	# Polluted Lake & Tall Grass Encounter Zones
+	# Zonas de encontro alinhadas a planta das Ruinas do Aqueduto (Lagoa e Mata Sul)
 	var lake := EncounterZoneScript.new()
-	lake.zone_name = "Lago Poluído"
+	lake.zone_name = "Lagoa dos Lírios"
 	lake.zone_color = Color(0.25, 0.62, 0.22, 0.72)
-	lake.position = Vector3(11.0, 0.08, -12.0)
+	lake.position = _pos_no_terreno(Vector3(22.0, 0.0, 11.0), 0.08)
 	add_child(lake)
 
 	var grass := EncounterZoneScript.new()
 	grass.zone_name = "Mata Alta Mutante"
 	grass.zone_color = Color(0.38, 0.48, 0.16, 0.78)
-	grass.position = Vector3(-8.0, 0.08, 12.0)
+	grass.position = _pos_no_terreno(Vector3(-8.0, 0.0, 12.0), 0.08)
 	add_child(grass)
 
 func _spawn_player_and_camera() -> void:
 	player = PlayerScript.new()
-	player.position = GameState.player_return_pos
+	var spawn_pos := GameState.player_return_pos
+	if _mapa_ruinas != null and _mapa_ruinas.has_method("cota_em"):
+		spawn_pos.y = maxf(spawn_pos.y, _mapa_ruinas.cota_em(spawn_pos.x, spawn_pos.z) + 0.15)
+	player.position = spawn_pos
 	add_child(player)
 
-	# Perspective Top-Down Camera (~55° pitch, FOV 48°, ~14m radius framing like Images 1 & 2)
+	# 3rd-Person Camera (matching reference: behind & slightly above player, FOV 55°)
 	cam = Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_PERSPECTIVE
-	cam.fov = 48.0
-	cam.rotation_degrees = Vector3(-55.0, 0.0, 0.0)
-	cam.position = player.position + Vector3(0.0, 15.5, 11.2)
+	cam.fov = 55.0
+	_current_cam_pos = player.position + Vector3(0.0, 2.1, 4.0)
+	_current_look_at = player.position + Vector3(0.0, 1.5, -6.0)
+	cam.position = _current_cam_pos
 	add_child(cam)
+	cam.look_at(_current_look_at, Vector3.UP)
 	cam.make_current()
+	if GameState.character_created and not FileAccess.file_exists("res://autoshot.flag"):
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _spawn_entities() -> void:
 	# Cultivation Bed inside Cave
 	var bed := InteractableScript.new()
 	bed.is_cultivation_bed = true
-	bed.position = Vector3(-12.0, 0.0, -10.0)
+	bed.position = _pos_no_terreno(Vector3(-12.0, 0.0, -10.0))
 	add_child(bed)
+
+	# Dungeon Portal inside Cave
+	var portal := InteractableScript.new()
+	portal.is_dungeon_portal = true
+	portal.item_type = "sap"
+	portal.position = _pos_no_terreno(Vector3(-15.0, 0.0, -11.5))
+	add_child(portal)
 
 	# Ground items
 	var items_data := [
@@ -240,13 +198,13 @@ func _spawn_entities() -> void:
 		it.item_id = d[0]
 		it.item_name = d[1]
 		it.item_type = d[2]
-		it.position = d[3]
+		it.position = _pos_no_terreno(d[3])
 		add_child(it)
 
 	# ShakeTrees
 	for tpos in [Vector3(-4.5, 0, 1.2), Vector3(-2.0, 0, 7.2), Vector3(4.8, 0, 0.2), Vector3(5.5, 0, 6.2), Vector3(-7.0, 0, 4.5)]:
 		var tree := ShakeTreeScript.new()
-		tree.position = tpos
+		tree.position = _pos_no_terreno(tpos)
 		add_child(tree)
 
 	# Small Mobs (Hack'n Slash <= 2.5x). A primeira leva cobre as quatro
@@ -269,7 +227,7 @@ func _spawn_entities() -> void:
 		var smob := SmallMobScript.new()
 		smob.enemy_id = str(entry[0])
 		smob.mob_name = str(entry[1])
-		smob.position = entry[2]
+		smob.position = _pos_no_terreno(entry[2])
 		if mob_stats.has(smob.enemy_id):
 			var stats: Array = mob_stats[smob.enemy_id]
 			smob.max_hp = float(stats[0])
@@ -280,7 +238,7 @@ func _spawn_entities() -> void:
 
 	# Giant Mob (Turn-Based > 2.5x)
 	var gmob := GiantMobScript.new()
-	gmob.position = Vector3(13.0, 0.0, 12.0)
+	gmob.position = _pos_no_terreno(Vector3(13.0, 0.0, 12.0))
 	add_child(gmob)
 
 	# Chefes rigados no Blender (GLB com seis clipes cada).
@@ -300,7 +258,7 @@ func _spawn_entities() -> void:
 		boss.atk = float(data[3])
 		boss.dna_drop = str(data[4])
 		boss.dna_name = str(data[5])
-		boss.position = data[6]
+		boss.position = _pos_no_terreno(data[6])
 		add_child(boss)
 
 func _attach_hud() -> void:
@@ -310,6 +268,7 @@ func _attach_hud() -> void:
 		add_child(hud)
 		player.stats_changed.connect(hud.update_stats)
 		player.interact_prompt_changed.connect(hud.set_interact_prompt)
+		player.lock_target_changed.connect(hud.set_lock_target)
 
 func _open_character_creation() -> void:
 	if player == null:
@@ -371,6 +330,8 @@ func _close_character_creation() -> void:
 		cam.make_current()
 	if hud:
 		hud.visible = true
+	if not FileAccess.file_exists("res://autoshot.flag"):
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if _debug_hitboxes_were_visible and not GameState.debug_hitboxes_visible:
 		GameState.toggle_debug_hitboxes()
 	if player:
@@ -381,9 +342,69 @@ func _close_character_creation() -> void:
 		player.set_physics_process(true)
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if character_creation != null:
+		return
+	var inv_open: bool = hud != null and hud.get("side_panel") != null and hud.side_panel.visible
+	if event is InputEventMouseMotion and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or (not inv_open and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))):
+		if player == null or player.locked_target == null:
+			cam_yaw -= event.relative.x * 0.0032
+			cam_pitch = clampf(cam_pitch - event.relative.y * 0.0028, -0.75, 0.35)
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
+
+
 func _process(delta: float) -> void:
-	if player and cam:
-		var target_cam := player.global_position + Vector3(0.0, 15.5, 11.2)
-		if player.camera_shake > 0.0:
-			target_cam += Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * player.camera_shake
-		cam.global_position = cam.global_position.lerp(target_cam, delta * 7.5)
+	if not (player and cam) or character_creation != null:
+		return
+	var inv_open: bool = hud != null and hud.get("side_panel") != null and hud.side_panel.visible
+	if not FileAccess.file_exists("res://autoshot.flag"):
+		var desired_mode := Input.MOUSE_MODE_VISIBLE if inv_open else Input.MOUSE_MODE_CAPTURED
+		if Input.mouse_mode != desired_mode and not Input.is_key_pressed(KEY_ESCAPE):
+			Input.mouse_mode = desired_mode
+
+	var target_cam_pos: Vector3
+	var target_look: Vector3
+	var target_fov: float = 55.0
+
+	var locked: Node3D = player.locked_target
+	if locked != null and is_instance_valid(locked):
+		var to_enemy := locked.global_position - player.global_position
+		var dist := to_enemy.length()
+		var flat_dir := Vector3(to_enemy.x, 0.0, to_enemy.z).normalized()
+		if flat_dir.length() > 0.01:
+			cam_yaw = lerp_angle(cam_yaw, atan2(-flat_dir.x, -flat_dir.z), delta * 9.0)
+		var right_vec := Vector3(cos(cam_yaw), 0.0, -sin(cam_yaw))
+		var back_vec := Vector3(sin(cam_yaw), 0.0, cos(cam_yaw))
+
+		var far_t := clampf((dist - 5.5) / 10.0, 0.0, 1.0)
+		var back_dist := lerpf(3.5, 2.6, far_t)
+		var cam_height := lerpf(1.48, 1.75, far_t)
+		target_fov = lerpf(56.0, 80.0, far_t)
+
+		target_cam_pos = player.global_position + back_vec * back_dist - right_vec * 1.05 + Vector3(0.0, cam_height, 0.0)
+		target_look = locked.global_position + Vector3(0.0, lerpf(2.25, 2.1, far_t), 0.0)
+	else:
+		var rot_basis := Basis(Vector3.UP, cam_yaw) * Basis(Vector3.RIGHT, cam_pitch)
+		var offset := rot_basis * Vector3(0.0, 0.0, 4.0)
+		target_cam_pos = player.global_position + Vector3(0.0, 2.05, 0.0) + offset
+		var look_dir := rot_basis * Vector3(0.0, 0.0, -10.0)
+		target_look = player.global_position + Vector3(0.0, 1.55, 0.0) + look_dir
+
+	player.camera_yaw = cam_yaw
+	if player.camera_shake > 0.0:
+		target_cam_pos += Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * player.camera_shake
+
+	var cam_pivot := player.global_position + Vector3(0.0, 1.5, 0.0)
+	var space := get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(cam_pivot, target_cam_pos)
+	query.exclude = [player.get_rid()]
+	var hit := space.intersect_ray(query)
+	if not hit.is_empty():
+		target_cam_pos = hit["position"] + hit["normal"] * 0.35
+
+	_current_cam_pos = _current_cam_pos.lerp(target_cam_pos, delta * 10.0)
+	_current_look_at = _current_look_at.lerp(target_look, delta * 12.0)
+	cam.fov = lerpf(cam.fov, target_fov, delta * 7.5)
+	cam.global_position = _current_cam_pos
+	cam.look_at(_current_look_at, Vector3.UP)

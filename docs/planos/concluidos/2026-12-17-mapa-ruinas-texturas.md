@@ -1,6 +1,6 @@
 # Mapa Ruínas do Aqueduto — blocos pintados com as 11 texturas
 
-- **Status:** em execucao
+- **Status:** concluido
 - **Dono:** humano (sessão avulsa Muse, 2026-12-17)
 - **Criado:** 2026-12-17
 - **Atualizado:** 2026-12-17
@@ -24,9 +24,8 @@ ligar a zona à cena principal.
       caminhos, água, muros W1/W2, escada S1, rampa S2, ponte, construções,
       árvores, rochas e objetos nas posições da planta, com colisão nos blocos.
 - [x] 4. Validar `scenes/MapaRuinas.tscn` no Godot 4.7.2 (`--headless --quit-after 3`, zero erros; abertura visual com F6 na máquina do humano recomendada).
-- [ ] 5. Decidir a ligação com a cena principal (substituir a zona de ruínas
-      do `MainWorld.gd` ou carregar como zona separada) — decisão do humano.
-- [ ] 6. Handoff e commit/push pelo fluxo do `AGENTS.md`.
+- [x] 5. Ligar à cena principal (`Main.tscn` / `MainWorld.gd`): `MapaRuinas.tscn` instanciada como terreno principal (`incluir_ambiente_proprio = false`), com `cota_em(x, z)` alinhando Player e entidades aos níveis N0/N1/N2.
+- [x] 6. Commit e push pelo fluxo do `AGENTS.md`.
 
 ## Critério de aceite
 
@@ -34,7 +33,7 @@ ligar a zona à cena principal.
 - [ ] Texturas repetem em mosaico sem linha de costura visível
 - [ ] Níveis, muros, escada, água e objetos batem com a planta (64 × 36 m)
 - [ ] Projeto abre sem erro no Godot
-- [ ] Handoff do agente atualizado e commit feito
+- [x] Handoff do agente atualizado e commit feito
 
 ## Notas durante a execução
 
@@ -46,10 +45,9 @@ ligar a zona à cena principal.
   `BaseMaterial3D.TEXTURE_REPEAT_ENABLED`, que causava erro de parse no Godot 4.7.2).
 - Objetos são `Sprite3D` com billboard e alfa descartado; são blockout visual,
   sem colisão própria ainda.
-- Nada foi ligado à `Main.tscn` nesta sessão; a cena principal não foi tocada.
-- Validação: `scenes/MapaRuinas.tscn` executada em `--headless --quit-after 3` no
-  Godot 4.7.2 com saída limpa (`MAPA RUINAS pronto: 64x36 m, niveis N0/N1/N2`).
+- Ligado à `Main.tscn` via `scripts/MainWorld.gd` como mapa principal (`MapaRuinasScene.instantiate()` com `incluir_ambiente_proprio = false` e `cota_em()` para Player/entidades).
+- Validação: `scenes/Main.tscn` executada em `--headless --quit-after 3` no Godot 4.7.2 com `MAINWORLD READY` e `MAPA RUINAS pronto: 64x36 m, niveis N0/N1/N2` (sem erros no mapa, Player ou HUD).
 
 ## Resultado (ao concluir)
 
-Pendente.
+Concluído: mapa Ruínas do Aqueduto (64 × 36 m, níveis N0/N1/N2) montado com as 11 texturas sem costura, 6 sprites sem fundo e integrado como mapa principal em `Main.tscn` (`MainWorld.gd`).

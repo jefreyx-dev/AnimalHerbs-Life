@@ -14,11 +14,14 @@ const TEXTURAS: Array[String] = [
 	"muro_pedra", "plataforma", "listras", "plantas", "manchas",
 ]
 
+@export var incluir_ambiente_proprio: bool = true
+
 var _materiais: Dictionary = {}
 
 
 func _ready() -> void:
-	_montar_ambiente()
+	if incluir_ambiente_proprio:
+		_montar_ambiente()
 	_montar_niveis()
 	_montar_caminhos()
 	_montar_agua()
@@ -27,6 +30,16 @@ func _ready() -> void:
 	_montar_vegetacao_e_rochas()
 	_montar_objetos()
 	print("MAPA RUINAS pronto: 64x36 m, niveis N0/N1/N2")
+
+
+## Retorna a cota Y do terreno na coordenada de mundo (X, Z).
+func cota_em(_mundo_x: float, mundo_z: float) -> float:
+	var y_planta := mundo_z + 18.0
+	if y_planta < 12.0:
+		return 2.8
+	if y_planta < 24.0:
+		return 1.2
+	return 0.0
 
 
 # ---------------------------------------------------------------- materiais
